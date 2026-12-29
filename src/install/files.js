@@ -85,6 +85,7 @@ export async function apply(steps, run) {
   try {
     for (const s of steps) {
       if (s.run) {
+        if (s.copy) copies.push({file: s.copy, copy: backup(s.copy)});
         try { await run(...s.run); } catch (error) { if (!s.optional) throw error; continue; }
         if (s.undo) undo.push(() => run(...s.undo));
       } else {

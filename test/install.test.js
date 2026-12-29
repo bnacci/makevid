@@ -174,6 +174,17 @@ test("a plugin that fails leaves no marketplace, and the server that worked", as
   assert.ok(!c.log("claude").some(a => a.join(" ").startsWith("mcp remove")));
 });
 
+test("the server registered by hand gives way to the plugin, and is not lost", async () => {
+  const c = computer(), text = '{"mcpServers": {"makevid": {"command": "makevid", "args": ["mcp"], "env": {"MAKEVID_WORKERS": "2"}}}}';
+  c.put(join(c.home, ".claude.json"), text);
+  c.program("claude", PLUGINS(CLAUDE));
+  const [r] = await c.json("install", "claude");
+  assert.equal(r.status, "installed");
+  assert.equal(c.log("claude").at(-2).join(" "), "mcp remove --scope user makevid");
+  assert.equal(readFileSync(r.backups[0], "utf8"), text);
+  assert.ok(r.notes.some(n => /variables of yours/.test(n)));
+});
+
 test("without a terminal it asks for names, and never waits for an answer", async () => {
   const c = computer();
   mkdirSync(join(c.home, ".cursor"));

@@ -6,7 +6,7 @@ import {homedir} from "node:os";
 import {delimiter, isAbsolute, join, resolve} from "node:path";
 import {fileURLToPath} from "node:url";
 import spawn from "cross-spawn";
-import {read, valueAt, withValue} from "./files.js";
+import {backups, read, valueAt, withValue} from "./files.js";
 
 export const ROOT = fileURLToPath(new URL("../..", import.meta.url));
 export const pkg = JSON.parse(readFileSync(join(ROOT, "package.json"), "utf8"));
@@ -100,7 +100,9 @@ const sorted = o => o && Object.fromEntries(Object.entries(o).sort(([a], [b]) =>
 const scoped = ctx => (ctx.scope === "project" ? "project" : "user");
 
 /** Claude Code and Codex: a marketplace, and a plugin from it, through their own commands. */
-function byPlugin(program, {installed, marketplaces, manual, words}) {
+function byPlugin(program, {file, installed, marketplaces, manual, words}) {
+  /** Takes out the server registered by hand; its variables stay in the copy of the file. */
+  const forget = (ctx, old) => ({run: [program, words.forget(ctx)], copy: file(ctx), undo: [program, words.register(ctx, [old.command, ...(old.args ?? [])])]});
   const need = () => { if (!which(program)) throw new Error(`The command ${program} was not found`); };
   return {
     async state(ctx) {
@@ -118,7 +120,7 @@ function byPlugin(program, {installed, marketplaces, manual, words}) {
       if (ctx.mcp) {
         if (now.via === "plugin") throw new Error("The plugin is installed and already brings the server. Uninstall it first");
         if (byHand && !ctx.refresh && !now.broken.length) return {steps, notes: []};
-        if (byHand) steps.push({run: [program, words.forget(ctx)]});
+        if (byHand) steps.push(forget(ctx, byHand));
         return {steps: [...steps, {run: [program, words.register(ctx, [c, ...args])]}], notes: []};
       }
       // Fetching may fail: a marketplace that is a local folder has nothing to fetch.
@@ -127,30 +129,31 @@ function byPlugin(program, {installed, marketplaces, manual, words}) {
         steps.push({run: [program, words.add(ctx)], undo: [program, words.drop(ctx)]});
       }
       // Last, so that a failure above leaves what was working.
-      if (byHand && ours(byHand)) steps.push({run: [program, words.forget(ctx)]});
-      return {steps, notes: byHand ? ["The server registered by hand is replaced by the plugin, which brings it"] : []};
+      if (byHand && ours(byHand)) steps.push(forget(ctx, byHand));
+      return {steps, notes: byHand ? ["The server registered by hand is replaced by the plugin, which brings it", ...(byHand.env ? [`It had variables of yours. If they are still needed, set them in your system; the old file is in ${backups()}`] : [])] : []};
     },
     async uninstall(ctx) {
       const now = await this.state(ctx), steps = [];
       if (now.state === "conflict") return {steps, notes: [`Not touched: ${now.note}`]};
       if (now.state === "none") return {steps, notes: []};
       need();
-      if (now.via === "plugin") steps.push({run: [program, words.drop(ctx)]}, {run: [program, words.untrust(ctx)]});
-      if (manual(ctx)) steps.push({run: [program, words.forget(ctx)]});
+      if (now.via === "plugin") steps.push({run: [program, words.drop(ctx)]}, {run: [program, words.untrust(ctx)], optional: true});
+      if (manual(ctx)) steps.push(forget(ctx, manual(ctx)));
       return {steps, notes: []};
     },
   };
 }
 const asked = async (ctx, program, args) => { try { return JSON.parse(await ctx.run(program, args)); } catch { return null; } };
 const names = found => (Array.isArray(found) ? found : found?.marketplaces ?? []).map(m => m.name);
-const claudeFile = () => (process.env.CLAUDE_CONFIG_DIR ? join(process.env.CLAUDE_CONFIG_DIR, ".claude.json") : at(".claude.json"));
+const claudeFile = ctx => (ctx.scope === "project" ? join(ctx.cwd, ".mcp.json") : process.env.CLAUDE_CONFIG_DIR ? join(process.env.CLAUDE_CONFIG_DIR, ".claude.json") : at(".claude.json"));
 const codexHome = (...p) => join(process.env.CODEX_HOME || at(".codex"), ...p);
 const geminiHome = (...p) => join(process.env.GEMINI_CLI_HOME || homedir(), ".gemini", ...p);
 
 const claude = byPlugin("claude", {
+  file: claudeFile,
   installed: async ctx => (await asked(ctx, "claude", ["plugin", "list", "--json"]) ?? []).find(p => p.id === ID && p.scope === scoped(ctx) && (p.scope === "user" || !p.projectPath || resolve(p.projectPath) === resolve(ctx.cwd))),
   marketplaces: async ctx => names(await asked(ctx, "claude", ["plugin", "marketplace", "list", "--json"])),
-  manual: ctx => { const f = ctx.scope === "project" ? join(ctx.cwd, ".mcp.json") : claudeFile(); return valueAt(read(f), ["mcpServers", "makevid"], f); },
+  manual: ctx => valueAt(read(claudeFile(ctx)), ["mcpServers", "makevid"], claudeFile(ctx)),
   words: {
     trust: (ctx, source) => ["plugin", "marketplace", "add", source, "--scope", scoped(ctx)], untrust: ctx => ["plugin", "marketplace", "remove", MARKET, "--scope", scoped(ctx)],
     add: ctx => ["plugin", "install", ID, "--scope", scoped(ctx)], drop: ctx => ["plugin", "uninstall", ID, "--scope", scoped(ctx)],
@@ -160,6 +163,7 @@ const claude = byPlugin("claude", {
 });
 
 const codex = byPlugin("codex", {
+  file: () => codexHome("config.toml"),
   installed: async ctx => (await asked(ctx, "codex", ["plugin", "list", "--json"]))?.installed?.find(p => (p.pluginId ?? p.id) === ID),
   marketplaces: async ctx => names(await asked(ctx, "codex", ["plugin", "marketplace", "list", "--json"])),
   // Only looked at: Codex itself writes its TOML.
