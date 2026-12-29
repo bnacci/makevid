@@ -1,0 +1,28 @@
+# Development
+
+```sh
+git clone https://github.com/bnacci/makevid
+cd makevid
+pnpm install
+pnpm test
+```
+
+Plain JavaScript, no build step. [`AGENTS.md`](../AGENTS.md) has the map of the code and its rules.
+
+| Command | What it does |
+| --- | --- |
+| `node src/cli.js …` | makevid, as it is in this folder |
+| `pnpm test` | The tests, but for the mouse. They use homes in temporary folders, never your configuration |
+| `pnpm sync` | Writes the manifests from `package.json` |
+| `pnpm check` | Whether manifests, skills and changelog agree with it |
+| `pnpm bundle` | The files of a release, in `dist/` |
+| `node test/clients.mjs <folder>` | Installs the package and connects it to the real Claude Code, Codex, Gemini CLI and OpenCode, in a temporary home. The folder has them in `node_modules/.bin`; `ci.yml` shows how |
+| `MAKEVID_TEST_DESKTOP=1 node --test test/desktop.test.js` | Moves the real mouse |
+
+To use this folder in your own agents, `node src/cli.js install`. It points to this copy.
+
+Variables for tests: `MAKEVID_HOME`, `MAKEVID_MARKETPLACE` (folder or repository where Claude Code and Codex look for the plugin) and `MAKEVID_PACKAGE` (what npm installs in the place of `@triooo/makevid`).
+
+## Another agent
+
+One entry in `AGENTS`, in [`src/install/agents.js`](../src/install/agents.js). If it is configured by a JSON file, `byFile` does everything: say where the file is, the path of the servers in it, the shape of an entry and the folder of the skills. Use only what the agent's own documentation says, add it to `test/install.test.js`, write its page here and say in the [table](README.md#compatibility) how it was checked.

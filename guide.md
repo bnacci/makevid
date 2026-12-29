@@ -2,6 +2,8 @@
 
 You open the user's real product, record it, write a short script (`video.json`) and render an MP4. makevid does the camera, the pointer, the timing, the animation and the music. You do the thinking: what to show, in what order, in which words.
 
+`guide` has two more topics: `direction`, on choosing what to show and how, before recording; and `review`, on checking the preview. If you have a makevid skill that fits the request, follow it too.
+
 Talk to the user, and write the video, in the user's language unless they ask for another.
 
 ## The steps

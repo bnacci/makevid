@@ -1,19 +1,26 @@
 <h1>
   <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="branding/makevid-logo-dark.svg">
-    <img src="branding/makevid-logo-light.svg" alt="makevid" width="320">
+    <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/bnacci/makevid/main/branding/makevid-logo-dark.svg">
+    <img src="https://raw.githubusercontent.com/bnacci/makevid/main/branding/makevid-logo-light.svg" alt="makevid" width="320">
   </picture>
 </h1>
 
 [English](README.md) · **Português**
 
-Peça ao seu agente de IA um vídeo do seu site ou app e receba um MP4.
+**Dê um estúdio de vídeo ao seu agente de IA.** Peça um vídeo do seu site ou app e receba um MP4.
 
-> Monte um vídeo do meu site, acme.example, para o Instagram.
+```sh
+npm install -g @triooo/makevid
+makevid install
+```
+
+Depois, no Claude Code, Codex, Cursor, Gemini CLI ou [em outro agente](#conectar-o-agente):
+
+> Crie um vídeo promocional do meu site, acme.example.
 
 O makevid é um servidor [MCP](https://modelcontextprotocol.io). Com ele, o agente que você já usa (Claude, Codex, Cursor e outros) abre o seu produto de verdade, navega, grava as telas, escreve o roteiro e monta um vídeo com câmera em movimento, molduras 3D, títulos e música original, com cortes na batida. Depois você pede alterações com as suas palavras.
 
-![Momentos de um vídeo feito com o makevid: uma pergunta digitada, o logo, telas do produto e o final](examples/locdev/preview.jpg)
+![Momentos de um vídeo feito com o makevid: uma pergunta digitada, o logo, telas do produto e o final](https://raw.githubusercontent.com/bnacci/makevid/main/examples/locdev/preview.jpg)
 
 - **As suas telas de verdade.** Sites, apps web, `localhost`, Electron, Android, simulador de iOS e janelas do computador, ou uma gravação que você já tem.
 - **Sem editar nada.** Câmera, ponteiro, tempos e efeitos sonoros saem do que foi gravado.
@@ -27,13 +34,17 @@ O makevid é um servidor [MCP](https://modelcontextprotocol.io). Com ele, o agen
 
 ## Instalar
 
-Você precisa do [Node.js](https://nodejs.org) 20 ou mais novo, do [pnpm](https://pnpm.io/pt/installation) e do [Git](https://git-scm.com). No terminal:
+Você precisa do [Node.js](https://nodejs.org) 20.12 ou mais novo, no Windows, macOS ou Linux.
 
 ```sh
-pnpm add -g github:bnacci/makevid
+npm install -g @triooo/makevid
+makevid install
 ```
 
-Se o pnpm disser que não tem uma pasta global, rode `pnpm setup`, abra outro terminal e repita. Se preferir o npm, `npm install -g github:bnacci/makevid` também funciona.
+O segundo comando acha os seus agentes e deixa você escolher quais conectar. Para experimentar sem instalar, `npx @triooo/makevid install`.
+
+> [!NOTE]
+> Se o npm responder que `@triooo/makevid` não foi encontrado, a primeira versão ainda não foi publicada. Até lá, instale daqui, com o [Git](https://git-scm.com): `npm install -g github:bnacci/makevid`, e depois `makevid install`.
 
 É só isso. Quando um vídeo precisa de um programa que você não tem, o makevid diz o que é, o tamanho e de onde vem, e **pergunta antes de baixar qualquer coisa**:
 
@@ -49,69 +60,37 @@ Alguns agentes mostram a pergunta numa janela própria; em outros, o agente perg
 
 Para instalar antes do primeiro vídeo, rode `makevid setup` (ou `makevid setup adb`), que pergunta no terminal.
 
-Para atualizar, rode de novo o primeiro comando. Para remover, `pnpm remove -g makevid`; os seus vídeos continuam no lugar. Os programas em `~/makevid/.tools` podem ser apagados junto com essa pasta.
+Para atualizar, `makevid update`. Para remover, `makevid uninstall --all` e depois `npm uninstall -g @triooo/makevid`; os seus vídeos continuam no lugar. [Mais sobre a instalação](docs/installation.md) (em inglês, como toda a pasta `docs`).
 
 ## Conectar o agente
 
-O servidor é o comando `makevid mcp`. Adicione uma vez e depois reinicie o agente ou abra uma sessão nova.
+O `makevid install` faz isso. Para um agente só, diga qual: `makevid install claude`. Para um projeto só, acrescente `--project`. Para ver o que mudaria antes de mudar, `--dry-run`.
 
-<details open><summary><b>Claude Code</b></summary>
+| Agente | Nome | O que ele recebe | Só num projeto | Conferido com o programa real |
+| --- | --- | --- | --- | --- |
+| [Claude Code](docs/claude-code.md) | `claude` | Plugin | Sim | Sim |
+| [Codex](docs/codex.md) | `codex` | Plugin | Não | Sim |
+| [Gemini CLI](docs/gemini-cli.md) | `gemini` | Servidor e skills, ou uma extensão | Sim | Sim |
+| [OpenCode](docs/opencode.md) | `opencode` | Servidor e skills | Sim | Sim |
+| [Claude Desktop](docs/claude-desktop.md) | `claude-desktop` | Servidor, ou um pacote para abrir | Não | Ainda não |
+| [Cursor](docs/cursor.md) | `cursor` | Servidor e skills | Sim | Ainda não |
+| [VS Code (GitHub Copilot)](docs/vscode.md) | `vscode` | Servidor e skills | Sim | Ainda não |
+| [Windsurf](docs/windsurf.md) | `windsurf` | Servidor e skills | Sim | Ainda não |
+| [Cline](docs/cline.md) | `cline` | Servidor e skills | Não | Ainda não |
+| [Roo Code](docs/mcp.md) | `roo` | Servidor e skills | Só assim | Ainda não |
 
-```sh
-claude mcp add --scope user makevid -- makevid mcp
+"Ainda não" quer dizer que os arquivos seguem a documentação do agente e são testados, mas ninguém abriu aquele agente com eles. [Qualquer outro cliente MCP](docs/mcp.md) roda o comando `makevid mcp`. O modelo precisa enxergar imagens.
+
+Sem o terminal, dentro do Claude Code:
+
+```text
+/plugin marketplace add bnacci/makevid
+/plugin install makevid@bnacci
 ```
 
-No Windows, `claude mcp add --scope user makevid -- cmd /c makevid mcp`.
-</details>
+e, para o Codex, `codex plugin marketplace add bnacci/makevid` e `codex plugin add makevid@bnacci`.
 
-<details><summary><b>Claude Desktop</b></summary>
-
-Settings → Developer → Edit Config, e acrescente:
-
-```json
-{
-  "mcpServers": {
-    "makevid": { "command": "makevid", "args": ["mcp"] }
-  }
-}
-```
-
-No Windows, use `"command": "cmd", "args": ["/c", "makevid", "mcp"]`. Se aparecer que `makevid` ou `node` não foi encontrado, veja [Problemas](#problemas).
-</details>
-
-<details><summary><b>Codex</b></summary>
-
-```sh
-codex mcp add makevid -- makevid mcp
-```
-
-O Codex pode interromper uma ferramenta demorada. Em `~/.codex/config.toml`, dê mais tempo a ela:
-
-```toml
-[mcp_servers.makevid]
-command = "makevid"
-args = ["mcp"]
-tool_timeout_sec = 120
-```
-</details>
-
-<details><summary><b>Cursor</b></summary>
-
-Em `~/.cursor/mcp.json`:
-
-```json
-{
-  "mcpServers": {
-    "makevid": { "command": "makevid", "args": ["mcp"] }
-  }
-}
-```
-</details>
-
-<details><summary><b>Qualquer outro cliente MCP</b></summary>
-
-Um servidor local por stdio: comando `makevid`, argumento `mcp`. O modelo precisa enxergar imagens, porque ele olha as suas telas e as prévias.
-</details>
+Os seus arquivos estão seguros: só muda a parte do makevid, fica uma cópia de antes, e o que falha é desfeito. [Como funciona](docs/cli.md#what-happens-to-your-files).
 
 ## Seu primeiro vídeo
 
@@ -146,8 +125,13 @@ Alterações, depois da primeira versão:
 - "Agora um horizontal para o YouTube, e um em espanhol."
 - "Outra música." "Sem música, só os sons."
 
-E outros tipos de vídeo:
+E outros tipos de vídeo. Há uma [skill](docs/skills.md) para cada um, que o agente escolhe sozinho:
 
+- "Crie um Reel de 20 segundos mostrando as novidades do LocDev."
+- "Grave o meu app rodando em localhost:3000 e monte uma demonstração."
+- "Crie uma apresentação cinematográfica do meu app Android."
+- "Gere o vídeo da nova versão a partir do último changelog."
+- "Mude a abertura, deixe as transições mais suaves e exporte para o YouTube Shorts."
 - "Um teaser de 10 segundos só com três telas."
 - "Um passo a passo de como exportar um relatório, sem a pergunta do começo."
 - "As novidades da versão 2.4; o changelog está neste repositório."
@@ -260,6 +244,10 @@ Toda cena aceita `seconds`, e todas menos `words` aceitam `background`: `accent`
 
 | Comando | O que faz |
 | --- | --- |
+| `makevid install [agente…]`, `uninstall [agente…]` | Conecta e desconecta os seus agentes |
+| `makevid agents` | Os agentes encontrados, e quais têm o makevid |
+| `makevid doctor` | Descobre o que está errado e diz o que fazer |
+| `makevid update` | Atualiza o makevid e o que ele pôs nos agentes |
 | `makevid mcp` | O servidor que o seu agente roda |
 | `makevid setup [adb] [window] [idb]` | Confere os programas e oferece instalar os que faltam. `--yes` pula a pergunta |
 | `makevid preview <projeto> [tempos]` | Momentos do vídeo numa imagem, como `1.5,4,7` |
@@ -267,6 +255,8 @@ Toda cena aceita `seconds`, e todas menos `words` aceitam `background`: `accent`
 | `makevid render <projeto>` | O MP4 |
 | `makevid eject <projeto>` | Copia a página da animação, para editar |
 | `makevid config` | A configuração para um app de computador, com os caminhos completos |
+
+Os quatro primeiros têm opções como `--project`, `--dry-run` e `--json`: [todas elas](docs/cli.md).
 
 `<projeto>` é um nome em `~/makevid` ou o caminho de uma pasta com um `video.json`. Para experimentar sem agente:
 
@@ -277,7 +267,7 @@ makevid render makevid/examples/locdev
 
 ## Ferramentas
 
-O que o agente recebe: `guide` (como fazer um bom vídeo), `setup`, `open`, `look`, `act`, `record`, `close`, `brand` (nome, cores, fontes e logo de um site), `set_style`, `add_file`, `save_video`, `edit_video`, `get_video`, `preview`, `render` e `render_status`. Há também o prompt `make-video`, para clientes que listam prompts.
+O que o agente recebe: `guide` (como fazer um bom vídeo), `setup`, `open`, `look`, `act`, `record`, `close`, `brand` (nome, cores, fontes e logo de um site), `set_style`, `add_file`, `save_video`, `edit_video`, `get_video`, `preview`, `render`, `render_status` e `render_cancel`. Há também o prompt `make-video`, para clientes que listam prompts.
 
 ## Configurações
 
@@ -295,8 +285,8 @@ Variáveis de ambiente, todas opcionais:
 
 | O que acontece | O que fazer |
 | --- | --- |
-| O agente não vê o makevid | Rode `makevid setup` num terminal. Se funcionar ali, reinicie o agente. Se o comando não existir, instale de novo |
-| `makevid` ou `node` não encontrado, só num app de computador | O app não enxerga o PATH do terminal. Rode `makevid config` e cole o que ele mostrar: já vem com os caminhos completos. Depois de atualizar o makevid ou o Node.js, faça de novo |
+| O agente não vê o makevid | Rode `makevid doctor` num terminal e faça o que ele disser; depois abra uma sessão nova. [Mais](docs/troubleshooting.md) |
+| `makevid` ou `node` não encontrado, só num app de computador | O app não enxerga o PATH do terminal. `makevid install <agente>` escreve os caminhos completos; rode de novo se trocar de Node.js. Para um app que não está na lista, `makevid config` mostra os caminhos |
 | Falta o Chromium ou o ffmpeg | `makevid setup` |
 | A rede bloqueia um download | Instale você o programa: `winget install ffmpeg`, `brew install ffmpeg` ou `sudo apt install ffmpeg`. Chrome ou Edge substitui o Chromium |
 | O site pede para provar que você é humano, ou bloqueia o navegador | Abra com janela visível e perfil, e passe você pela verificação. Se ainda recusar, use uma gravação de tela |
@@ -308,7 +298,7 @@ Variáveis de ambiente, todas opcionais:
 
 ## Contribuir
 
-O [`AGENTS.md`](AGENTS.md) mostra como o código está organizado. `pnpm install`, `pnpm test`.
+O [`AGENTS.md`](AGENTS.md) mostra como o código está organizado. `pnpm install`, `pnpm test`. [Toda a documentação](docs/README.md).
 
 ## Licença
 
