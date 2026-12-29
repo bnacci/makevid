@@ -179,7 +179,7 @@ Your choice is kept in the project, applies to the video that exists and to the 
 - **macOS:** the first time, allow Accessibility and Screen Recording for the app that runs your agent, in System Settings → Privacy & Security, and restart it.
 - **Linux:** X11 only. On Wayland, record the window with the system's recorder and give the file to the agent.
 
-**How far each one was tested.** Websites, Electron, programs by port and desktop windows on Linux are tested with real programs. Android is tested with a stand-in for `adb`. iOS, and desktop windows on Windows and macOS, are written but not yet verified on real machines. If one fails, a recording always works, and an [issue](https://github.com/bnacci/makevid/issues) helps.
+**How far each one was tested.** Every change runs on Linux, Windows and macOS with real programs: websites, programs by port, and desktop windows with the real mouse and keyboard. Phones are tested on an Android emulator and an iOS simulator, not yet on a physical Android phone. If something fails, a recording always works, and an [issue](https://github.com/bnacci/makevid/issues) helps.
 
 ## Logins and privacy
 

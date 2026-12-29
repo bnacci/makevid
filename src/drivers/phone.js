@@ -1,5 +1,8 @@
 // Android devices and emulators through adb; iOS simulators through simctl and,
 // to tap and type, idb (https://fbidb.io).
+import {mkdtemp, readFile, rm} from "node:fs/promises";
+import {tmpdir} from "node:os";
+import {join} from "node:path";
 import {spawn} from "node:child_process";
 import {writeFileSync} from "node:fs";
 import {Missing} from "../deps.js";
@@ -153,7 +156,11 @@ export class IOS extends Phone {
   kind = "ios";
   constructor(udid, idb) { super(); this.udid = udid; this.idb = idb; }
   simctl(...args) { return run("xcrun", ["simctl", ...args], {timeout: 60000}); }
-  picture() { return bytes("xcrun", ["simctl", "io", this.udid, "screenshot", "--type=png", "-"]); }
+  /** Through a file: with "-", some versions of simctl write nothing to a pipe. */
+  async picture() {
+    const dir = await mkdtemp(join(tmpdir(), "makevid-ios-")), file = join(dir, "screen.png");
+    try { await this.simctl("io", this.udid, "screenshot", "--type=png", file); return await readFile(file); } finally { await rm(dir, {recursive: true, force: true}); }
+  }
   async ui(...args) {
     this.idb ??= await idbPath();
     if (!this.idb) throw new Missing("idb", 'Tapping a simulator needs idb. Without it, ask the user to do the step and use action "manual"');

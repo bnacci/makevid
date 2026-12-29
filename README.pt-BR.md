@@ -179,7 +179,7 @@ A sua escolha fica guardada no projeto, vale para o vídeo que já existe e para
 - **macOS:** na primeira vez, permita Acessibilidade e Gravação de Tela para o app que roda o seu agente, em Ajustes do Sistema → Privacidade e Segurança, e reinicie esse app.
 - **Linux:** só com X11. No Wayland, grave a janela com o gravador do sistema e dê o arquivo ao agente.
 
-**Até onde cada um foi testado.** Sites, Electron, programas por porta e janelas no Linux foram testados com programas reais. O Android foi testado com um substituto do `adb`. O iOS e as janelas no Windows e no macOS estão escritos, mas ainda não foram conferidos em máquinas reais. Se algum falhar, uma gravação sempre funciona, e uma [issue](https://github.com/bnacci/makevid/issues) ajuda.
+**Até onde cada um foi testado.** Cada mudança roda no Linux, no Windows e no macOS com programas reais: sites, programas por porta e janelas do computador, com mouse e teclado de verdade. Celulares são testados num emulador Android e num simulador de iOS, ainda não num Android físico. Se algo falhar, uma gravação sempre funciona, e uma [issue](https://github.com/bnacci/makevid/issues) ajuda.
 
 ## Login e privacidade
 

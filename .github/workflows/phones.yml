@@ -33,7 +33,7 @@ jobs:
           sleep 15
           echo "$ANDROID_HOME/platform-tools" >> "$GITHUB_PATH"
       - run: node test/emulator.mjs android
-      - uses: actions/upload-artifact@v5
+      - uses: actions/upload-artifact@v7
         if: always()
         with:
           name: android
@@ -55,7 +55,7 @@ jobs:
           id=$(xcrun simctl list devices available -j | jq -r '[.devices[][] | select(.name | startswith("iPhone"))][0].udid')
           xcrun simctl boot "$id" && xcrun simctl bootstatus "$id" -b
       - run: node test/emulator.mjs ios
-      - uses: actions/upload-artifact@v5
+      - uses: actions/upload-artifact@v7
         if: always()
         with:
           name: ios
