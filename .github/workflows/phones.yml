@@ -2,6 +2,8 @@ name: Phones
 on:
   workflow_dispatch:
   push:
+    # A commit gets to main after passing in its branch: once is enough for a Mac.
+    branches-ignore: [main]
     paths: [src/drivers/phone.js, src/deps.js, src/recorder.js, test/emulator.mjs, .github/workflows/phones.yml]
 permissions:
   contents: read
