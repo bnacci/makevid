@@ -27,6 +27,9 @@ after(async () => { await mcp?.close(); site?.close(); rmSync(folder, {recursive
 test("introduces itself and its tools", async () => {
   assert.match(mcp.hello.instructions, /guide/);
   const {tools} = await mcp.rpc("tools/list");
+  assert.match((await mcp.ok("guide")).text, /^# Making a video/);
+  assert.match((await mcp.ok("guide", {topic: "direction"})).text, /^# Direction/);
+  assert.match((await mcp.ok("guide", {topic: "review"})).text, /^# Review/);
   for (const t of ["guide", "open", "look", "act", "record", "save_video", "preview", "render"]) assert.ok(tools.some(x => x.name === t), t);
   assert.match((await mcp.ok("guide")).text, /The steps/);
   assert.match((await mcp.call("act", {action: "click", text: "x"})).text, /open/);
@@ -96,5 +99,13 @@ test("writes, edits, previews and renders", async () => {
   assert.match((await mcp.ok("add_file", {project: "shop", from: join(dir, "out", "shop.mp4"), name: "own.mp4"})).text, /"width": 1920/);
   await mcp.ok("edit_video", {project: "shop", edits: [{path: "scenes[1]", value: {type: "screen", seconds: 1, title: "Clip", clip: "assets/own.mp4", from: 1}}]});
   assert.equal((await mcp.ok("preview", {project: "shop", times: [1.5]})).images.length, 1);
+
+  // A render that is stopped does not take the video that was ready.
+  assert.match((await mcp.ok("render_cancel", {project: "shop"})).text, /Nothing is being rendered/);
+  const going = mcp.ok("render", {project: "shop"});
+  await new Promise(r => setTimeout(r, 300));
+  assert.match((await mcp.ok("render_cancel", {project: "shop"})).text, /Cancelled/);
+  assert.match((await going).text, /was cancelled/);
+  assert.equal(Math.round((await probe(join(dir, "out", "shop.mp4"))).seconds), 5);
   assert.deepEqual(Object.keys(JSON.parse((await mcp.ok("get_video", {project: "shop"})).text).recordings).sort(), ["about", "private", "search"]);
 });

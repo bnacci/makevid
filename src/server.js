@@ -16,7 +16,7 @@ import {contrast} from "./timeline.js";
 import {check, missing, probe} from "./tools.js";
 
 const pkg = JSON.parse(readFileSync(new URL("../package.json", import.meta.url), "utf8"));
-const guide = readFileSync(new URL("../guide.md", import.meta.url), "utf8");
+const guides = {video: "../guide.md", direction: "../guide/direction.md", review: "../guide/review.md"};
 
 const text = value => ({type: "text", text: typeof value === "string" ? value : JSON.stringify(value, null, 1)});
 const image = data => ({type: "image", data: (typeof data === "string" ? readFileSync(data) : data).toString("base64"), mimeType: "image/jpeg"});
@@ -99,7 +99,9 @@ export function createServer() {
   };
   const end = async () => { const s = session; session = null; await s?.close(); };
 
-  tool("guide", "How to make a video with these tools, step by step, and what makes it good. Read it first.", {}, async () => guide, {readOnly: true, parallel: true});
+  tool("guide", "How to make a video with these tools, step by step, and what makes it good. Read it first, without a topic.", {
+    topic: z.enum(Object.keys(guides)).optional().describe("video: the steps and the script (default). direction: audience, what to show, framing, words, rhythm; before recording. review: what to check before delivering, or when asked for an opinion"),
+  }, async ({topic = "video"}) => readFileSync(new URL(guides[topic], import.meta.url), "utf8"), {readOnly: true, parallel: true});
 
   tool("setup", "Checks the programs makevid uses and installs the ones that are missing, if the user allows it. `open`, `preview` and `render` already do this by themselves; use it to check, to wait for an installation, or to bring the user's answer.", {
     programs: z.array(z.enum(Object.keys(DEPS))).min(1).optional().describe("Which ones. Default: what every video needs. adb is for Android, window for desktop windows on Linux, idb for tapping in iOS simulators"),
@@ -228,31 +230,48 @@ export function createServer() {
     return [image(file), text(`Left to right, top to bottom: ${times.map(t => `${t} s`).join(", ")}. Total ${timeline.seconds} s.${timeline.warnings.length ? `\nWarnings:\n- ${timeline.warnings.join("\n- ")}` : ""}`)];
   }, {needs: BASE});
 
-  const report = async (name, job) => {
-    await soon(job.promise);
+  const report = async (name, job, ctx) => {
+    // Clients that ask for it see the progress while the call waits.
+    const token = ctx.mcpReq._meta?.progressToken;
+    const beat = token !== undefined && setInterval(() => ctx.mcpReq.notify({method: "notifications/progress", params: {progressToken: token, progress: Math.round(job.progress * 100), total: 100}}).catch(() => {}), 3000);
+    try { await soon(job.promise); } finally { clearInterval(beat); }
+    if (job.stop.signal.aborted) return `The rendering of ${name} was cancelled.`;
     if (job.error) throw job.error;
     if (!job.file) return `Rendering ${name}: ${Math.round(job.progress * 100)} %. Call render_status to keep waiting.`;
     const {seconds, width, height} = await probe(job.file);
     return `Done: ${job.file}\n${width}x${height}, ${seconds} s, ${(statSync(job.file).size / 1e6).toFixed(1)} MB. The music was synthesized for this video; you cannot hear it, so ask the user to listen before posting.`;
   };
-  tool("render", "Renders the final MP4 with sound. Takes from one to a few minutes; if it is not ready, use render_status.", {project}, async a => {
+  tool("render", "Renders the final MP4 with sound. Takes from one to a few minutes; if it is not ready, use render_status.", {project}, async (a, ctx) => {
     const dir = projectDir(a.project);
-    if (jobs.get(a.project)?.running) return report(a.project, jobs.get(a.project));
+    if (jobs.get(a.project)?.running) return report(a.project, jobs.get(a.project), ctx);
     await plan(dir);
-    const job = {progress: 0, running: true};
-    job.promise = render(dir, {progress: k => { job.progress = k; }}).then(r => { job.file = r.file; }, e => { job.error = e; }).finally(() => { job.running = false; });
+    const job = {progress: 0, running: true, stop: new AbortController()};
+    job.promise = render(dir, {signal: job.stop.signal, progress: k => { job.progress = k; }}).then(r => { job.file = r.file; }, e => { job.error = e; }).finally(() => { job.running = false; });
     jobs.set(a.project, job);
-    return report(a.project, job);
+    return report(a.project, job, ctx);
   }, {parallel: true, needs: BASE});
-  tool("render_status", "Waits for a render and says how far it is.", {project}, async a => {
+  tool("render_status", "Waits for a render and says how far it is.", {project}, async (a, ctx) => {
     if (!jobs.has(a.project)) throw new Error("Nothing was rendered in this session; use render");
-    return report(a.project, jobs.get(a.project));
+    return report(a.project, jobs.get(a.project), ctx);
   }, {readOnly: true, parallel: true});
+  tool("render_cancel", "Stops a render that is going on, for instance because the user wants a change first. The previous MP4, if there is one, stays.", {project}, async a => {
+    const job = jobs.get(a.project);
+    if (!job?.running) return "Nothing is being rendered.";
+    job.stop.abort();
+    await job.promise;
+    return "Cancelled.";
+  }, {parallel: true});
 
   server.registerPrompt("make-video", {title: "Make a promo video", description: "A promo video of a website or app", argsSchema: z.object({what: z.string().describe("The site or app, and what the video should say")})}, ({what}) => ({
     messages: [{role: "user", content: {type: "text", text: `Make a promo video with makevid: ${what}\n\nCall the guide tool first and follow it.`}}],
   }));
-  return {server, close: end};
+  const close = async () => {
+    // Browsers and temporary files do not outlive the session.
+    const going = [...jobs.values()].filter(j => j.running);
+    going.forEach(j => j.stop.abort());
+    await Promise.all([end(), ...going.map(j => j.promise)]);
+  };
+  return {server, close};
 }
 
 export async function serve() {

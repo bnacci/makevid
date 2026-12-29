@@ -1,0 +1,54 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "makevid",
+  "version": "0.1.0",
+  "description": "Give your AI agent a video studio: Makes promo videos, reels, demos and tutorials of your website or app. The agent opens the real product, records it, writes the script and renders an MP4 with moving camera, 3D frames, titles and original music. Everything runs on your computer: no account, no key, no telemetry.",
+  "author": {
+    "name": "Elielton Freitas Benacci",
+    "url": "https://github.com/bnacci"
+  },
+  "homepage": "https://github.com/bnacci/makevid#readme",
+  "repository": "https://github.com/bnacci/makevid",
+  "license": "Apache-2.0",
+  "keywords": [
+    "mcp",
+    "mcp-server",
+    "agent-skills",
+    "claude-code-plugin",
+    "codex",
+    "cursor",
+    "gemini-cli-extension",
+    "video",
+    "promo",
+    "reels",
+    "product-demo",
+    "playwright",
+    "screen-recording"
+  ],
+  "extensions": {
+    "com.openai": {
+      "onboardingSkill": "./skills/setup/SKILL.md",
+      "interface": {
+        "displayName": "Makevid",
+        "shortDescription": "Give your AI agent a video studio",
+        "longDescription": "Makes promo videos, reels, demos and tutorials of your website or app. The agent opens the real product, records it, writes the script and renders an MP4 with moving camera, 3D frames, titles and original music. Everything runs on your computer: no account, no key, no telemetry.",
+        "developerName": "Elielton Freitas Benacci",
+        "category": "Creativity",
+        "capabilities": [
+          "Read",
+          "Write"
+        ],
+        "websiteURL": "https://github.com/bnacci/makevid",
+        "privacyPolicyURL": "https://github.com/bnacci/makevid/blob/main/docs/privacy.md",
+        "defaultPrompt": [
+          "Make a promo video of my website",
+          "Make a 20-second reel of the new features",
+          "Record localhost:3000 and make a demo"
+        ],
+        "brandColor": "#2F6BFF",
+        "composerIcon": "./assets/icon-128.png",
+        "logo": "./assets/icon-512.png"
+      }
+    }
+  }
+}

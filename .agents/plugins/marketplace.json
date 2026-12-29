@@ -1,0 +1,20 @@
+{
+  "name": "bnacci",
+  "interface": {
+    "displayName": "Makevid"
+  },
+  "plugins": [
+    {
+      "name": "makevid",
+      "source": {
+        "source": "local",
+        "path": "./plugins/makevid"
+      },
+      "policy": {
+        "installation": "AVAILABLE",
+        "authentication": "ON_INSTALL"
+      },
+      "category": "Creativity"
+    }
+  ]
+}

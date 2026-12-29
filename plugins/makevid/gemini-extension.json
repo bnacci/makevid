@@ -1,0 +1,13 @@
+{
+  "name": "makevid",
+  "version": "0.1.0",
+  "description": "Give your AI agent a video studio",
+  "mcpServers": {
+    "makevid": {
+      "command": "node",
+      "args": [
+        "${extensionPath}/server/launch.mjs"
+      ]
+    }
+  }
+}

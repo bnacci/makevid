@@ -1,12 +1,14 @@
 name: CI
 on:
   push:
+    branches: ["**"]
   pull_request:
     branches: [main]
+  workflow_call:
 permissions:
   contents: read
 concurrency:
-  group: ci-${{ github.ref }}
+  group: ci-${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: true
 jobs:
   test:
@@ -37,3 +39,28 @@ jobs:
         run: |
           if [ "$RUNNER_OS" = Linux ]; then x="xvfb-run -a -s '-screen 0 1280x900x24'"; fi
           eval "$x node --test --test-timeout=90000 test/desktop.test.js"
+
+  # The package as npm will give it, connected to the real agents.
+  agents:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+      - uses: pnpm/setup@fa36a5ef7dcdefc3a7cb25655c122e00cf6e636e # v3.1.2
+        with:
+          runtime: node@22
+          cache: true
+      - run: pnpm check
+      - run: pnpm bundle
+      - name: Get the agents
+        run: npm install --prefix clients --no-audit --no-fund --loglevel=error @anthropic-ai/claude-code@2.1.358 @openai/codex@0.180.0 @google/gemini-cli@0.74.1 opencode-ai@1.19.6 @anthropic-ai/mcpb@2.1.2
+      - name: The validators of Claude Code
+        shell: bash
+        run: |
+          clients/node_modules/.bin/claude plugin validate --strict plugins/makevid
+          clients/node_modules/.bin/claude plugin validate --strict .
+      - run: node test/clients.mjs clients

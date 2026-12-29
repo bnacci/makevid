@@ -1,20 +1,65 @@
 {
-  "name": "makevid",
+  "name": "@triooo/makevid",
   "version": "0.1.0",
-  "description": "Ask your AI agent for a promo video of your website or app. MCP server that opens it, records it, animates it and renders an MP4 with original music.",
-  "keywords": ["mcp", "mcp-server", "video", "promo", "reels", "playwright", "screen-recording"],
-  "repository": "github:bnacci/makevid",
+  "description": "Give your AI agent a video studio: it opens your website or app, records it, animates it and renders an MP4 with original music. MCP server, plugins and skills.",
+  "keywords": [
+    "mcp",
+    "mcp-server",
+    "agent-skills",
+    "claude-code-plugin",
+    "codex",
+    "cursor",
+    "gemini-cli-extension",
+    "video",
+    "promo",
+    "reels",
+    "product-demo",
+    "playwright",
+    "screen-recording"
+  ],
+  "homepage": "https://github.com/bnacci/makevid#readme",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/bnacci/makevid.git"
+  },
+  "bugs": {
+    "url": "https://github.com/bnacci/makevid/issues"
+  },
+  "author": "Elielton Freitas Benacci",
   "license": "Apache-2.0",
   "type": "module",
-  "bin": "src/cli.js",
-  "files": ["src", "engine", "guide.md", "README.pt-BR.md"],
+  "bin": {
+    "makevid": "src/cli.js"
+  },
+  "files": [
+    "src",
+    "engine",
+    "guide",
+    "guide.md",
+    "plugins",
+    "README.pt-BR.md",
+    "CHANGELOG.md"
+  ],
+  "publishConfig": {
+    "access": "public",
+    "registry": "https://registry.npmjs.org/"
+  },
   "packageManager": "pnpm@12.31.0",
-  "engines": { "node": ">=20" },
+  "engines": {
+    "node": ">=20.12"
+  },
   "scripts": {
-    "test": "node --test --test-timeout=120000 test/*.test.js"
+    "test": "node --test --test-timeout=120000 test/*.test.js",
+    "sync": "node scripts/sync.mjs",
+    "check": "node scripts/sync.mjs --check",
+    "bundle": "node scripts/bundle.mjs",
+    "prepublishOnly": "node scripts/sync.mjs --check"
   },
   "dependencies": {
+    "@clack/prompts": "^1.9.1",
     "@modelcontextprotocol/server": "^2.6.0",
+    "cross-spawn": "^7.1.2",
+    "jsonc-parser": "^3.3.1",
     "playwright": "^1.66.1",
     "zod": "^4.6.7"
   }

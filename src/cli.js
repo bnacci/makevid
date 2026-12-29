@@ -1,12 +1,19 @@
 #!/usr/bin/env node
-import {copyFileSync, existsSync} from "node:fs";
+import {copyFileSync, existsSync, readFileSync} from "node:fs";
 import {join, resolve} from "node:path";
 import {fileURLToPath} from "node:url";
 
-const [major] = process.versions.node.split(".").map(Number);
-if (major < 20) { console.error(`makevid needs Node.js 20 or newer; this is ${process.version}`); process.exit(1); }
+const [major, minor] = process.versions.node.split(".").map(Number);
+if (major < 20 || (major === 20 && minor < 12)) { console.error(`makevid needs Node.js 20.12 or newer; this is ${process.version}`); process.exit(1); }
 
 const HELP = `makevid: promo videos of your website or app, made by your AI agent
+
+  makevid install [agent…]           connects it to Claude Code, Codex, Cursor and others
+  makevid uninstall [agent…]         disconnects it
+  makevid agents                     the agents found, and which have it
+  makevid doctor                     finds out what is wrong
+  makevid update                     updates makevid and what it added to the agents
+  makevid version
 
   makevid mcp                        the MCP server (what your agent runs)
   makevid setup [adb|window|idb]     checks the programs it uses and offers to
@@ -17,12 +24,18 @@ const HELP = `makevid: promo videos of your website or app, made by your AI agen
   makevid eject <project>            copies the animation page to edit by hand
   makevid config                     the configuration for a desktop app, with full paths
 
+Each of the first five has more options: makevid install --help
+
 <project> is a folder with a video.json, or a name in ~/makevid (MAKEVID_HOME).`;
 
 const [command, name, value] = process.argv.slice(2);
 try {
   if (command === "mcp") await (await import("./server.js")).serve();
-  else if (command === "config") console.log(JSON.stringify({mcpServers: {makevid: {command: process.execPath, args: [fileURLToPath(import.meta.url), "mcp"]}}}, null, 2));
+  else if (["install", "uninstall", "agents", "doctor", "update"].includes(command)) await (await import("./install/index.js")).main(command, process.argv.slice(3));
+  else if (["version", "--version", "-v"].includes(command)) {
+    const {name: called, version} = JSON.parse(readFileSync(new URL("../package.json", import.meta.url), "utf8"));
+    console.log(name === "--json" ? JSON.stringify({name: called, version, node: process.version}) : version);
+  } else if (command === "config") console.log(JSON.stringify({mcpServers: {makevid: {command: process.execPath, args: [fileURLToPath(import.meta.url), "mcp"]}}}, null, 2));
   else if (command === "setup") {
     const {check, missing} = await import("./tools.js"), {DEPS, install, question} = await import("./deps.js");
     const extra = process.argv.slice(3).filter(a => a !== "--yes" && a !== "-y"), yes = process.argv.slice(3).length > extra.length;

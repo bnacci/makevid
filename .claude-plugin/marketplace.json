@@ -1,0 +1,16 @@
+{
+  "name": "bnacci",
+  "description": "makevid: videos made by your AI agent",
+  "owner": {
+    "name": "Elielton Freitas Benacci",
+    "url": "https://github.com/bnacci"
+  },
+  "plugins": [
+    {
+      "name": "makevid",
+      "source": "./plugins/makevid",
+      "description": "Give your AI agent a video studio",
+      "category": "media"
+    }
+  ]
+}
