@@ -1,7 +1,8 @@
 // Connecting makevid to agents, always in a home folder made for the test.
 import assert from "node:assert/strict";
 import {execFile, spawnSync} from "node:child_process";
-import {chmodSync, cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, symlinkSync, writeFileSync} from "node:fs";
+import {chmodSync, existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, symlinkSync, writeFileSync} from "node:fs";
+import {cp} from "node:fs/promises";
 import {tmpdir} from "node:os";
 import {delimiter, dirname, join} from "node:path";
 import {after, test} from "node:test";
@@ -194,7 +195,8 @@ test("manifests, skills and versions agree", () => {
 
 test("a plugin alone finds the makevid that was installed", async () => {
   const c = computer(), plugin = join(c.home, "cache", "makevid"), before = {...process.env};
-  cpSync(join(root, "plugins", "makevid"), plugin, {recursive: true});
+  // Not cpSync: on Windows, that of Node.js 22 gets accents wrong.
+  await cp(join(root, "plugins", "makevid"), plugin, {recursive: true});
   await c.json("install", "cursor", "--mcp");
   Object.assign(process.env, c.env);
   try { assert.ok((await handshake([process.execPath, join(plugin, "server", "launch.mjs")])).includes("guide")); } finally { for (const k of Object.keys(process.env)) if (!(k in before)) delete process.env[k]; Object.assign(process.env, before); }

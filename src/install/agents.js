@@ -53,7 +53,7 @@ export function ours(value) {
 /** Paths in an entry that no longer exist, after an update of Node.js or makevid. */
 const gone = value => [value?.command ?? [], value?.args ?? []].flat().filter(w => typeof w === "string" && isAbsolute(w) && !(win && w.startsWith("/")) && !existsSync(w));
 
-const MARK = /^ {2}source: makevid$/m;
+const MARK = /^ {2}source: makevid\r?$/m;
 export const skillNames = () => readdirSync(join(PLUGIN, "skills")).filter(n => existsSync(join(PLUGIN, "skills", n, "SKILL.md")));
 /** Outside a plugin there is no `makevid:` before the names, so they say it themselves. */
 const skillFiles = folder => skillNames().map(n => ({file: join(folder, `makevid-${n}`, "SKILL.md"), text: readFileSync(join(PLUGIN, "skills", n, "SKILL.md"), "utf8").replace(/^name: .*$/m, `name: makevid-${n}`)}));
