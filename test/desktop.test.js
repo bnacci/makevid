@@ -27,7 +27,7 @@ before(async () => {
 after(async () => { await session?.close(); await browser?.close(); rmSync(dir, {recursive: true, force: true, maxRetries: 5}); });
 
 /** Centre of the first area of a colour, in the units of the picture. */
-async function middle(rgb) {
+async function middle(rgb, until = Date.now() + 10000) {
   const {image, width, height} = await session.look();
   const helper = await browser.newPage();
   const spot = await helper.evaluate(async ([src, [r, g, b]]) => {
@@ -40,6 +40,8 @@ async function middle(rgb) {
   }, [`data:image/jpeg;base64,${image.toString("base64")}`, rgb]);
   await helper.close();
   await tab.bringToFront();
+  // A slow machine may not have painted the page yet.
+  if (!spot && Date.now() < until) { await new Promise(r => setTimeout(r, 500)); return middle(rgb, until); }
   assert.ok(spot, `no ${rgb} in a ${width}x${height} picture`);
   return spot;
 }
