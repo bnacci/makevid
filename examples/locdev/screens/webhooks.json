@@ -1,0 +1,8 @@
+{
+  "width":1000,"height":900,"device":"window",
+  "steps": [
+    {"image":"screens/webhooks-0.jpg"},
+    {"kind":"click","click":[584,312]},
+    {"image":"screens/webhooks-1.jpg","changed":[248,213,733,403]}
+  ]
+}

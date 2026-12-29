@@ -1,0 +1,22 @@
+{
+  "title": "LocDev 0.23",
+  "language": "pt-BR",
+  "format": "vertical",
+  "theme": {
+    "accent": "#FF7427", "dark": "#14110F", "light": "#F6EFE9", "alert": "#C2123E",
+    "logo": "assets/logo.png",
+    "snippets": ["locdev setup", "locdev webhook", "https://acme-shop.test", "locdev storage", "locdev subdomain setup", "admin.shop.test → /admin", "locdev deps add zod", "locdev mobile", "locdev mcp", "locdev git worktree add --copy-db", "https://blog.test", "locdev update"]
+  },
+  "music": { "style": "drive", "seed": 0 },
+  "scenes": [
+    { "type": "hook", "seconds": 3, "lines": ["O webhook", "falhou.", "E agora?"], "highlight": 1 },
+    { "type": "logo", "seconds": 3, "name": "LocDev", "badge": "0.23", "text": "A nova versão já está no ar" },
+    { "type": "screen", "seconds": 3.5, "recording": "webhooks", "title": "Webhooks", "text": "Veja o que chegou, corrija e reenvie", "background": "accent", "result": "success", "focus": [505, 270, 420, 420] },
+    { "type": "screen", "seconds": 3, "recording": "storage", "title": "S3 local", "text": "Uploads e links assinados, sem conta", "background": "dark", "result": "success" },
+    { "type": "screen", "seconds": 3.5, "recording": "subdomain", "title": "Subdomínios", "text": "No Next.js, Django, Express e mais", "background": "light", "result": "success", "focus": [160, 195, 540, 606] },
+    { "type": "screen", "seconds": 3, "recording": "packages", "title": "Pacotes", "text": "Malware denunciado não entra", "background": "alert", "result": "error", "focus": [166, 300, 400, 400] },
+    { "type": "screen", "seconds": 3.5, "recording": "mobile", "title": "No celular", "text": "LocDev Mobile, em breve no Google Play", "background": "dark" },
+    { "type": "words", "seconds": 1.5, "words": ["Grátis.", "Open source.", "Em português."] },
+    { "type": "end", "seconds": 6, "title": "LocDev 0.23", "text": "Baixe para Linux, macOS e Windows", "button": "locdev.app" }
+  ]
+}

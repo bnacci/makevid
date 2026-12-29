@@ -1,0 +1,153 @@
+// video.json: what a video is made of. The same schema validates files and
+// tool calls, and its descriptions are what the agent reads.
+import {existsSync, mkdirSync, readFileSync, readdirSync, renameSync, writeFileSync} from "node:fs";
+import {homedir} from "node:os";
+import {isAbsolute, join, normalize, resolve} from "node:path";
+import * as z from "zod/v4";
+
+const pair = z.tuple([z.number().min(0), z.number()]);
+const seconds = z.number().min(0.5).max(60).optional().describe("Length. Rounded to the beat; left out, it follows the content");
+const NUMBER = String.raw`\s*[\d.]+(?:%|deg)?\s*`, FORMS = String.raw`#(?:[0-9a-fA-F]{3}|[0-9a-fA-F]{6})|(?:rgb|hsl)\(${NUMBER}[, ]${NUMBER}[, ]${NUMBER}\)`;
+export const colour = z.string().regex(new RegExp(`^(?:${FORMS})$`), "must be a colour such as #2F6BFF, #26f, rgb(47, 107, 255) or hsl(223, 100%, 59%)");
+const background = z.string().regex(new RegExp(`^(?:accent|dark|light|alert|${FORMS})$`), "must be accent, dark, light, alert or a colour such as #2F6BFF").optional()
+  .describe("accent, dark, light, alert (theme colours) or any colour. Alternate them between scenes");
+const color = colour.optional().describe("Colour of the text, when the automatic one is not what the user wants");
+export const file = z.string().min(1).refine(p => !isAbsolute(p) && !normalize(p).startsWith("..") && !/^[a-z]+:/i.test(p), "must be a path inside the project, such as assets/logo.svg");
+const fonts = z.union([file, z.array(z.strictObject({file, weight: z.number().int().min(100).max(900)})).min(1).max(9)]);
+
+const scene = z.discriminatedUnion("type", [
+  z.strictObject({
+    type: z.literal("hook"), seconds, background, color,
+    lines: z.array(z.string().min(1).max(40)).min(1).max(5).describe("Typed on screen, one short line each. The viewer's problem or question; not the product's name"),
+    highlight: z.number().int().min(0).optional().describe("Line (from 0) shown in the alert colour, with an error sound"),
+  }).describe("Opening: text typed by a cursor. If a logo scene follows, the cursor becomes the logo"),
+  z.strictObject({
+    type: z.literal("logo"), seconds, background, color,
+    name: z.string().max(40).optional(), badge: z.string().max(20).optional().describe("Short tag under the name, such as a version"),
+    text: z.string().max(80).optional(),
+  }).describe("The logo lands, with the product's name"),
+  z.strictObject({
+    type: z.literal("screen"), seconds, background, color,
+    title: z.string().max(40).describe("One or two words"), text: z.string().max(90).optional().describe("One line that says what the screen shows"),
+    recording: z.string().optional().describe("Name of a recording made with `record`. Camera, pointer and timing are worked out from it"),
+    image: file.optional().describe("Or a single still"),
+    clip: file.optional().describe("Or a video file (a phone's or desktop's own screen recording)"),
+    from: z.number().min(0).optional().describe("clip: second to start at"), speed: z.number().min(0.25).max(8).optional().describe("clip: playback speed"),
+    device: z.enum(["window", "phone"]).optional().describe("Frame. Default: from the recording"),
+    result: z.enum(["success", "error"]).optional().describe("Sound when the last state appears"),
+    focus: z.tuple([z.number(), z.number(), z.number(), z.number()]).optional().describe("[x, y, width, height] in the recording's units: what the camera ends on"),
+    zoom: z.boolean().optional().describe("false keeps the whole screen in view. Default: true for windows, false for phones"),
+    camera: z.array(z.tuple([z.number().min(0), z.number(), z.number(), z.number().positive()])).optional().describe("Full control: [second in the scene, x, y, width] keyframes, in the recording's units"),
+    shots: z.array(pair).optional().describe("Full control: [second, image number] changes"),
+    clicks: z.array(z.tuple([z.number().min(0), z.number(), z.number()])).optional().describe("Full control: [second, x, y]"),
+  }).describe("The real interface in a 3D frame, with moving camera and pointer"),
+  z.strictObject({
+    type: z.literal("image"), seconds, background, color, image: file, title: z.string().max(40).optional(), text: z.string().max(90).optional(),
+  }).describe("A full-bleed picture with a slow zoom"),
+  z.strictObject({
+    type: z.literal("text"), seconds, background, color, title: z.string().max(80), text: z.string().max(140).optional(),
+  }).describe("A statement on a plain background"),
+  z.strictObject({
+    type: z.literal("words"), seconds, backgrounds: z.array(background.unwrap()).min(1).max(8).optional().describe("Colours the words take turns with"), words: z.array(z.string().min(1).max(30)).min(1).max(8).describe("One per beat, full screen"),
+  }).describe("Quick words, one hit each. Good right before the end"),
+  z.strictObject({
+    type: z.literal("end"), seconds, background, color, title: z.string().max(40), text: z.string().max(90).optional(),
+    button: z.string().max(40).optional().describe("The address or action, as people should type or do it"),
+  }).describe("Closing: logo, call to action and address"),
+]);
+
+/** Any accepted colour as #rrggbb. */
+export function hex(value) {
+  if (value.startsWith("#")) return (value.length === 4 ? `#${[...value.slice(1)].map(c => c + c).join("")}` : value).toLowerCase();
+  const parts = value.match(/[\d.]+%?/g), n = parts.map(parseFloat);
+  let rgb = n.map((v, i) => (parts[i].endsWith("%") ? v * 2.55 : v));
+  if (value.startsWith("hsl")) {
+    const [h, s, l] = [n[0] % 360, Math.min(1, n[1] / 100), Math.min(1, n[2] / 100)], a = s * Math.min(l, 1 - l);
+    rgb = [0, 8, 4].map(k => { const m = (k + h / 30) % 12; return 255 * (l - a * Math.max(-1, Math.min(m - 3, 9 - m, 1))); });
+  }
+  return `#${rgb.map(v => Math.round(Math.max(0, Math.min(255, v))).toString(16).padStart(2, "0")).join("")}`;
+}
+
+export const Theme = z.strictObject({
+  accent: colour.optional(), dark: colour.optional(), light: colour.optional(), alert: colour.optional(),
+  logo: file.optional().describe("SVG or large PNG, transparent"),
+  font: fonts.optional().describe("Font of the titles and texts: a file, or one per weight. set_style fills this"), mono: fonts.optional().describe("Font of the typed hook, the badge and the button"),
+  pointer: file.optional().describe("Image that guides the eye instead of the arrow, such as a mascot"),
+  backdrop: z.enum(["code", "shapes", "none"]).optional().describe("code lights up `snippets` around the pointer on dark scenes"),
+  snippets: z.array(z.string().max(60)).max(30).optional().describe("Real commands or phrases of the product"),
+  transition: z.enum(["square", "circle", "slide", "cut"]).optional(),
+});
+
+export const Music = z.strictObject({
+  style: z.enum(["drive", "bright", "calm", "none"]).optional().describe("drive: minor, four on the floor. bright: major. calm: pads, no clap. none: only sound effects"),
+  seed: z.number().int().optional().describe("Another number is another tune in the same style"),
+  file: file.optional().describe("An audio file to use instead. The user must have the right to it"),
+  effects: z.boolean().optional().describe("Typing, clicks and whooshes. Default true"),
+});
+
+export const Video = z.strictObject({
+  title: z.string().max(80).optional(),
+  language: z.string().max(12).optional().describe("Language of the texts, such as pt-BR"),
+  format: z.enum(["vertical", "square", "horizontal"]).default("vertical").describe("1080x1920 (Reels, Stories, TikTok, Shorts), 1080x1080 or 1920x1080"),
+  bpm: z.number().min(70).max(160).default(120).describe("Cuts fall on the beat"),
+  fps: z.union([z.literal(24), z.literal(25), z.literal(30), z.literal(60)]).default(30),
+  theme: Theme.default({}), music: Music.default({}),
+  scenes: z.array(scene).min(1).max(30),
+});
+
+export const home = () => resolve(process.env.MAKEVID_HOME || join(homedir(), "makevid"));
+export const Name = z.string().regex(/^[a-z0-9][a-z0-9_-]{0,59}$/, "use lowercase letters, digits, - and _");
+export const projectDir = name => join(home(), Name.parse(name));
+
+export function explain(error) {
+  if (!(error instanceof z.ZodError)) return error.message;
+  return error.issues.map(i => `${i.path.map(p => (typeof p === "number" ? `[${p}]` : `.${String(p)}`)).join("").replace(/^\./, "") || "video"}: ${i.message}`).join("\n");
+}
+
+export function load(dir) {
+  const path = join(dir, "video.json");
+  if (!existsSync(path)) throw new Error(`There is no video.json in ${dir}`);
+  let data;
+  try { data = JSON.parse(readFileSync(path, "utf8")); } catch (error) { throw new Error(`${path} is not valid JSON: ${error.message}`); }
+  try { return Video.parse(data); } catch (error) { throw new Error(explain(error)); }
+}
+
+/** Validates, then writes. The previous version stays in video.previous.json. */
+export function save(dir, data) {
+  try { Video.parse(data); } catch (error) { throw new Error(explain(error)); }
+  mkdirSync(dir, {recursive: true});
+  const path = join(dir, "video.json");
+  if (existsSync(path)) renameSync(path, join(dir, "video.previous.json"));
+  writeFileSync(path, JSON.stringify(data, null, 2) + "\n");
+}
+
+/** edits: [{path: "scenes[2].title", value}]; no value removes; "scenes[1]+" inserts before index 1. */
+export function edit(data, edits) {
+  const copy = structuredClone(data);
+  for (const {path, value} of edits) {
+    const insert = path.endsWith("+");
+    const keys = [...path.replace(/\+$/, "").matchAll(/([^.[\]]+)/g)].map(m => (/^\d+$/.test(m[1]) ? Number(m[1]) : m[1]));
+    if (!keys.length || keys.some(k => ["__proto__", "constructor", "prototype"].includes(k))) throw new Error(`Bad path: ${path}`);
+    const last = keys.pop();
+    let at = copy;
+    for (const key of keys) {
+      if (at[key] === undefined && typeof key === "string") at[key] = {};
+      at = at[key];
+      if (at === null || typeof at !== "object") throw new Error(`Nothing at ${path}`);
+    }
+    if (Array.isArray(at)) {
+      if (typeof last !== "number" || last > at.length || (last === at.length && value === undefined)) throw new Error(`Nothing at ${path}`);
+      if (insert) at.splice(last, 0, value);
+      else if (value === undefined) at.splice(last, 1);
+      else at[last] = value;
+    } else if (value === undefined) delete at[last];
+    else at[last] = value;
+  }
+  return copy;
+}
+
+export const recordings = dir => {
+  const folder = join(dir, "screens");
+  if (!existsSync(folder)) return {};
+  return Object.fromEntries(readdirSync(folder).filter(f => f.endsWith(".json")).map(f => [f.slice(0, -5), JSON.parse(readFileSync(join(folder, f), "utf8"))]));
+};

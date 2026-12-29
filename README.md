@@ -1,0 +1,307 @@
+# makevid
+
+**English** · [Português](README.pt-BR.md)
+
+Ask your AI agent for a promo video of your website or app, and get an MP4.
+
+> Make a video of my site, acme.example, for Instagram.
+
+makevid is an [MCP](https://modelcontextprotocol.io) server. Through it, the agent you already use (Claude, Codex, Cursor and others) opens your real product, uses it, records the screens, writes a script and renders a video with moving camera, 3D frames, titles and original music, cut on the beat. Then you ask for changes in your own words.
+
+![Moments of a video made with makevid: a typed question, the logo, product screens and the closing](examples/locdev/preview.jpg)
+
+- **Your real screens.** Websites, web apps, `localhost`, Electron, Android, iOS simulator and desktop windows, or a recording you already have.
+- **No editing.** Camera, pointer, timing and sound effects are worked out from what was recorded.
+- **Any shape.** Vertical for Reels, Stories, TikTok and Shorts; square; or horizontal.
+- **Music with nothing to license.** It is synthesized for each video. Or use a file of yours.
+- **On your computer.** makevid has no account, no server and no key. What your agent sees (screens and page text) goes to the AI service that agent uses.
+
+## Contents
+
+[Install](#install) · [Connect your agent](#connect-your-agent) · [Your first video](#your-first-video) · [What you can ask](#what-you-can-ask) · [Your colours, fonts and logo](#your-colours-fonts-and-logo) · [What can be filmed](#what-can-be-filmed) · [Logins and privacy](#logins-and-privacy) · [Where things are](#where-things-are) · [video.json](#videojson) · [Commands](#commands) · [Tools](#tools) · [Settings](#settings) · [Problems](#problems)
+
+## Install
+
+You need [Node.js](https://nodejs.org) 20 or newer and [Git](https://git-scm.com). In a terminal:
+
+```sh
+npm install -g github:bnacci/makevid
+```
+
+That is all. When a video needs a program that you do not have, makevid says what it is, how big it is and where it comes from, and **asks before it downloads anything**:
+
+| Program | For | Download | Installed in |
+| --- | --- | --- | --- |
+| Chromium | Every video. Not needed if you have Chrome or Edge | 360 MB, from Playwright | Playwright's folder |
+| ffmpeg | Every video. Not needed if you have it | 30 MB, from [ffmpeg-static](https://github.com/eugeneware/ffmpeg-static) | `~/makevid/.tools` |
+| adb | Android apps | 10 MB, from Google | `~/makevid/.tools` |
+| xdotool and ImageMagick | Desktop windows on Linux | A few MB, from your distribution | The system |
+| idb | Tapping in iOS simulators | About 100 MB, from Homebrew and PyPI | Homebrew's and pipx's folders |
+
+Some agents show the question in a window of their own; in others, the agent asks in the chat. If you say no, nothing is installed and it is not asked again in that session. If something needs an administrator's password, makevid gives you the command to run.
+
+To install before the first video, run `makevid setup` (or `makevid setup adb`), which asks in the terminal.
+
+To update, run the first command again. To remove, `npm uninstall -g makevid`; your videos stay. The programs in `~/makevid/.tools` can be deleted with that folder.
+
+## Connect your agent
+
+The server is the command `makevid mcp`. Add it once, then restart the agent or open a new session.
+
+<details open><summary><b>Claude Code</b></summary>
+
+```sh
+claude mcp add --scope user makevid -- makevid mcp
+```
+
+On Windows, `claude mcp add --scope user makevid -- cmd /c makevid mcp`.
+</details>
+
+<details><summary><b>Claude Desktop</b></summary>
+
+Settings → Developer → Edit Config, and add:
+
+```json
+{
+  "mcpServers": {
+    "makevid": { "command": "makevid", "args": ["mcp"] }
+  }
+}
+```
+
+On Windows, use `"command": "cmd", "args": ["/c", "makevid", "mcp"]`. If it says that `makevid` or `node` was not found, see [Problems](#problems).
+</details>
+
+<details><summary><b>Codex</b></summary>
+
+```sh
+codex mcp add makevid -- makevid mcp
+```
+
+Codex can stop a tool that takes long. In `~/.codex/config.toml`, give it time:
+
+```toml
+[mcp_servers.makevid]
+command = "makevid"
+args = ["mcp"]
+tool_timeout_sec = 120
+```
+</details>
+
+<details><summary><b>Cursor</b></summary>
+
+In `~/.cursor/mcp.json`:
+
+```json
+{
+  "mcpServers": {
+    "makevid": { "command": "makevid", "args": ["mcp"] }
+  }
+}
+```
+</details>
+
+<details><summary><b>Any other MCP client</b></summary>
+
+A local server over stdio: command `makevid`, argument `mcp`. The model must be able to see images, because it looks at your screens and at the previews.
+</details>
+
+## Your first video
+
+Ask, in any language:
+
+> Use makevid to make a video of my site: acme.example
+
+The agent then:
+
+1. opens the site and reads its name, colours and logo;
+2. visits it, and picks what is worth showing;
+3. records a few short scenes;
+4. writes the script and shows you a sheet with moments of the video;
+5. renders the MP4 and tells you where it is.
+
+A 30-second video has 900 frames. Rendering takes one to a few minutes, depending on the computer.
+
+**Listen before you post.** The agent sees the video, but it does not hear it.
+
+The more you say, the closer the first version gets. A good request has the address, who it is for, what must appear and where it will be posted:
+
+> Make a 20-second vertical video of app.acme.example in English, for shop owners. Show how to add a product and the sales report. Close with "Try it free" and acme.example.
+
+## What you can ask
+
+Changes, after the first version:
+
+- "Shorter, and start with the sales report."
+- "Use our blue, #2F6BFF, the font Poppins, and calmer music."
+- "The text of the second scene is too small, get closer."
+- "Change the last line to *Free until March*."
+- "Now a horizontal one for YouTube, and one in Spanish."
+- "Another tune." "No music, only the sounds."
+
+And other kinds of video:
+
+- "A 10-second teaser with only three screens."
+- "A step-by-step on how to export a report, no hook."
+- "What is new in version 2.4; the changelog is in this repository."
+- "Film `localhost:3000`, it is not published yet."
+- "Use this recording of my iPhone: ~/Desktop/app.mov."
+- "Use our mascot, ~/brand/fox.png, instead of the arrow."
+
+## Your colours, fonts and logo
+
+Without instructions, the agent uses the product's own colours and logo. To use others, say so at any time:
+
+- **Colours**, as `#2F6BFF`, `#26f`, `rgb(47, 107, 255)` or `hsl(223, 100%, 59%)`: "accent #2F6BFF, dark background #0E1220". There are four: accent, dark, light and alert. One scene can also have its own: "make scene 2 yellow, with black text".
+- **Fonts**, in three ways: a [Google Fonts](https://fonts.google.com) name ("use Montserrat"), a file of yours ("use ~/brand/Acme.woff2"; also woff, ttf and otf) or an address. The typed text can have another font: "titles in Poppins, typed text in Fira Code".
+- **Logo and pointer**, from a file or an address: "use ~/brand/logo.svg".
+
+Your choice is kept in the project, applies to the video that exists and to the next ones there, and wins over what was found on the site. Fonts are saved with the video, which keeps working offline. You need the right to use the font files you give.
+
+## What can be filmed
+
+| What | What you need | Say |
+| --- | --- | --- |
+| Website or web app | Nothing | "Film acme.example" · "as on a phone" · "in dark mode" |
+| Your project in development | It running | "Film localhost:5173" |
+| Electron app | The program, or its source with dependencies installed | "Film the Electron app in this folder" |
+| Chrome, Electron or WebView2 (Tauri on Windows) already open | It started with `--remote-debugging-port=9222` | "Film the program on port 9222" |
+| Android app | An emulator or a phone with USB debugging on | "Film com.acme.app on my Android" |
+| iOS app | A Mac with Xcode and a simulator running. To tap by itself, [`idb`](https://fbidb.io) | "Film com.acme.App on the simulator" |
+| Any other desktop program | It open. See below for each system | "Film the Acme window" |
+| Physical iPhone, or anything else | A screen recording made with the device | "Use this recording: …" |
+
+**Desktop programs** are driven with the real mouse and keyboard, so do not touch them while the agent records.
+
+- **Windows:** nothing to install.
+- **macOS:** the first time, allow Accessibility and Screen Recording for the app that runs your agent, in System Settings → Privacy & Security, and restart it.
+- **Linux:** X11 only. On Wayland, record the window with the system's recorder and give the file to the agent.
+
+**How far each one was tested.** Websites, Electron, programs by port and desktop windows on Linux are tested with real programs. Android is tested with a stand-in for `adb`. iOS, and desktop windows on Windows and macOS, are written but not yet verified on real machines. If one fails, a recording always works, and an [issue](https://github.com/bnacci/makevid/issues) helps.
+
+## Logins and privacy
+
+- **Sites behind a login.** Ask the agent to open a visible window with a profile: "open app.acme.example in a visible window, I will log in". You type the password in the window, not in the chat. The login is kept in `~/makevid/.profiles` for next time; delete that folder to forget it, and never share it.
+- **Password fields are never recorded.**
+- **Private data.** Prefer an account with sample data. The agent can also blur something: "hide the e-mail at the top". Look at the preview before posting: what is in the video is what was on the screen.
+- **Your real account.** The agent is told not to buy, send, publish or delete anything while filming, but it is clicking on the real product. Watch what it asks permission for.
+- **What leaves your computer.** makevid itself sends nothing about you. It opens the addresses you ask for, downloads the programs you allow and the Google Fonts you name, and hands screens and text to your agent.
+
+## Where things are
+
+Each video is a folder in `~/makevid`:
+
+```text
+~/makevid/acme/
+  video.json           the script: texts, order, colours, music
+  video.previous.json  the version before the last change
+  style.json           the colours, fonts and logo you chose
+  screens/             what was recorded
+  assets/              logo, fonts, pictures, music
+  out/acme.mp4         the video
+```
+
+To give a video to somebody else, copy the folder. They can render it without recording again.
+
+## video.json
+
+You do not need to touch this file: the agent writes it. But it is plain JSON, and you can edit it and run `makevid render acme`.
+
+```json
+{
+  "language": "en",
+  "format": "vertical",
+  "theme": { "accent": "#2F6BFF", "dark": "#0E1220", "light": "#F4F6FB", "logo": "assets/logo-1.svg" },
+  "music": { "style": "bright", "seed": 3 },
+  "scenes": [
+    { "type": "hook", "seconds": 3, "lines": ["Where did", "I write", "that down?"] },
+    { "type": "logo", "seconds": 3, "name": "Acme Notes", "text": "Every note, one search away" },
+    { "type": "screen", "recording": "search", "title": "Search", "text": "Finds words inside pictures too" },
+    { "type": "words", "words": ["Write.", "Find.", "Share."] },
+    { "type": "end", "seconds": 5, "title": "Try it free", "button": "acme.example" }
+  ]
+}
+```
+
+| Field | Values |
+| --- | --- |
+| `format` | `vertical` (1080×1920), `square` (1080×1080), `horizontal` (1920×1080) |
+| `bpm`, `fps` | 70 to 160, default 120 · 24, 25, 30 (default) or 60. Scenes are rounded to the beat |
+| `theme.accent`, `dark`, `light`, `alert` | Colours, as `#2F6BFF`, `#26f`, `rgb(…)` or `hsl(…)` |
+| `theme.logo`, `font`, `mono`, `pointer` | Files in the project. `font` and `mono` also take one file per weight: `[{ "file": "assets/a.woff2", "weight": 700 }]`. `pointer` replaces the arrow, for instance with a mascot |
+| `theme.backdrop` | `code` (shows `theme.snippets`), `shapes` or `none` |
+| `theme.transition` | `square`, `circle`, `slide` or `cut` |
+| `music.style` | `drive`, `bright`, `calm` or `none` |
+| `music.seed` | Any whole number: another tune in the same style |
+| `music.file`, `effects` | Your own audio file (you must have the right to use it) · `false` turns the sound effects off |
+
+| Scene | What it is | Fields |
+| --- | --- | --- |
+| `hook` | Text typed by a cursor | `lines`, `highlight` |
+| `logo` | The logo and the name | `name`, `badge`, `text` |
+| `screen` | A recording, picture or clip in a frame | `title`, `text`, one of `recording`, `image`, `clip`; `device`, `result`, `focus`, `zoom`, `from`, `speed`, `camera`, `shots`, `clicks` |
+| `image` | A full-screen picture | `image`, `title`, `text` |
+| `text` | A statement | `title`, `text` |
+| `words` | One word per beat | `words`, `backgrounds` |
+| `end` | Call to action and address | `title`, `text`, `button` |
+
+Every scene takes `seconds`, and all but `words` take `background`: `accent`, `dark`, `light`, `alert` or any colour, and `color` for the text. [`guide.md`](guide.md), which the agent reads, explains how to use them well. [`examples/locdev`](examples/locdev) is a complete project.
+
+**To change the animation itself**, `makevid eject <project>` copies the page that draws the video to the project as `stage.html`. That video then uses your copy.
+
+## Commands
+
+| Command | What it does |
+| --- | --- |
+| `makevid mcp` | The server your agent runs |
+| `makevid setup [adb] [window] [idb]` | Checks the programs and offers to install the missing ones. `--yes` skips the question |
+| `makevid preview <project> [times]` | Moments of the video on one image, such as `1.5,4,7` |
+| `makevid still <project> <second>` | One full-size frame, for a cover |
+| `makevid render <project>` | The MP4 |
+| `makevid eject <project>` | Copies the animation page, to edit |
+
+`<project>` is a name in `~/makevid` or the path of a folder with a `video.json`. To try it without an agent:
+
+```sh
+git clone https://github.com/bnacci/makevid
+makevid render makevid/examples/locdev
+```
+
+## Tools
+
+What the agent gets: `guide` (how to make a good video), `setup`, `open`, `look`, `act`, `record`, `close`, `brand` (name, colours, fonts and logo of a site), `set_style`, `add_file`, `save_video`, `edit_video`, `get_video`, `preview`, `render` and `render_status`. There is also a `make-video` prompt, for clients that list prompts.
+
+## Settings
+
+Environment variables, all optional:
+
+| Variable | What it does |
+| --- | --- |
+| `MAKEVID_HOME` | Where the projects are. Default: `~/makevid` |
+| `MAKEVID_CHROMIUM` | Path of the browser to use |
+| `MAKEVID_FFMPEG` | Path of ffmpeg |
+| `MAKEVID_ADB` | Path of `adb` |
+| `MAKEVID_WORKERS` | Pages drawing at the same time. Default: one per processor core, at most 8. Lower it if memory runs out |
+
+## Problems
+
+| What happens | What to do |
+| --- | --- |
+| The agent does not see makevid | Run `makevid setup` in a terminal. If it works there, restart the agent. If the command does not exist, install it again |
+| `makevid` or `node` not found, only in a desktop app | The app does not see your terminal's PATH. Use full paths: as `command`, the answer of `which node` (`where node` on Windows); as `args`, `["<answer of npm root -g>/makevid/src/cli.js", "mcp"]` |
+| Chromium or ffmpeg is missing | `makevid setup` |
+| A download is blocked by the network | Install the program yourself: `winget install ffmpeg`, `brew install ffmpeg` or `sudo apt install ffmpeg`. Chrome or Edge replaces Chromium |
+| The site asks to prove you are human, or blocks the browser | Open it with a visible window and a profile, and pass the check yourself. If it still refuses, use a screen recording |
+| The agent answered before the video was ready | Ask "is it ready?". Rendering goes on while the session is open |
+| Text on the screens is too small | "Get closer in scene 3", or "record it in a smaller window" |
+| macOS: black pictures, or clicks do nothing | Allow Accessibility and Screen Recording, and restart the app that runs the agent |
+| Android: letters with accents are not typed | `adb` only types plain letters. Type it on the phone yourself when the agent asks |
+| Memory runs out while rendering | `MAKEVID_WORKERS=2` |
+
+## Contributing
+
+[`AGENTS.md`](AGENTS.md) shows how the code is organised. `npm install`, `npm test`.
+
+## License
+
+[Apache 2.0](LICENSE). The videos you make are yours. The bundled fonts, Instrument Sans and JetBrains Mono, use the SIL Open Font License. ffmpeg, which is downloaded only if you allow it, has its own license (GPL). The name, logo and screens in `examples/locdev` belong to LocDev.

@@ -1,0 +1,10 @@
+{
+  "width":1000,"height":900,"device":"window",
+  "steps": [
+    {"image":"screens/storage-0.jpg"},
+    {"kind":"click","click":[618,363],"box":[240,346,740,34]},
+    {"image":"screens/storage-1.jpg","changed":[255,323,725,80]},
+    {"kind":"click","click":[618,363],"box":[240,346,740,34]},
+    {"image":"screens/storage-2.jpg","changed":[490,315,510,378]}
+  ]
+}

@@ -1,0 +1,16 @@
+{
+  "width":1000,"height":900,"device":"window",
+  "steps": [
+    {"image":"screens/packages-0.jpg"},
+    {"kind":"type","click":[567,217]},
+    {"image":"screens/packages-1.jpg","changed":[502,200,363,35]},
+    {"image":"screens/packages-2.jpg","changed":[525,213,10,10]},
+    {"image":"screens/packages-3.jpg","changed":[535,210,8,13]},
+    {"kind":"click","click":[838,217]},
+    {"image":"screens/packages-4.jpg","changed":[383,200,588,580]},
+    {"kind":"click","click":[420,390]},
+    {"image":"screens/packages-5.jpg","changed":[383,240,588,573]},
+    {"kind":"click","click":[891,251]},
+    {"image":"screens/packages-6.jpg","changed":[8,10,993,885]}
+  ]
+}

@@ -1,0 +1,144 @@
+// Draws the timeline in a browser, frame by frame, and joins it with the music.
+import {copyFileSync, existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, renameSync, rmSync} from "node:fs";
+import {availableParallelism, tmpdir} from "node:os";
+import {basename, dirname, join} from "node:path";
+import {fileURLToPath, pathToFileURL} from "node:url";
+import {load, recordings, Theme} from "./spec.js";
+import {chosen} from "./style.js";
+import {synthesize, writeWav} from "./music.js";
+import {build, moments} from "./timeline.js";
+import {ffmpeg, launchBrowser, probe} from "./tools.js";
+
+export const ENGINE = fileURLToPath(new URL("../engine", import.meta.url));
+
+/** The timeline of a project, with every file it names checked. */
+export async function plan(dir) {
+  const video = load(dir), clips = {};
+  // What the user chose fills in what the script leaves out.
+  video.theme = Theme.parse({...chosen(dir), ...video.theme});
+  for (const [i, s] of video.scenes.entries()) for (const file of [s.image, s.clip].filter(Boolean)) {
+    if (!existsSync(join(dir, file))) throw new Error(`scenes[${i}] (${s.type}): ${file} does not exist in the project`);
+    clips[file] ??= await size(join(dir, file));
+  }
+  for (const key of ["logo", "font", "mono", "pointer"]) for (const file of [video.theme[key] ?? []].flat().map(f => f.file ?? f)) if (!existsSync(join(dir, file))) throw new Error(`theme.${key}: ${file} does not exist in the project`);
+  if (video.music.file && !existsSync(join(dir, video.music.file))) throw new Error(`music.file: ${video.music.file} does not exist in the project`);
+  const timeline = build(video, recordings(dir), clips);
+  for (const s of timeline.scenes) for (const image of s.source?.images ?? []) if (!existsSync(join(dir, image))) throw new Error(`${image} is missing: record "${s.recording}" again`);
+  return {video, timeline};
+}
+
+async function size(file) {
+  if (/\.svg$/i.test(file)) {
+    const box = readFileSync(file, "utf8").match(/viewBox=["']\s*[\d.-]+[\s,]+[\d.-]+[\s,]+([\d.]+)[\s,]+([\d.]+)/);
+    return box ? {width: Number(box[1]), height: Number(box[2])} : {width: 1000, height: 1000};
+  }
+  const found = await probe(file);
+  if (!found.width) throw new Error(`${basename(file)} is not an image or video ffmpeg can read`);
+  return found;
+}
+
+async function draw(dir, timeline, times, work, {progress = () => {}, signal, quality = 95} = {}) {
+  for (const s of timeline.scenes) if (s.clip) {
+    // Only the part that will be seen becomes images.
+    const long = s.length * (s.speed ?? 1) + 0.2;
+    await ffmpeg(["-loglevel", "error", "-ss", String(s.from ?? 0), "-t", String(long), "-i", join(dir, s.clip), "-vf", `fps=${timeline.fps},scale='min(1600,iw)':-2`, "-q:v", "2", join(work, `clip-${s.index}-%05d.jpg`)], {signal});
+    s.source.frames = readdirSync(work).filter(f => f.startsWith(`clip-${s.index}-`)).length;
+    if (!s.source.frames) throw new Error(`scenes[${s.index}]: ${s.clip} has nothing after second ${s.from}`);
+  }
+  const {width, height} = timeline.layout;
+  const custom = join(dir, "stage.html");
+  // The page lives in the engine; <base> makes the project's paths work in it.
+  const url = pathToFileURL(existsSync(custom) ? custom : join(ENGINE, "stage.html"));
+  url.search = new URLSearchParams({engine: pathToFileURL(ENGINE).href, frames: pathToFileURL(work).href}).toString();
+  const browser = await launchBrowser({args: ["--allow-file-access-from-files"]});
+  const stop = () => browser.close().catch(() => {});
+  signal?.addEventListener("abort", stop, {once: true});
+  try {
+    let next = 0, done = 0;
+    const workers = Math.min(times.length, Number(process.env.MAKEVID_WORKERS) || Math.max(1, Math.min(8, availableParallelism())));
+    await Promise.all(Array.from({length: workers}, async () => {
+      const page = await browser.newPage({viewport: {width, height}});
+      let broken;
+      page.on("pageerror", error => (broken ??= error));
+      await page.goto(url.href);
+      await page.evaluate(async ([base, v]) => {
+        const tag = document.createElement("base");
+        tag.href = base;
+        document.head.append(tag);
+        await window.setup(v);
+      }, [pathToFileURL(dir + "/").href, timeline]);
+      while (next < times.length) {
+        const i = next++;
+        await page.evaluate(t => window.render(t), times[i]);
+        if (broken) throw broken;
+        await page.screenshot({path: join(work, `frame-${String(i).padStart(5, "0")}.jpg`), type: "jpeg", quality});
+        progress(++done / times.length);
+      }
+    }));
+  } catch (error) {
+    signal?.throwIfAborted();
+    throw error;
+  } finally {
+    signal?.removeEventListener("abort", stop);
+    await stop();
+  }
+}
+
+async function inWorkFolder(job) {
+  const work = mkdtempSync(join(tmpdir(), "makevid-"));
+  try { return await job(work); } finally { rmSync(work, {recursive: true, force: true, maxRetries: 5}); }
+}
+
+/** One image with several moments, left to right, top to bottom. */
+export const sheet = (dir, times, file = join(dir, "out", "preview.jpg")) => inWorkFolder(async work => {
+  const {timeline} = await plan(dir);
+  times = (times?.length ? times : moments(timeline)).filter(t => t >= 0 && t <= timeline.seconds).slice(0, 24);
+  if (!times.length) throw new Error(`The video goes from 0 to ${timeline.seconds} s`);
+  await draw(dir, timeline, times, work, {quality: 90});
+  const wide = timeline.format === "horizontal", most = wide ? 3 : timeline.format === "square" ? 4 : 6;
+  const columns = Math.min(most, times.length);
+  mkdirSync(dirname(file), {recursive: true});
+  await ffmpeg(["-loglevel", "error", "-framerate", "1", "-i", join(work, "frame-%05d.jpg"), "-vf", `scale=${times.length === 1 ? (wide ? 1280 : 720) : wide ? 500 : timeline.format === "square" ? 370 : 256}:-2,tile=${columns}x${Math.ceil(times.length / columns)}:padding=6:color=0x888888`, "-frames:v", "1", "-q:v", "3", file]);
+  return {file, times, timeline};
+});
+
+export const still = (dir, time, file) => inWorkFolder(async work => {
+  const {timeline} = await plan(dir);
+  file ??= join(dir, "out", `still-${time}.jpg`);
+  mkdirSync(dirname(file), {recursive: true});
+  await draw(dir, timeline, [time], work);
+  renameOrCopy(join(work, "frame-00000.jpg"), file);
+  return {file, timeline};
+});
+
+export const render = (dir, {file, progress = () => {}, signal} = {}) => inWorkFolder(async work => {
+  const {video, timeline} = await plan(dir), {fps, seconds} = timeline;
+  file ??= join(dir, "out", `${basename(dir)}.mp4`);
+  mkdirSync(dirname(file), {recursive: true});
+  const times = Array.from({length: Math.round(seconds * fps)}, (_, i) => i / fps);
+  await draw(dir, timeline, times, work, {signal, progress: k => progress(k * 0.9)});
+
+  const {music} = video, wav = join(work, "sound.wav"), own = music.file && join(dir, music.file);
+  const synthesized = !own || music.effects !== false;
+  if (synthesized) writeWav(wav, synthesize(timeline, {...music, style: own ? "none" : music.style}));
+  progress(0.93);
+  const sound = own ? (synthesized
+    ? ["-stream_loop", "-1", "-i", own, "-i", wav, "-filter_complex", `[1:a]volume=0.8[m];[2:a]volume=0.5[e];[m][e]amix=inputs=2:normalize=0,afade=t=out:st=${Math.max(0, seconds - 1)}:d=1,alimiter=limit=0.9[a]`, "-map", "0:v", "-map", "[a]"]
+    : ["-stream_loop", "-1", "-i", own, "-af", `afade=t=out:st=${Math.max(0, seconds - 1)}:d=1`, "-map", "0:v", "-map", "1:a"]) : ["-i", wav];
+  const partial = join(work, "video.mp4");
+  await ffmpeg(["-loglevel", "error", "-framerate", String(fps), "-i", join(work, "frame-%05d.jpg"), ...sound,
+    "-c:v", "libx264", "-preset", "medium", "-crf", "18", "-pix_fmt", "yuv420p", "-vf", "scale=out_color_matrix=bt709:out_range=tv",
+    "-colorspace", "bt709", "-color_primaries", "bt709", "-color_trc", "bt709", "-c:a", "aac", "-b:a", "192k", "-ar", "48000",
+    "-t", String(seconds), "-movflags", "+faststart", partial], {signal});
+  renameOrCopy(partial, file);
+  progress(1);
+  return {file, timeline};
+});
+
+function renameOrCopy(from, to) {
+  // Temporary folder and project can be on different disks.
+  try { renameSync(from, to); } catch (error) {
+    if (error.code !== "EXDEV") throw error;
+    copyFileSync(from, to);
+  }
+}

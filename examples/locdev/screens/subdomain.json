@@ -1,0 +1,32 @@
+{
+  "width":1000,"height":900,"device":"window",
+  "steps": [
+    {"image":"screens/subdomain-0.jpg"},
+    {"kind":"type","click":[459,316]},
+    {"image":"screens/subdomain-1.jpg","changed":[395,145,520,188]},
+    {"kind":"type","click":[737,316]},
+    {"image":"screens/subdomain-2.jpg","changed":[395,298,478,57]},
+    {"image":"screens/subdomain-3.jpg","changed":[698,310,8,13]},
+    {"image":"screens/subdomain-4.jpg","changed":[705,313,8,10]},
+    {"image":"screens/subdomain-5.jpg","changed":[713,313,10,10]},
+    {"image":"screens/subdomain-6.jpg","changed":[723,313,8,10]},
+    {"image":"screens/subdomain-7.jpg","changed":[730,313,10,10]},
+    {"image":"screens/subdomain-8.jpg","changed":[738,310,10,13]},
+    {"image":"screens/subdomain-9.jpg","changed":[748,313,8,10]},
+    {"image":"screens/subdomain-10.jpg","changed":[755,308,10,15]},
+    {"image":"screens/subdomain-11.jpg","changed":[765,313,5,10]},
+    {"image":"screens/subdomain-12.jpg","changed":[773,313,8,10]},
+    {"image":"screens/subdomain-13.jpg","changed":[780,313,10,10]},
+    {"image":"screens/subdomain-14.jpg","changed":[790,310,8,13]},
+    {"image":"screens/subdomain-15.jpg","changed":[798,310,8,13]},
+    {"image":"screens/subdomain-16.jpg","changed":[805,313,10,10]},
+    {"image":"screens/subdomain-17.jpg","changed":[815,313,8,10]},
+    {"image":"screens/subdomain-18.jpg","changed":[823,313,8,10]},
+    {"image":"screens/subdomain-19.jpg","changed":[833,310,8,13]},
+    {"image":"screens/subdomain-20.jpg","changed":[840,313,8,10]},
+    {"kind":"click","click":[442,350]},
+    {"image":"screens/subdomain-21.jpg","changed":[383,298,583,570]},
+    {"kind":"click","click":[461,463]},
+    {"image":"screens/subdomain-22.jpg","changed":[8,10,993,885]}
+  ]
+}

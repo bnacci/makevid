@@ -1,0 +1,10 @@
+{
+  "width":824,"height":1480,"device":"phone",
+  "steps": [
+    {"image":"screens/mobile-0.jpg"},
+    {"kind":"click","click":[420,520]},
+    {"image":"screens/mobile-1.jpg","changed":[0,33,824,1444]},
+    {"kind":"click","click":[200,1340]},
+    {"image":"screens/mobile-2.jpg","changed":[0,37,824,1442]}
+  ]
+}
