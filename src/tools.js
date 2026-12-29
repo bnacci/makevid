@@ -44,7 +44,7 @@ export async function withBrowser(launch) {
   if (process.env.MAKEVID_CHROMIUM) return launch({executablePath: process.env.MAKEVID_CHROMIUM});
   for (const options of [{}, {channel: "chrome"}, {channel: "msedge"}]) {
     try { return await launch(options); } catch (error) {
-      if (/missing dependencies|error while loading shared libraries/i.test(error.message)) throw new Error("Chromium is installed, but this Linux lacks libraries it uses. The user can run in a terminal: sudo npx playwright install-deps chromium");
+      if (/missing dependencies|error while loading shared libraries/i.test(error.message)) throw new Error("Chromium is installed, but this Linux lacks libraries it uses. The user can run in a terminal: sudo pnpm dlx playwright install-deps chromium");
       if (!/Executable doesn't exist|is not found|not found at/i.test(error.message)) throw error;
     }
   }

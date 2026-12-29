@@ -21,15 +21,15 @@ jobs:
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@v7
-      - uses: actions/setup-node@v7
+      - uses: pnpm/setup@fa36a5ef7dcdefc3a7cb25655c122e00cf6e636e # v3.1.2
         with:
-          node-version: ${{ matrix.node }}
-          cache: npm
-      - run: npm ci
+          runtime: node@${{ matrix.node }}
+          cache: true
+      - run: node --version
       - if: runner.os == 'Linux'
         run: sudo apt-get update -q && sudo apt-get install -yq xvfb xdotool imagemagick
       - run: node src/cli.js setup --yes
-      - run: npm test
+      - run: pnpm test
       - name: A real window, with the real mouse
         shell: bash
         env:

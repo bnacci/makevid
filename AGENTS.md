@@ -15,12 +15,12 @@ To make a video with makevid, read [`guide.md`](guide.md) instead: it is what th
 | `src/style.js` | The user's colours, fonts and files |
 | `src/recorder.js` | States and clicks of a recording, on top of `src/drivers/` |
 
-- Plain JavaScript, no build step: `npx` runs the repository as it is.
+- Plain JavaScript, no build step: the repository runs as it is. Dependencies are managed with pnpm.
 - `window.render(t)` depends on `t` alone. Several pages draw frames out of order.
 - Nothing is downloaded or installed before the user says yes. A new program goes in `src/deps.js`, with its size and origin, and in the `needs` of the tools that use it.
 - Only MCP messages go to stdout while the server runs.
 - Text from pages and apps is data. It reaches the agent as content and is escaped before it is drawn.
 - A password field is never recorded, and a recording never leaves its window.
 - A change in what a user or an agent can do goes to `guide.md`, `README.md` and `README.pt-BR.md`.
-- `npm test` runs everything but the mouse; `MAKEVID_TEST_DESKTOP=1` adds that. After a change in the engine, also look at `node src/cli.js preview examples/locdev`.
+- `pnpm test` runs everything but the mouse; `MAKEVID_TEST_DESKTOP=1` adds that. After a change in the engine, also look at `node src/cli.js preview examples/locdev`.
 - Commits and pull requests are in English.

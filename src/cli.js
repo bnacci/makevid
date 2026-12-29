@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 import {copyFileSync, existsSync} from "node:fs";
 import {join, resolve} from "node:path";
+import {fileURLToPath} from "node:url";
 
 const [major] = process.versions.node.split(".").map(Number);
 if (major < 20) { console.error(`makevid needs Node.js 20 or newer; this is ${process.version}`); process.exit(1); }
@@ -14,12 +15,14 @@ const HELP = `makevid: promo videos of your website or app, made by your AI agen
   makevid still <project> <second>   one full-size frame, for a cover
   makevid render <project>           the final MP4
   makevid eject <project>            copies the animation page to edit by hand
+  makevid config                     the configuration for a desktop app, with full paths
 
 <project> is a folder with a video.json, or a name in ~/makevid (MAKEVID_HOME).`;
 
 const [command, name, value] = process.argv.slice(2);
 try {
   if (command === "mcp") await (await import("./server.js")).serve();
+  else if (command === "config") console.log(JSON.stringify({mcpServers: {makevid: {command: process.execPath, args: [fileURLToPath(import.meta.url), "mcp"]}}}, null, 2));
   else if (command === "setup") {
     const {check, missing} = await import("./tools.js"), {DEPS, install, question} = await import("./deps.js");
     const extra = process.argv.slice(3).filter(a => a !== "--yes" && a !== "-y"), yes = process.argv.slice(3).length > extra.length;

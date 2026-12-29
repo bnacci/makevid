@@ -42,7 +42,7 @@ export async function openElectron({app, args = [], width, height}) {
   if (/\.app$/.test(path)) executablePath = join(path, "Contents/MacOS", readdirSync(join(path, "Contents/MacOS"))[0]);
   else if (statSync(path).isDirectory() || /\.[cm]?js$/.test(path)) {
     // From source, with the Electron that the project itself installed.
-    try { executablePath = createRequire(join(path, "package.json"))("electron"); } catch { throw new Error(`Electron is not installed in ${path}: run its npm install first`); }
+    try { executablePath = createRequire(join(path, "package.json"))("electron"); } catch { throw new Error(`Electron is not installed in ${path}: install its dependencies first`); }
     args = [path, ...args];
   }
   const program = await _electron.launch({executablePath, args});

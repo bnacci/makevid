@@ -8,6 +8,7 @@
   "type": "module",
   "bin": "src/cli.js",
   "files": ["src", "engine", "guide.md", "README.pt-BR.md"],
+  "packageManager": "pnpm@12.31.0",
   "engines": { "node": ">=20" },
   "scripts": {
     "test": "node --test --test-timeout=120000 test/*.test.js"

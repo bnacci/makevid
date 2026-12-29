@@ -22,11 +22,13 @@ O makevid é um servidor [MCP](https://modelcontextprotocol.io). Com ele, o agen
 
 ## Instalar
 
-Você precisa do [Node.js](https://nodejs.org) 20 ou mais novo e do [Git](https://git-scm.com). No terminal:
+Você precisa do [Node.js](https://nodejs.org) 20 ou mais novo, do [pnpm](https://pnpm.io/pt/installation) e do [Git](https://git-scm.com). No terminal:
 
 ```sh
-npm install -g github:bnacci/makevid
+pnpm add -g github:bnacci/makevid
 ```
+
+Se o pnpm disser que não tem uma pasta global, rode `pnpm setup`, abra outro terminal e repita. Se preferir o npm, `npm install -g github:bnacci/makevid` também funciona.
 
 É só isso. Quando um vídeo precisa de um programa que você não tem, o makevid diz o que é, o tamanho e de onde vem, e **pergunta antes de baixar qualquer coisa**:
 
@@ -42,7 +44,7 @@ Alguns agentes mostram a pergunta numa janela própria; em outros, o agente perg
 
 Para instalar antes do primeiro vídeo, rode `makevid setup` (ou `makevid setup adb`), que pergunta no terminal.
 
-Para atualizar, rode de novo o primeiro comando. Para remover, `npm uninstall -g makevid`; os seus vídeos continuam no lugar. Os programas em `~/makevid/.tools` podem ser apagados junto com essa pasta.
+Para atualizar, rode de novo o primeiro comando. Para remover, `pnpm remove -g makevid`; os seus vídeos continuam no lugar. Os programas em `~/makevid/.tools` podem ser apagados junto com essa pasta.
 
 ## Conectar o agente
 
@@ -259,6 +261,7 @@ Toda cena aceita `seconds`, e todas menos `words` aceitam `background`: `accent`
 | `makevid still <projeto> <segundo>` | Um quadro em tamanho real, para a capa |
 | `makevid render <projeto>` | O MP4 |
 | `makevid eject <projeto>` | Copia a página da animação, para editar |
+| `makevid config` | A configuração para um app de computador, com os caminhos completos |
 
 `<projeto>` é um nome em `~/makevid` ou o caminho de uma pasta com um `video.json`. Para experimentar sem agente:
 
@@ -288,7 +291,7 @@ Variáveis de ambiente, todas opcionais:
 | O que acontece | O que fazer |
 | --- | --- |
 | O agente não vê o makevid | Rode `makevid setup` num terminal. Se funcionar ali, reinicie o agente. Se o comando não existir, instale de novo |
-| `makevid` ou `node` não encontrado, só num app de computador | O app não enxerga o PATH do terminal. Use caminhos completos: em `command`, a resposta de `which node` (`where node` no Windows); em `args`, `["<resposta de npm root -g>/makevid/src/cli.js", "mcp"]` |
+| `makevid` ou `node` não encontrado, só num app de computador | O app não enxerga o PATH do terminal. Rode `makevid config` e cole o que ele mostrar: já vem com os caminhos completos. Depois de atualizar o makevid ou o Node.js, faça de novo |
 | Falta o Chromium ou o ffmpeg | `makevid setup` |
 | A rede bloqueia um download | Instale você o programa: `winget install ffmpeg`, `brew install ffmpeg` ou `sudo apt install ffmpeg`. Chrome ou Edge substitui o Chromium |
 | O site pede para provar que você é humano, ou bloqueia o navegador | Abra com janela visível e perfil, e passe você pela verificação. Se ainda recusar, use uma gravação de tela |
@@ -300,7 +303,7 @@ Variáveis de ambiente, todas opcionais:
 
 ## Contribuir
 
-O [`AGENTS.md`](AGENTS.md) mostra como o código está organizado. `npm install`, `npm test`.
+O [`AGENTS.md`](AGENTS.md) mostra como o código está organizado. `pnpm install`, `pnpm test`.
 
 ## Licença
 

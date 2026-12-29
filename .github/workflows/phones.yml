@@ -1,5 +1,6 @@
 name: Phones
 on:
+  workflow_dispatch:
   push:
     paths: [src/drivers/phone.js, src/recorder.js, test/emulator.mjs, .github/workflows/phones.yml]
 permissions:
@@ -13,11 +14,10 @@ jobs:
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@v7
-      - uses: actions/setup-node@v7
+      - uses: pnpm/setup@fa36a5ef7dcdefc3a7cb25655c122e00cf6e636e # v3.1.2
         with:
-          node-version: 22
-          cache: npm
-      - run: npm ci
+          runtime: node@22
+          cache: true
       - run: sudo apt-get update -q && sudo apt-get install -yq ffmpeg
       - name: Start an emulator
         run: |
@@ -43,11 +43,10 @@ jobs:
     timeout-minutes: 25
     steps:
       - uses: actions/checkout@v7
-      - uses: actions/setup-node@v7
+      - uses: pnpm/setup@fa36a5ef7dcdefc3a7cb25655c122e00cf6e636e # v3.1.2
         with:
-          node-version: 22
-          cache: npm
-      - run: npm ci
+          runtime: node@22
+          cache: true
       - name: Install idb
         run: |
           brew tap facebook/fb && brew install idb-companion

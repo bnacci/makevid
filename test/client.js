@@ -2,9 +2,12 @@
 import {spawn} from "node:child_process";
 import {createInterface} from "node:readline";
 import {fileURLToPath} from "node:url";
+import {ffmpegPath} from "../src/tools.js";
 
 /** `answer`, when given, is what the user does with the questions the server asks. */
 export async function connect(env = {}, answer) {
+  // Each test has its own MAKEVID_HOME, where the ffmpeg that setup installed is not.
+  env = {MAKEVID_FFMPEG: await ffmpegPath(), ...env};
   const child = spawn(process.execPath, [fileURLToPath(new URL("../src/cli.js", import.meta.url)), "mcp"], {stdio: ["pipe", "pipe", "inherit"], env: {...process.env, ...env}});
   const waiting = new Map();
   let id = 0;

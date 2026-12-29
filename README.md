@@ -22,11 +22,13 @@ makevid is an [MCP](https://modelcontextprotocol.io) server. Through it, the age
 
 ## Install
 
-You need [Node.js](https://nodejs.org) 20 or newer and [Git](https://git-scm.com). In a terminal:
+You need [Node.js](https://nodejs.org) 20 or newer, [pnpm](https://pnpm.io/installation) and [Git](https://git-scm.com). In a terminal:
 
 ```sh
-npm install -g github:bnacci/makevid
+pnpm add -g github:bnacci/makevid
 ```
+
+If pnpm says that it has no global folder, run `pnpm setup`, open another terminal and repeat. If you prefer npm, `npm install -g github:bnacci/makevid` also works.
 
 That is all. When a video needs a program that you do not have, makevid says what it is, how big it is and where it comes from, and **asks before it downloads anything**:
 
@@ -42,7 +44,7 @@ Some agents show the question in a window of their own; in others, the agent ask
 
 To install before the first video, run `makevid setup` (or `makevid setup adb`), which asks in the terminal.
 
-To update, run the first command again. To remove, `npm uninstall -g makevid`; your videos stay. The programs in `~/makevid/.tools` can be deleted with that folder.
+To update, run the first command again. To remove, `pnpm remove -g makevid`; your videos stay. The programs in `~/makevid/.tools` can be deleted with that folder.
 
 ## Connect your agent
 
@@ -259,6 +261,7 @@ Every scene takes `seconds`, and all but `words` take `background`: `accent`, `d
 | `makevid still <project> <second>` | One full-size frame, for a cover |
 | `makevid render <project>` | The MP4 |
 | `makevid eject <project>` | Copies the animation page, to edit |
+| `makevid config` | The configuration for a desktop app, with full paths |
 
 `<project>` is a name in `~/makevid` or the path of a folder with a `video.json`. To try it without an agent:
 
@@ -288,7 +291,7 @@ Environment variables, all optional:
 | What happens | What to do |
 | --- | --- |
 | The agent does not see makevid | Run `makevid setup` in a terminal. If it works there, restart the agent. If the command does not exist, install it again |
-| `makevid` or `node` not found, only in a desktop app | The app does not see your terminal's PATH. Use full paths: as `command`, the answer of `which node` (`where node` on Windows); as `args`, `["<answer of npm root -g>/makevid/src/cli.js", "mcp"]` |
+| `makevid` or `node` not found, only in a desktop app | The app does not see your terminal's PATH. Run `makevid config` and paste what it prints: it has the full paths. After updating makevid or Node.js, do it again |
 | Chromium or ffmpeg is missing | `makevid setup` |
 | A download is blocked by the network | Install the program yourself: `winget install ffmpeg`, `brew install ffmpeg` or `sudo apt install ffmpeg`. Chrome or Edge replaces Chromium |
 | The site asks to prove you are human, or blocks the browser | Open it with a visible window and a profile, and pass the check yourself. If it still refuses, use a screen recording |
@@ -300,7 +303,7 @@ Environment variables, all optional:
 
 ## Contributing
 
-[`AGENTS.md`](AGENTS.md) shows how the code is organised. `npm install`, `npm test`.
+[`AGENTS.md`](AGENTS.md) shows how the code is organised. `pnpm install`, `pnpm test`.
 
 ## License
 
