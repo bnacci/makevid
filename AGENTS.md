@@ -14,6 +14,7 @@ To make a video with makevid, read [`guide.md`](guide.md) instead: it is what th
 | `src/deps.js` | The programs makevid uses, and how each is installed |
 | `src/style.js` | The user's colours, fonts and files |
 | `src/recorder.js` | States and clicks of a recording, on top of `src/drivers/` |
+| `branding/` | Icon and logo. `light` is for light backgrounds, `dark` for dark ones |
 
 - Plain JavaScript, no build step: the repository runs as it is. Dependencies are managed with pnpm.
 - `window.render(t)` depends on `t` alone. Several pages draw frames out of order.

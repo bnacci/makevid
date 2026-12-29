@@ -1,4 +1,9 @@
-# makevid
+<h1>
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="branding/makevid-logo-dark.svg">
+    <img src="branding/makevid-logo-light.svg" alt="makevid" width="320">
+  </picture>
+</h1>
 
 **English** · [Português](README.pt-BR.md)
 
