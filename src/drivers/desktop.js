@@ -31,11 +31,11 @@ const blocked = e => {
   const said = (e.stderr ?? "").trim().split("\n").at(-1);
   throw /not allowed|assistive|\(1002\)|-25211|-1743/.test(said) ? new Error(`macOS blocked this. In System Settings, Privacy & Security, allow Accessibility and Screen Recording for the app that runs makevid, then restart it (${said})`) : e;
 };
-const osa = (script, ...args) => run("osascript", ["-e", script, ...args]).catch(blocked);
+const osa = (script, ...args) => run("osascript", ["-e", script, "--", ...args]).catch(blocked);
 /** The real pointer, which System Events alone cannot move. */
 const pointer = (body, ...args) => run("osascript", ["-l", "JavaScript", "-e", `ObjC.import("CoreGraphics");
 function mouse(type, x, y) { $.CGEventPost($.kCGHIDEventTap, $.CGEventCreateMouseEvent(null, type, $.CGPointMake(x, y), $.kCGMouseButtonLeft)); delay(0.05); }
-function run(argv) { const [a, b] = argv.map(Number); ${body} }`, ...args.map(String)]).catch(blocked);
+function run(argv) { const [a, b] = argv.map(Number); ${body} }`, "--", ...args.map(String)]).catch(blocked);
 const MAC_KEYS = {Enter: 36, Tab: 48, Space: 49, Backspace: 51, Escape: 53, Delete: 117, ArrowLeft: 123, ArrowRight: 124, ArrowDown: 125, ArrowUp: 126};
 const mac = {
   async find(name) {

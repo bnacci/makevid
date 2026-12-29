@@ -50,10 +50,10 @@ test("films a window and drives it", {skip}, async () => {
   await session.start("window");
   await session.act({action: "click", x: bx, y: by});
   assert.equal(await tab.evaluate(() => window.clicked), 1);
-  await session.act({action: "type", x: ix, y: iy, value: "a+b (1)%"});
-  assert.equal(await tab.evaluate(() => document.querySelector("input").value), "a+b (1)%");
+  await session.act({action: "type", x: ix, y: iy, value: "-a+b (1)%"});
+  assert.equal(await tab.evaluate(() => document.querySelector("input").value), "-a+b (1)%");
   await session.act({action: "press", value: "Backspace"});
-  assert.equal(await tab.evaluate(() => document.querySelector("input").value), "a+b (1)");
+  assert.equal(await tab.evaluate(() => document.querySelector("input").value), "-a+b (1)");
   await session.act({action: "scroll", value: "600"});
   assert.ok(await tab.evaluate(() => scrollY) > 0, "did not scroll");
   const {steps} = await session.stop();

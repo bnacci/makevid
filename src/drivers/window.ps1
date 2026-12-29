@@ -8,6 +8,7 @@ public struct Rect { public int L, T, R, B; }
 public static class W {
   [DllImport("user32.dll")] public static extern bool SetProcessDPIAware();
   [DllImport("user32.dll")] public static extern bool SetForegroundWindow(IntPtr h);
+  [DllImport("user32.dll")] public static extern IntPtr GetForegroundWindow();
   [DllImport("user32.dll")] public static extern bool ShowWindow(IntPtr h, int n);
   [DllImport("user32.dll")] public static extern bool IsIconic(IntPtr h);
   [DllImport("user32.dll")] public static extern bool GetWindowRect(IntPtr h, out Rect r);
@@ -34,6 +35,8 @@ switch ($Do) {
   }
   "front" {
     if ([W]::IsIconic($h)) { [void][W]::ShowWindow($h, 9) }
+    # Already there: the Alt below would open its menu, which takes the next key.
+    if ([W]::GetForegroundWindow() -eq $h) { exit 0 }
     # A tap on Alt lets a background process bring a window forward.
     [W]::keybd_event(0x12, 0, 0, [UIntPtr]::Zero); [W]::keybd_event(0x12, 0, 2, [UIntPtr]::Zero)
     [void][W]::SetForegroundWindow($h)
