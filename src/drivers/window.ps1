@@ -40,10 +40,11 @@ switch ($Do) {
   }
   "capture" {
     $r = Bounds; $w = $r.R - $r.L; $t = $r.B - $r.T
-    $b = New-Object System.Drawing.Bitmap $w, $t
-    $g = [System.Drawing.Graphics]::FromImage($b)
-    $g.CopyFromScreen($r.L, $r.T, 0, 0, $b.Size)
-    $b.Save($A, [System.Drawing.Imaging.ImageFormat]::Png); $g.Dispose(); $b.Dispose()
+    # Names ignore case here: $b would be the parameter $B, a string.
+    $image = New-Object System.Drawing.Bitmap $w, $t
+    $g = [System.Drawing.Graphics]::FromImage($image)
+    $g.CopyFromScreen($r.L, $r.T, 0, 0, $image.Size)
+    $image.Save($A, [System.Drawing.Imaging.ImageFormat]::Png); $g.Dispose(); $image.Dispose()
   }
   { $_ -in "click", "move" } {
     $r = Bounds; [void][W]::SetCursorPos($r.L + [int]$A, $r.T + [int]$B)

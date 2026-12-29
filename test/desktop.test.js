@@ -12,7 +12,7 @@ import {Session} from "../src/recorder.js";
 import {launchBrowser} from "../src/tools.js";
 
 const skip = process.env.MAKEVID_TEST_DESKTOP ? false : "set MAKEVID_TEST_DESKTOP=1 to let it use the mouse";
-const page = `<!doctype html><title>makevid test window</title><style>*{margin:0;box-sizing:border-box}body{background:#fff}button,input{position:fixed;left:0;width:100vw;height:50vh;font:40px sans-serif;border:0}button{top:0;background:#c00}input{top:50vh;background:#00c;color:#fff}</style><button onclick="this.style.background='#0a0';window.clicked=1">Press</button><input>`;
+const page = `<!doctype html><title>makevid test window</title><style>*{margin:0;box-sizing:border-box}body{background:#fff}button,input{position:fixed;left:0;width:100vw;height:50vh;font:40px sans-serif;border:0}main{height:300vh}button{top:0;background:#c00}input{top:50vh;background:#00c;color:#fff}</style><button onclick="this.style.background='#0a0';window.clicked=1">Press</button><input><main></main>`;
 let browser, tab, session;
 const dir = mkdtempSync(join(tmpdir(), "makevid-desktop-"));
 
@@ -54,8 +54,10 @@ test("films a window and drives it", {skip}, async () => {
   assert.equal(await tab.evaluate(() => document.querySelector("input").value), "a+b (1)%");
   await session.act({action: "press", value: "Backspace"});
   assert.equal(await tab.evaluate(() => document.querySelector("input").value), "a+b (1)");
+  await session.act({action: "scroll", value: "600"});
+  assert.ok(await tab.evaluate(() => scrollY) > 0, "did not scroll");
   const {steps} = await session.stop();
-  assert.deepEqual(steps.filter(s => s.kind).map(s => s.kind), ["click", "type", "press"]);
+  assert.deepEqual(steps.filter(s => s.kind).map(s => s.kind), ["click", "type", "press", "scroll"]);
   assert.ok(readFileSync(join(dir, steps[0].image)).length > 2000);
   await assert.rejects(() => session.act({action: "click", x: 5000, y: 5}), /outside/);
 });

@@ -27,9 +27,15 @@ const linux = {
   scroll: (id, down, times) => run("xdotool", ["click", "--repeat", String(times), "--delay", "40", down ? "5" : "4"]),
 };
 
-const osa = (script, ...args) => run("osascript", ["-e", script, ...args]).catch(e => {
-  throw /not allowed|assistive|1002|-1719|-25211/.test(e.stderr ?? "") ? new Error("macOS blocked this. In System Settings, Privacy & Security, allow Accessibility and Screen Recording for the app that runs makevid, then restart it") : e;
-});
+const blocked = e => {
+  const said = (e.stderr ?? "").trim().split("\n").at(-1);
+  throw /not allowed|assistive|\(1002\)|-25211|-1743/.test(said) ? new Error(`macOS blocked this. In System Settings, Privacy & Security, allow Accessibility and Screen Recording for the app that runs makevid, then restart it (${said})`) : e;
+};
+const osa = (script, ...args) => run("osascript", ["-e", script, ...args]).catch(blocked);
+/** The real pointer, which System Events alone cannot move. */
+const pointer = (body, ...args) => run("osascript", ["-l", "JavaScript", "-e", `ObjC.import("CoreGraphics");
+function mouse(type, x, y) { $.CGEventPost($.kCGHIDEventTap, $.CGEventCreateMouseEvent(null, type, $.CGPointMake(x, y), $.kCGMouseButtonLeft)); delay(0.05); }
+function run(argv) { const [a, b] = argv.map(Number); ${body} }`, ...args.map(String)]).catch(blocked);
 const MAC_KEYS = {Enter: 36, Tab: 48, Space: 49, Backspace: 51, Escape: 53, Delete: 117, ArrowLeft: 123, ArrowRight: 124, ArrowDown: 125, ArrowUp: 126};
 const mac = {
   async find(name) {
@@ -54,9 +60,12 @@ end run`, name);
   },
   async click(name, x, y) {
     const [left, top] = await mac.bounds(name);
-    return osa(`on run argv\ntell application "System Events" to click at {(item 1 of argv) as integer, (item 2 of argv) as integer}\nend run`, String(left + x), String(top + y));
+    return pointer("mouse($.kCGEventMouseMoved, a, b); mouse($.kCGEventLeftMouseDown, a, b); mouse($.kCGEventLeftMouseUp, a, b);", left + x, top + y);
   },
-  move: async () => {},
+  async move(name, x, y) {
+    const [left, top] = await mac.bounds(name);
+    return pointer("mouse($.kCGEventMouseMoved, a, b);", left + x, top + y);
+  },
   text: (name, value) => osa(`on run argv\ntell application "System Events" to keystroke (item 1 of argv)\nend run`, value),
   key(name, key) {
     const parts = key.split("+"), last = parts.pop();
@@ -64,7 +73,7 @@ end run`, name);
     const what = last in MAC_KEYS ? `key code ${MAC_KEYS[last]}` : `keystroke (item 1 of argv)`;
     return osa(`on run argv\ntell application "System Events" to ${what}${using.length ? ` using {${using.join(", ")}}` : ""}\nend run`, last);
   },
-  scroll: (name, down, times) => osa(`on run argv\ntell application "System Events" to repeat ${Math.ceil(times / 5)} times\nkey code ${down ? 121 : 116}\nend repeat\nend run`),
+  scroll: (name, down, times) => pointer("for (let i = 0; i < b; i++) { $.CGEventPost($.kCGHIDEventTap, $.CGEventCreateScrollWheelEvent2(null, $.kCGScrollEventUnitLine, 1, a, 0, 0)); delay(0.02); }", down ? -5 : 5, times),
 };
 
 const script = fileURLToPath(new URL("./window.ps1", import.meta.url));
