@@ -156,6 +156,8 @@ export class IOS extends Phone {
   kind = "ios";
   constructor(udid, idb) { super(); this.udid = udid; this.idb = idb; }
   simctl(...args) { return run("xcrun", ["simctl", ...args], {timeout: 60000}); }
+  /** The first program after a simulator starts can take minutes on a slow Mac. */
+  launch(app) { return run("xcrun", ["simctl", "launch", this.udid, app], {timeout: 240000}); }
   /** Through a file: with "-", some versions of simctl write nothing to a pipe. */
   async picture() {
     const dir = await mkdtemp(join(tmpdir(), "makevid-ios-")), file = join(dir, "screen.png");
@@ -194,6 +196,6 @@ export async function openIOS({app, serial}) {
   const one = serial ? booted.find(d => d.udid === serial || d.name === serial) : booted[0];
   if (!one) throw new Error(serial ? `${serial} is not running` : "No simulator is running. Open one in Xcode or with `xcrun simctl boot`");
   const phone = new IOS(one.udid, await idbPath());
-  if (app) { await (/^[a-z][a-z0-9+.-]*:/i.test(app) ? phone.link(app) : phone.simctl("launch", one.udid, app)); await wait(2500); }
+  if (app) { await (/^[a-z][a-z0-9+.-]*:/i.test(app) ? phone.link(app) : phone.launch(app)); await wait(2500); }
   return phone;
 }
