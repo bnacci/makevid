@@ -43,7 +43,8 @@ class Phone {
   }
 
   async look() {
-    this.elements = (await this.tree().catch(() => [])).map((e, i) => ({...e, ref: `e${i + 1}`}));
+    // The first answer after a phone or idb starts often fails: ask twice.
+    this.elements = (await this.tree().catch(async () => { await wait(1500); return this.tree().catch(() => []); })).map((e, i) => ({...e, ref: `e${i + 1}`}));
     if (!this.elements.length) return "No element list: use x and y read from the image.";
     return this.elements.slice(0, 150).map(e => `- ${e.role} "${e.name}" [ref=${e.ref}] [box=${e.box.map(Math.round).join(",")}]`).join("\n");
   }

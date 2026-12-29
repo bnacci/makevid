@@ -14,7 +14,7 @@ await session.start("settings");
 await session.act({action: "scroll"});
 const tree = (await session.look()).text;
 const can = !tree.startsWith("No element list");
-if (can) await session.act({action: "click", text: ios ? "General" : tree.match(/TextView "(\w+)"/)[1]});
+if (can) await session.act({action: "click", text: ios ? "Screen Time" : tree.match(/TextView "(\w+)"/)[1]});
 if (!ios) await session.act({action: "back"});
 const recording = await session.stop();
 console.log(JSON.stringify(recording.steps), (await contactSheet(dir, "settings", recording)).file);
