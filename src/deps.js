@@ -70,13 +70,14 @@ export const DEPS = {
     },
   },
   idb: {
-    title: "idb", why: "to tap and type in iOS simulators", size: "about 100 MB", from: "Homebrew (facebook/fb) and PyPI (fb-idb)", to: "Homebrew's and pipx's folders",
+    title: "idb", why: "to tap and type in iOS simulators", size: "about 100 MB", from: "Homebrew (facebook/fb/idb-companion, kept by Meta and not by Homebrew, which will trust it) and PyPI (fb-idb)", to: "Homebrew's and pipx's folders",
     async install() {
       if (process.platform !== "darwin") throw new Error("iOS simulators only exist on macOS");
       const brew = ["/opt/homebrew/bin/brew", "/usr/local/bin/brew"].find(existsSync);
       if (!brew) throw new Error("It is installed through Homebrew, which is missing: see https://brew.sh");
-      await command(brew, ["tap", "facebook/fb"]);
-      await command(brew, ["install", "idb-companion", "pipx"]);
+      // By its full name Homebrew trusts this formula alone, not the whole tap.
+      await command(brew, ["install", "facebook/fb/idb-companion"]);
+      await command(brew, ["install", "pipx"]);
       await command(join(dirname(brew), "pipx"), ["install", "fb-idb"]);
     },
   },

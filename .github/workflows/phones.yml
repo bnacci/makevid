@@ -2,7 +2,7 @@ name: Phones
 on:
   workflow_dispatch:
   push:
-    paths: [src/drivers/phone.js, src/recorder.js, test/emulator.mjs, .github/workflows/phones.yml]
+    paths: [src/drivers/phone.js, src/deps.js, src/recorder.js, test/emulator.mjs, .github/workflows/phones.yml]
 permissions:
   contents: read
 concurrency:
@@ -24,11 +24,12 @@ jobs:
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm.rules
           sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
           export PATH="$ANDROID_HOME/cmdline-tools/latest/bin:$ANDROID_HOME/emulator:$ANDROID_HOME/platform-tools:$PATH"
+          export ANDROID_AVD_HOME="$HOME/avd" && mkdir -p "$ANDROID_AVD_HOME"
           image="system-images;android-34;google_apis;x86_64"
           yes | sdkmanager --install "$image" emulator platform-tools > /dev/null
           echo no | avdmanager create avd -n test -k "$image" -d pixel_6
           nohup emulator -avd test -no-window -no-audio -no-boot-anim -gpu swiftshader_indirect -no-snapshot > emulator.log 2>&1 &
-          timeout 300 adb wait-for-device shell 'while [ "$(getprop sys.boot_completed)" != 1 ]; do sleep 2; done'
+          timeout 300 adb wait-for-device shell 'while [ "$(getprop sys.boot_completed)" != 1 ]; do sleep 2; done' || { tail -40 emulator.log; exit 1; }
           sleep 15
           echo "$ANDROID_HOME/platform-tools" >> "$GITHUB_PATH"
       - run: node test/emulator.mjs android
@@ -48,9 +49,7 @@ jobs:
           runtime: node@22
           cache: true
       - name: Install idb
-        run: |
-          brew tap facebook/fb && brew install idb-companion
-          pipx install --python python3.12 fb-idb
+        run: node src/cli.js setup idb --yes
       - name: Start a simulator
         run: |
           id=$(xcrun simctl list devices available -j | jq -r '[.devices[][] | select(.name | startswith("iPhone"))][0].udid')
