@@ -225,7 +225,17 @@
     > div {
       display: flex;
       flex-wrap: wrap;
-      gap: 10px 28px;
+      align-items: center;
+      gap: 14px 28px;
+    }
+    .maker {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      svg {
+        width: 84px;
+        color: var(--ink);
+      }
     }
     nav {
       display: flex;

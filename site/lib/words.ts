@@ -118,7 +118,7 @@ const en = {
     versions: "Versions",
   },
   missing: {title: "There is no page here.", back: "Go to the start"},
-  footer: {license: "Apache 2.0 license", by: "By triooo"},
+  footer: {license: "Apache 2.0 license", by: "Developed by"},
 };
 
 const pt: typeof en = {
@@ -235,7 +235,7 @@ const pt: typeof en = {
     versions: "Versões",
   },
   missing: {title: "Não há página aqui.", back: "Ir para o início"},
-  footer: {license: "Licença Apache 2.0", by: "Da triooo"},
+  footer: {license: "Licença Apache 2.0", by: "Desenvolvido pela"},
 };
 
 export type Words = typeof en;

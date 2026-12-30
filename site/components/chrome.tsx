@@ -1,6 +1,7 @@
 import Link from "next/link";
 import {file, type Lang, npm, origin, repository} from "@/lib/site";
 import type {Words} from "@/lib/words";
+import {TrioooLogo} from "./triooo-logo";
 import {LanguageLink, ThemeButton} from "./controls";
 
 export function Header({lang, words}: {lang: Lang; words: Words}) {
@@ -29,7 +30,10 @@ export function Footer({lang, words}: {lang: Lang; words: Words}) {
   return (
     <footer className="footer">
       <div className="page">
-        <a href={origin}>{words.footer.by}</a>
+        <a className="maker" href={origin}>
+          {words.footer.by}
+          <TrioooLogo />
+        </a>
         <span>{words.footer.license}</span>
         <nav>
           <Link href={`/${lang}/docs`}>{words.nav.docs}</Link>
