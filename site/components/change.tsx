@@ -3,6 +3,8 @@
 import {useLocale, useTranslations} from "next-intl";
 import {useState} from "react";
 import {file} from "@/lib/site";
+import {container, Section, SectionTitle} from "./section";
+import {RadioGroup, RadioGroupItem} from "./ui/radio-group";
 
 /** Each request of the example, and the size of its picture. */
 const sizes = {
@@ -21,35 +23,43 @@ export function Change() {
   const [now, setNow] = useState<Request>("original");
   const source = (id: string) => file(`/demo/${lang}/${id}.webp`);
   return (
-    <section className="change page">
-      <div>
-        <h2>{t("title")}</h2>
-        <p>{t("text")}</p>
-        <fieldset>
-          <legend className="unseen">{t("title")}</legend>
-          {REQUESTS.map(id => (
-            <label key={id}>
-              <input type="radio" name="change" checked={now === id} onChange={() => setNow(id)} />
-              {t(`options.${id}`)}
-            </label>
-          ))}
-        </fieldset>
-      </div>
-      <div className="change-frame" data-shape={now}>
+    <Section tone="white" className="py-24 sm:py-36">
+      <div className={`${container} grid items-center gap-x-18 gap-y-12 lg:grid-cols-[5fr_7fr]`}>
         <div>
-          {REQUESTS.map(id => (
-            <img
-              key={id}
-              src={source(id)}
-              width={sizes[id][0]}
-              height={sizes[id][1]}
-              data-on={id === now || undefined}
-              alt={id === now ? `${t("alt")}: ${t(`options.${id}`)}` : ""}
-              loading="lazy"
-            />
-          ))}
+          <SectionTitle title={t("title")} text={t("text")} />
+          <RadioGroup
+            className="mt-10 gap-1.5"
+            aria-label={t("title")}
+            value={now}
+            onValueChange={value => setNow(value as Request)}
+          >
+            {REQUESTS.map(id => (
+              <label
+                key={id}
+                className="flex cursor-pointer items-center gap-4 rounded-2xl px-4 py-3.5 text-lg text-muted-foreground transition-colors hover:text-foreground has-data-checked:bg-muted has-data-checked:text-foreground"
+              >
+                <RadioGroupItem value={id} />
+                {t(`options.${id}`)}
+              </label>
+            ))}
+          </RadioGroup>
+        </div>
+        <div className="change-frame arrive" data-shape={now}>
+          <div>
+            {REQUESTS.map(id => (
+              <img
+                key={id}
+                src={source(id)}
+                width={sizes[id][0]}
+                height={sizes[id][1]}
+                data-on={id === now || undefined}
+                alt={id === now ? `${t("alt")}: ${t(`options.${id}`)}` : ""}
+                loading="lazy"
+              />
+            ))}
+          </div>
         </div>
       </div>
-    </section>
+    </Section>
   );
 }

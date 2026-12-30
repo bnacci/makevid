@@ -4,6 +4,7 @@ import {useLocale, useTranslations} from "next-intl";
 import {type CSSProperties, type ReactNode, useEffect, useRef, useState} from "react";
 import {file} from "@/lib/site";
 import {words} from "@/lib/text";
+import {container, Section, SectionTitle} from "./section";
 
 /** Where the pointer of the recording waits and where it clicks, in parts of the screen. */
 const POINTER = {from: [0.834, 0.6], to: [0.584, 0.347]};
@@ -60,75 +61,77 @@ export function Steps({script}: {script: ReactNode}) {
   } as CSSProperties;
   const on = (i: number) => ({"data-on": i === step || undefined});
   return (
-    <section className="steps page">
-      <h2>{t("title")}</h2>
-      <div className="steps-stage" ref={stage} aria-hidden>
-        <div className="ask" {...on(0)}>
-          <p style={{"--n": ask.length} as CSSProperties}>
-            {ask.map((word, i) => (
-              <span key={i} style={{"--i": i} as CSSProperties}>
-                {word}
-              </span>
-            ))}
-          </p>
-          <p>{t("answer")}</p>
-        </div>
-        <div className="film" {...on(1)}>
-          <div style={position}>
-            <img
-              src={file("/demo/recording-0.webp")}
-              width={1000}
-              height={900}
-              alt=""
-              loading="lazy"
-            />
-            <img
-              src={file("/demo/recording-1.webp")}
-              width={1000}
-              height={900}
-              alt=""
-              loading="lazy"
-            />
-            <i />
-            <svg viewBox="0 0 24 24">
-              <path d="M4 2.5v17l4.6-4.3 3 6.6 3.2-1.4-3-6.5 6.4-.5z" />
-            </svg>
+    <Section className="pt-24 sm:pt-36">
+      <SectionTitle title={t("title")} className={container} />
+      <div className={`steps ${container}`}>
+        <div className="steps-stage" ref={stage} aria-hidden>
+          <div className="ask" {...on(0)}>
+            <p style={{"--n": ask.length} as CSSProperties}>
+              {ask.map((word, i) => (
+                <span key={i} style={{"--i": i} as CSSProperties}>
+                  {word}
+                </span>
+              ))}
+            </p>
+            <p>{t("answer")}</p>
+          </div>
+          <div className="film" {...on(1)}>
+            <div style={position}>
+              <img
+                src={file("/demo/recording-0.webp")}
+                width={1000}
+                height={900}
+                alt=""
+                loading="lazy"
+              />
+              <img
+                src={file("/demo/recording-1.webp")}
+                width={1000}
+                height={900}
+                alt=""
+                loading="lazy"
+              />
+              <i />
+              <svg viewBox="0 0 24 24">
+                <path d="M4 2.5v17l4.6-4.3 3 6.6 3.2-1.4-3-6.5 6.4-.5z" />
+              </svg>
+            </div>
+          </div>
+          <div className="script" {...on(2)}>
+            {script}
+          </div>
+          <div className="draw" {...on(3)}>
+            <div>
+              {LAYERS.map((layer, i) => (
+                <div key={layer} style={{"--i": i} as CSSProperties}>
+                  <img
+                    src={file(`/demo/${lang}/${layer}.webp`)}
+                    width={720}
+                    height={1280}
+                    alt=""
+                    loading="lazy"
+                  />
+                </div>
+              ))}
+            </div>
+            <ul>
+              {LAYERS.map((layer, i) => (
+                <li key={layer} style={{"--i": i} as CSSProperties}>
+                  {t(`layers.${layer}`)}
+                </li>
+              ))}
+            </ul>
           </div>
         </div>
-        <div className="script" {...on(2)}>
-          {script}
-        </div>
-        <div className="draw" {...on(3)}>
-          <div>
-            {LAYERS.map((layer, i) => (
-              <div key={layer} style={{"--i": i} as CSSProperties}>
-                <img
-                  src={file(`/demo/${lang}/${layer}.webp`)}
-                  width={720}
-                  height={1280}
-                  alt=""
-                  loading="lazy"
-                />
-              </div>
-            ))}
-          </div>
-          <ul>
-            {LAYERS.map((layer, i) => (
-              <li key={layer} style={{"--i": i} as CSSProperties}>
-                {t(`layers.${layer}`)}
-              </li>
-            ))}
-          </ul>
-        </div>
+        <ol className="steps-texts" ref={texts}>
+          {STEPS.map((name, i) => (
+            <li key={name} {...on(i)}>
+              <h3>{t(`${name}.title`)}</h3>
+              <p>{t(`${name}.text`)}</p>
+            </li>
+          ))}
+        </ol>
       </div>
-      <ol className="steps-texts" ref={texts}>
-        {STEPS.map((name, i) => (
-          <li key={name} {...on(i)}>
-            <h3>{t(`${name}.title`)}</h3>
-            <p>{t(`${name}.text`)}</p>
-          </li>
-        ))}
-      </ol>
-    </section>
+    </Section>
   );
 }

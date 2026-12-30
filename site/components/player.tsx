@@ -4,6 +4,9 @@ import {Pause, Play, Volume2, VolumeX} from "lucide-react";
 import {useLocale, useTranslations} from "next-intl";
 import {type CSSProperties, useEffect, useRef, useState} from "react";
 import {file} from "@/lib/site";
+import {IconButton} from "./controls";
+import {container} from "./section";
+import {Slider} from "./ui/slider";
 
 interface Scene {
   name: string;
@@ -28,7 +31,8 @@ export function Player({
   const lang = useLocale();
   const video = useRef<HTMLVideoElement>(null);
   const line = useRef<HTMLDivElement>(null);
-  const range = useRef<HTMLInputElement>(null);
+  /** Where the slider is: the line that moves over the scenes is drawn in every frame, apart. */
+  const [now, setNow] = useState(0);
   const [playing, setPlaying] = useState(false);
   const [muted, setMuted] = useState(true);
   const [scene, setScene] = useState(0);
@@ -41,7 +45,6 @@ export function Player({
     const draw = () => {
       const now = player.currentTime;
       line.current?.style.setProperty("--at", String(now / seconds));
-      if (range.current) range.current.value = String(now);
       setScene(
         Math.max(
           0,
@@ -65,9 +68,12 @@ export function Player({
       else if (!stopped.current) player.play().catch(() => {});
     });
     seen.observe(player);
+    const tell = () => setNow(player.currentTime);
+    player.addEventListener("timeupdate", tell);
     changed();
     return () => {
       seen.disconnect();
+      player.removeEventListener("timeupdate", tell);
       cancelAnimationFrame(frame);
       for (const name of ["play", "pause", "seeked"]) player.removeEventListener(name, changed);
     };
@@ -87,8 +93,8 @@ export function Player({
     </svg>
   );
   return (
-    <section className="hero page">
-      <div className="hero-text">{children}</div>
+    <div className={`hero ${container}`}>
+      <div>{children}</div>
       <div className="hero-video">
         <video
           ref={video}
@@ -104,24 +110,14 @@ export function Player({
         />
       </div>
       <div className="timeline">
-        <div className="timeline-controls">
-          <button
-            type="button"
-            className="tool"
-            onClick={toggle}
-            aria-label={playing ? t("pause") : t("play")}
-          >
-            {playing ? <Pause size={18} aria-hidden /> : <Play size={18} aria-hidden />}
-          </button>
-          <button
-            type="button"
-            className="tool"
-            onClick={() => setMuted(!muted)}
-            aria-label={muted ? t("sound") : t("mute")}
-          >
-            {muted ? <VolumeX size={18} aria-hidden /> : <Volume2 size={18} aria-hidden />}
-          </button>
-          <strong>{scenes[scene].name}</strong>
+        <div className="-ml-2 mb-2 flex items-center gap-1">
+          <IconButton label={playing ? t("pause") : t("play")} onClick={toggle}>
+            {playing ? <Pause aria-hidden /> : <Play aria-hidden />}
+          </IconButton>
+          <IconButton label={muted ? t("sound") : t("mute")} onClick={() => setMuted(!muted)}>
+            {muted ? <VolumeX aria-hidden /> : <Volume2 aria-hidden />}
+          </IconButton>
+          <p className="ml-2 text-sm font-medium">{scenes[scene].name}</p>
         </div>
         <div className="track" ref={line}>
           <div className="scenes">
@@ -143,22 +139,24 @@ export function Player({
             {bars}
           </div>
           <div className="playhead" />
-          <input
-            ref={range}
-            type="range"
+          <Slider
+            className="absolute inset-0 opacity-0 *:h-full *:cursor-ew-resize *:touch-pan-y"
+            thumbAlignment="center"
             min={0}
             max={seconds}
             step={0.05}
-            defaultValue={0}
-            aria-label={t("seek")}
-            aria-valuetext={scenes[scene].name}
-            onChange={event => {
-              video.current!.currentTime = Number(event.target.value);
+            value={[now]}
+            label={t("seek")}
+            valueText={scenes[scene].name}
+            onValueChange={value => {
+              const [to] = [value].flat();
+              video.current!.currentTime = to;
+              setNow(to);
             }}
           />
         </div>
-        <p>{t("caption")}</p>
+        <p className="mt-3 text-sm text-muted-foreground">{t("caption")}</p>
       </div>
-    </section>
+    </div>
   );
 }
