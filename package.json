@@ -52,8 +52,11 @@
   },
   "scripts": {
     "test": "node --test --test-timeout=120000 test/*.test.js",
+    "coverage": "c8 pnpm test",
     "sync": "node scripts/sync.mjs",
     "check": "node scripts/sync.mjs --check",
+    "check:schemas": "node scripts/schemas.mjs",
+    "check:licenses": "node scripts/licenses.mjs",
     "bundle": "node scripts/bundle.mjs",
     "build:community": "node scripts/sync.mjs --community && node scripts/community.mjs",
     "validate:community": "node scripts/community.mjs",
@@ -71,6 +74,9 @@
   },
   "devDependencies": {
     "@types/node": "^20.19.43",
+    "ajv": "^8.21.0",
+    "ajv-formats": "^3.0.1",
+    "c8": "^12.0.0",
     "prettier": "^3.10.3",
     "typescript": "^7.1.2"
   }

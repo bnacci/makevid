@@ -18,7 +18,9 @@ jobs:
       run:
         working-directory: site
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
       - uses: pnpm/setup@fa36a5ef7dcdefc3a7cb25655c122e00cf6e636e # v3.1.2
         with:
           runtime: node@22
@@ -26,6 +28,8 @@ jobs:
       - run: pnpm install --frozen-lockfile
       - name: The documentation in the site is the one in docs/, and the types agree
         run: pnpm check
+      - name: Licenses
+        run: node ../scripts/licenses.mjs
       - run: pnpm build
 
   test:
@@ -40,7 +44,9 @@ jobs:
     runs-on: ${{ matrix.os }}
     timeout-minutes: 30
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
       - uses: pnpm/setup@fa36a5ef7dcdefc3a7cb25655c122e00cf6e636e # v3.1.2
         with:
           runtime: node@${{ matrix.node }}
@@ -48,11 +54,12 @@ jobs:
       - run: node --version
       - if: runner.os == 'Linux'
         run: sudo apt-get update -q && sudo apt-get install -yq xvfb xdotool imagemagick
-      - name: Format and types
+      - name: Format, types and licenses
         if: runner.os == 'Linux'
-        run: pnpm lint
+        run: pnpm lint && pnpm check:licenses
       - run: node src/cli.js setup --yes
-      - run: pnpm test
+      # The same tests; one system is enough to measure them.
+      - run: ${{ runner.os == 'Linux' && 'pnpm coverage' || 'pnpm test' }}
       - name: A real window, with the real mouse
         shell: bash
         env:
@@ -64,6 +71,9 @@ jobs:
       # The package as npm will give it, connected to the real agents. In the same
       # job as the tests: Macs are few, and a second one can wait a long time.
       - run: pnpm check
+      - name: The manifests against the schemas of their stores
+        if: runner.os == 'Linux'
+        run: pnpm check:schemas
       - run: pnpm bundle
       - run: pnpm build:community
       - name: Get the agents
@@ -74,4 +84,5 @@ jobs:
           clients/node_modules/.bin/claude plugin validate --strict plugins/makevid
           clients/node_modules/.bin/claude plugin validate --strict .
           clients/node_modules/.bin/claude plugin validate --strict --profile directory plugins/makevid-community
-      - run: node test/clients.mjs clients
+      - name: The package installs, renders a short video and works in the agents
+        run: node test/clients.mjs clients
