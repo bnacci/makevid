@@ -7,7 +7,7 @@ makevid needs Node.js 20.12 or newer, on Windows, macOS or Linux. Every change i
 | Global | `npm install -g @triooo/makevid`, then `makevid install` | The usual one |
 | No installation | `npx @triooo/makevid install` | To try. The agent then starts makevid through `npx`, a little slower |
 | Plugin | [Claude Code](claude-code.md) and [Codex](codex.md) install it by themselves | You use only one of them |
-| From GitHub | `npm install -g github:bnacci/makevid`, then `makevid install` | **While `@triooo/makevid` is not on npm**, or for what is not released yet. Needs Git |
+| From GitHub | `npm install -g github:bnacci/makevid`, then `makevid install` | For what is not released yet. Needs Git |
 
 pnpm works too: `pnpm add -g` in the place of `npm install -g`.
 

@@ -1,7 +1,7 @@
 {
   "name": "makevid-community",
   "displayName": "Makevid Community",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Plans and reviews videos of your website or app: scripts, storyboards, shot lists, captions, posts and editing specs, and notes on footage you share. It writes text and video.json files. Recording and MP4 rendering are not included: they need the makevid MCP server, installed separately.",
   "author": {
     "name": "Elielton Freitas Benacci",

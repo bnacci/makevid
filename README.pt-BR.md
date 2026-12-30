@@ -43,8 +43,7 @@ makevid install
 
 O segundo comando acha os seus agentes e deixa você escolher quais conectar. Para experimentar sem instalar, `npx @triooo/makevid install`.
 
-> [!NOTE]
-> Se o npm responder que `@triooo/makevid` não foi encontrado, a primeira versão ainda não foi publicada. Até lá, instale daqui, com o [Git](https://git-scm.com): `npm install -g github:bnacci/makevid`, e depois `makevid install`.
+Já tem? `makevid update` traz a versão mais nova e atualiza os seus agentes. As versões estão no [npm](https://www.npmjs.com/package/@triooo/makevid), e o que mudou em cada uma, no [changelog](CHANGELOG.md).
 
 É só isso. Quando um vídeo precisa de um programa que você não tem, o makevid diz o que é, o tamanho e de onde vem, e **pergunta antes de baixar qualquer coisa**:
 
@@ -60,7 +59,7 @@ Alguns agentes mostram a pergunta numa janela própria; em outros, o agente perg
 
 Para instalar antes do primeiro vídeo, rode `makevid setup` (ou `makevid setup adb`), que pergunta no terminal.
 
-Para atualizar, `makevid update`. Para remover, `makevid uninstall --all` e depois `npm uninstall -g @triooo/makevid`; os seus vídeos continuam no lugar. [Mais sobre a instalação](docs/installation.md) (em inglês, como toda a pasta `docs`).
+Para remover, `makevid uninstall --all` e depois `npm uninstall -g @triooo/makevid`; os seus vídeos continuam no lugar. [Mais sobre a instalação](docs/installation.md) (em inglês, como toda a pasta `docs`).
 
 ## Conectar o agente
 

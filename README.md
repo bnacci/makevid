@@ -43,8 +43,7 @@ makevid install
 
 The second command finds your agents and lets you choose which ones to connect. To try without installing, `npx @triooo/makevid install`.
 
-> [!NOTE]
-> If npm answers that `@triooo/makevid` was not found, the first version is not published yet. Until then, install it from here, with [Git](https://git-scm.com): `npm install -g github:bnacci/makevid`, and then `makevid install`.
+Already have it? `makevid update` gets the newest version and refreshes your agents. The versions are on [npm](https://www.npmjs.com/package/@triooo/makevid), and what changed in each is in the [changelog](CHANGELOG.md).
 
 That is all. When a video needs a program that you do not have, makevid says what it is, how big it is and where it comes from, and **asks before it downloads anything**:
 
@@ -60,7 +59,7 @@ Some agents show the question in a window of their own; in others, the agent ask
 
 To install before the first video, run `makevid setup` (or `makevid setup adb`), which asks in the terminal.
 
-To update, `makevid update`. To remove, `makevid uninstall --all` and then `npm uninstall -g @triooo/makevid`; your videos stay. [More about installing](docs/installation.md).
+To remove, `makevid uninstall --all` and then `npm uninstall -g @triooo/makevid`; your videos stay. [More about installing](docs/installation.md).
 
 ## Connect your agent
 

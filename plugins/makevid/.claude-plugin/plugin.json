@@ -1,6 +1,6 @@
 {
   "name": "makevid",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Give your AI agent a video studio: Makes promo videos, reels, demos and tutorials of your website or app. The agent opens the real product, records it, writes the script and renders an MP4 with moving camera, 3D frames, titles and original music. Everything runs on your computer: no account, no key, no telemetry.",
   "author": {
     "name": "Elielton Freitas Benacci",
