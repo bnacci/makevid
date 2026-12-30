@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+- **Community edition of the plugin**, with 12 skills and no server, for Anthropic's and OpenAI's directories. It plans and reviews videos; it does not film or render.
+- Manifests for Cursor's marketplace and for the MCP Registry.
+- The plugin has a `README.md` of its own.
+
 ## 0.1.0
 
 First version: "Agent Plugins & Universal Integration".

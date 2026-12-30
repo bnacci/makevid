@@ -15,6 +15,8 @@ Plain JavaScript, no build step. [`AGENTS.md`](../AGENTS.md) has the map of the 
 | `pnpm test` | The tests, but for the mouse. They use homes in temporary folders, never your configuration |
 | `pnpm sync` | Writes the manifests from `package.json` |
 | `pnpm check` | Whether manifests, skills and changelog agree with it |
+| `pnpm build:community` | Generates, validates and packs the [Community edition](claude-directory.md) |
+| `pnpm validate:community` | Validates it, also with Claude Code if it is installed |
 | `pnpm bundle` | The files of a release, in `dist/` |
 | `node test/clients.mjs <folder>` | Installs the package and connects it to the real Claude Code, Codex, Gemini CLI and OpenCode, in a temporary home. The folder has them in `node_modules/.bin`; `ci.yml` shows how |
 | `MAKEVID_TEST_DESKTOP=1 node --test test/desktop.test.js` | Moves the real mouse |

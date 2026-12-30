@@ -20,6 +20,8 @@
 | [Development](development.md) | Run the code and its tests |
 | [Plugins](plugin-development.md) | How the plugins are generated, tried and submitted |
 | [Publishing](publishing.md) | npm and releases |
+| [Claude's directory](claude-directory.md) | The Community edition and how to submit it |
+| [Other directories](directories.md) | OpenAI, Gemini CLI, Cursor, GitHub Copilot, MCP Registry, Cline |
 
 ## Compatibility
 

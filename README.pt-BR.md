@@ -90,6 +90,14 @@ Sem o terminal, dentro do Claude Code:
 
 e, para o Codex, `codex plugin marketplace add bnacci/makevid` e `codex plugin add makevid@bnacci`.
 
+Há duas edições do plugin:
+
+| | Completa (`makevid@bnacci`) | [Community](docs/claude-directory.md) |
+| --- | --- | --- |
+| Como ter | Os comandos acima | Preparada para o diretório do Claude; ainda não está listada |
+| Planos, roteiros, storyboards, legendas, revisões | Sim | Sim |
+| Filma o seu produto e gera o MP4 | Sim | Não: tem só skills, e o servidor é instalado à parte |
+
 Os seus arquivos estão seguros: só muda a parte do makevid, fica uma cópia de antes, e o que falha é desfeito. [Como funciona](docs/cli.md#what-happens-to-your-files).
 
 ## Seu primeiro vídeo

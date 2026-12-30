@@ -30,7 +30,7 @@
       "onboardingSkill": "./skills/setup/SKILL.md",
       "interface": {
         "displayName": "Makevid",
-        "shortDescription": "Give your AI agent a video studio",
+        "shortDescription": "A video studio for your agent",
         "longDescription": "Makes promo videos, reels, demos and tutorials of your website or app. The agent opens the real product, records it, writes the script and renders an MP4 with moving camera, 3D frames, titles and original music. Everything runs on your computer: no account, no key, no telemetry.",
         "developerName": "Elielton Freitas Benacci",
         "category": "Creativity",
@@ -39,6 +39,7 @@
           "Write"
         ],
         "websiteURL": "https://github.com/bnacci/makevid",
+        "supportURL": "https://github.com/bnacci/makevid/issues",
         "privacyPolicyURL": "https://github.com/bnacci/makevid/blob/main/docs/privacy.md",
         "defaultPrompt": [
           "Make a promo video of my website",

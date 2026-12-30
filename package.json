@@ -1,6 +1,7 @@
 {
   "name": "@triooo/makevid",
   "version": "0.1.0",
+  "mcpName": "io.github.bnacci/makevid",
   "description": "Give your AI agent a video studio: it opens your website or app, records it, animates it and renders an MP4 with original music. MCP server, plugins and skills.",
   "keywords": [
     "mcp",
@@ -36,7 +37,7 @@
     "engine",
     "guide",
     "guide.md",
-    "plugins",
+    "plugins/makevid",
     "README.pt-BR.md",
     "CHANGELOG.md"
   ],
@@ -53,6 +54,8 @@
     "sync": "node scripts/sync.mjs",
     "check": "node scripts/sync.mjs --check",
     "bundle": "node scripts/bundle.mjs",
+    "build:community": "node scripts/sync.mjs --community && node scripts/community.mjs",
+    "validate:community": "node scripts/community.mjs",
     "prepublishOnly": "node scripts/sync.mjs --check"
   },
   "dependencies": {

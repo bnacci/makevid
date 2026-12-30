@@ -1,0 +1,27 @@
+{
+  "name": "makevid-community",
+  "displayName": "Makevid Community",
+  "version": "0.1.0",
+  "description": "Plans and reviews videos of your website or app: scripts, storyboards, shot lists, captions, posts and editing specs, and notes on footage you share. It writes text and video.json files. Recording and MP4 rendering are not included: they need the makevid MCP server, installed separately.",
+  "author": {
+    "name": "Elielton Freitas Benacci",
+    "url": "https://github.com/bnacci"
+  },
+  "homepage": "https://github.com/bnacci/makevid/tree/main/plugins/makevid-community",
+  "repository": "https://github.com/bnacci/makevid",
+  "license": "Apache-2.0",
+  "keywords": [
+    "video",
+    "storyboard",
+    "script",
+    "reels",
+    "captions",
+    "product-demo",
+    "video-review",
+    "social-media"
+  ],
+  "icon": "./.claude-plugin/icon.png",
+  "documentationUrl": "https://github.com/bnacci/makevid/blob/main/docs/claude-directory.md",
+  "supportUrl": "https://github.com/bnacci/makevid/issues",
+  "privacyPolicyUrl": "https://github.com/bnacci/makevid/blob/main/docs/privacy.md"
+}

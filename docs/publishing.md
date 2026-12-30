@@ -54,4 +54,5 @@ Then, for each version:
 
 1. Change `version` in `package.json` and write its section in `CHANGELOG.md`.
 2. `pnpm sync`, `pnpm test`, and commit to `main`.
-3. `git tag vX.Y.Z && git push origin vX.Y.Z`. [`release.yml`](../.github/workflows/release.yml) tests on the three systems, publishes with provenance and leaves the draft release.
+3. If the Community edition is in a directory, this push already is its new version: see [Claude's directory](claude-directory.md#changing-it) and [the others](directories.md).
+4. `git tag vX.Y.Z && git push origin vX.Y.Z`. [`release.yml`](../.github/workflows/release.yml) tests on the three systems, publishes with provenance and leaves the draft release.

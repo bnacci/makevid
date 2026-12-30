@@ -45,6 +45,7 @@ jobs:
       # job as the tests: Macs are few, and a second one can wait a long time.
       - run: pnpm check
       - run: pnpm bundle
+      - run: pnpm build:community
       - name: Get the agents
         run: npm install --prefix clients --no-audit --no-fund --loglevel=error @anthropic-ai/claude-code@2.1.358 @openai/codex@0.180.0 @google/gemini-cli@0.74.1 opencode-ai@1.19.6 @anthropic-ai/mcpb@2.1.2
       - name: The validators of Claude Code
@@ -52,4 +53,5 @@ jobs:
         run: |
           clients/node_modules/.bin/claude plugin validate --strict plugins/makevid
           clients/node_modules/.bin/claude plugin validate --strict .
+          clients/node_modules/.bin/claude plugin validate --strict --profile directory plugins/makevid-community
       - run: node test/clients.mjs clients

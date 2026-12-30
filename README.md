@@ -90,6 +90,14 @@ Without the terminal, inside Claude Code:
 
 and for Codex, `codex plugin marketplace add bnacci/makevid` and `codex plugin add makevid@bnacci`.
 
+There are two editions of the plugin:
+
+| | Full (`makevid@bnacci`) | [Community](docs/claude-directory.md) |
+| --- | --- | --- |
+| Get it | The commands above | Prepared for Claude's directory; not listed yet |
+| Plans, scripts, storyboards, captions, reviews | Yes | Yes |
+| Films your product and renders the MP4 | Yes | No: it is only skills, and the server is installed separately |
+
 Your files are safe: only makevid's entry changes, there is a copy from before, and what fails is undone. [How it works](docs/cli.md#what-happens-to-your-files).
 
 ## Your first video

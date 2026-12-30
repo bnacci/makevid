@@ -1,0 +1,16 @@
+{
+  "name": "bnacci",
+  "owner": {
+    "name": "Elielton Freitas Benacci"
+  },
+  "metadata": {
+    "description": "Give your AI agent a video studio"
+  },
+  "plugins": [
+    {
+      "name": "makevid",
+      "source": "plugins/makevid",
+      "description": "Give your AI agent a video studio"
+    }
+  ]
+}

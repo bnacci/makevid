@@ -1,0 +1,38 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "io.github.bnacci/makevid",
+  "title": "Makevid",
+  "description": "Films your website or app and renders promo videos, reels and demos on your computer.",
+  "version": "0.1.0",
+  "repository": {
+    "url": "https://github.com/bnacci/makevid",
+    "source": "github"
+  },
+  "websiteUrl": "https://github.com/bnacci/makevid#readme",
+  "icons": [
+    {
+      "src": "https://raw.githubusercontent.com/bnacci/makevid/main/branding/makevid-icon-512.png",
+      "mimeType": "image/png",
+      "sizes": [
+        "512x512"
+      ]
+    }
+  ],
+  "packages": [
+    {
+      "registryType": "npm",
+      "identifier": "@triooo/makevid",
+      "version": "0.1.0",
+      "runtimeHint": "npx",
+      "transport": {
+        "type": "stdio"
+      },
+      "packageArguments": [
+        {
+          "type": "positional",
+          "value": "mcp"
+        }
+      ]
+    }
+  ]
+}

@@ -12,6 +12,8 @@ makevid runs on your computer. It has no account, no server of its own, no key a
 | Google Fonts | The name of the font | You chose a font by name |
 | registry.npmjs.org | The name `@triooo/makevid` | `makevid update`; `install` with `--project` or through `npx`; and the first start of a plugin on a computer without makevid |
 
+The [Community edition](claude-directory.md) of the plugin is only instructions: it collects, keeps and sends nothing. What you share in the chat is handled by the AI service you use.
+
 ## What it reads and writes
 
 - Videos, in `~/makevid`. Logins of filmed sites, in `~/makevid/.profiles`: treat that folder as a password.
