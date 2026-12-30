@@ -53,6 +53,16 @@ Do it when the next release is near: npm discards a configuration that publishes
 Then, for each version:
 
 1. Change `version` in `package.json` and write its section in `CHANGELOG.md`.
-2. `pnpm sync`, `pnpm test`, and commit to `main`.
+2. `pnpm sync`, `pnpm test`, then `pnpm sync` in `site/` as well. Commit, and take it to `main` with a pull request.
 3. If the Community edition is in a directory, this push already is its new version: see [Claude's directory](claude-directory.md#changing-it) and [the others](directories.md).
 4. `git tag vX.Y.Z && git push origin vX.Y.Z`. [`release.yml`](../.github/workflows/release.yml) tests on the three systems, publishes with provenance and leaves the draft release.
+
+## Protecting the repository
+
+[`.github/rulesets/`](../.github/rulesets) has three rulesets. GitHub does not read them from there: in **Settings → Rules → Rulesets**, choose **New ruleset → Import a ruleset** for each file.
+
+| File | What it does |
+| --- | --- |
+| `main.json` | `main` changes only by pull request, after `site` and the tests on the three systems pass. It cannot be deleted or have its history rewritten. No approval is asked, since there is one maintainer: raise the number when there are more |
+| `tags-create.json` | Only admins create `v*` tags, because a tag publishes to npm |
+| `tags-keep.json` | A `v*` tag is never moved or deleted, not even by an admin |
