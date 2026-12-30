@@ -43,6 +43,7 @@ test("opens a site, reads its brand and records it", async () => {
   const brand = JSON.parse((await mcp.ok("brand")).text);
   assert.equal(brand.buttonColours[0], "#0a7a5a");
   assert.equal(brand.logos.length, 2);
+  assert.deepEqual(brand.theme, {accent: "#0a7a5a", dark: "#222222", light: "#ffffff", logo: brand.logos[0]});
   assert.ok(existsSync(join(dir, brand.logos[0])));
 
   await mcp.ok("record", {do: "start", name: "search"});

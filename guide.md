@@ -13,8 +13,9 @@ Talk to the user, and write the video, in the user's language unless they ask fo
 3. **Explore** with `look`, `act` and, for sites, `brand`. If the user gave colours, fonts or a logo, `set_style` first: theirs win over the site's. Read the headings, visit the main pages, try the main feature. Find out what it does, for whom, and what changes on screen when it works.
 4. **Write the script** in your head: hook, 3 to 6 screens, closing (see below).
 5. **Record** each screen scene with `record` start, a few `act`, `record` stop. Look at the states it returns.
-6. **`save_video`**, then **`preview`**. Fix what is wrong with `edit_video` and preview again until nothing on the list below is wrong.
-7. **`render`**, and `render_status` until it is done. Tell the user where the file is, what each scene shows, and that you cannot hear the music, so they should listen before posting. Offer changes.
+6. **`save_video`**, then **`preview`**. A warning brings its fix, ready for `edit_video`; apply it, or keep what is on purpose. Fix what is wrong with `edit_video` and preview again until nothing on the list below is wrong.
+7. **`render`**. `preview` said about how long it takes: tell the user before starting. Then `render_status` until it is done. Tell the user where the file is, what each scene shows, and that you cannot hear the music, so they should listen before posting. Offer changes.
+8. **`preferences`**, only if the user said something that holds for every video ("I never want typing"): `remember` it, and tell them. What is only about this product stays in the project.
 
 When the user asks for a change ("shorter", "our blue and Poppins",  "start with the price", "horizontal", "calmer music"), use `get_video` if you need it, `edit_video`, `preview`, `render`. Record again only if the screens must change.
 

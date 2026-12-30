@@ -66,6 +66,12 @@ test("the user's colours and fonts win and stay", async t => {
     await client.ok("set_style", {project, font: "Montserrat"});
     assert.deepEqual(read().font.map(f => f.weight), [500, 700]);
     assert.match((await client.call("set_style", {project, font: "Not A Real Family"})).text, /Google Fonts has no/);
+    // By name in the script itself, once: the second time it is already in the project.
+    await client.ok("set_style", {project, reset: ["font"]});
+    assert.doesNotMatch((await client.ok("save_video", {project, video: {scenes, theme: {font: "Montserrat"}}})).text, /not what the user chose/);
+    assert.equal(read().font, "Montserrat");
+    assert.match((await client.call("save_video", {project, video: {scenes, theme: {font: "Not A Real Family"}}})).text, /theme\.font: Google Fonts has no/);
+    await client.ok("save_video", {project, video: {scenes, theme: {accent: "#008000", dark: "#112233"}}});
   } else t.diagnostic("Google Fonts is out of reach: not checked");
   assert.equal((await client.ok("preview", {project, times: [1]})).images.length, 1);
   await client.ok("set_style", {project, reset: ["font", "mono"]});

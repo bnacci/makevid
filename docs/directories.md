@@ -7,8 +7,8 @@ Where makevid can be listed besides [Claude's](claude-directory.md), as each one
 | [OpenAI: ChatGPT and Codex](#openai) | ZIP, reviewed | Community ready. The full one is only for approved partners |
 | [Gemini CLI](#gemini-cli) | Finds the repository by itself | Ready; needs the topic and the published release |
 | [Cursor](#cursor) | Repository, reviewed | Prepared; try it in Cursor first |
-| [GitHub Copilot](#github-copilot) | Issue in `github/awesome-copilot`, reviewed | Ready once the tag `v0.1.1` exists |
-| [MCP Registry](#mcp-registry) | `server.json` and the npm package | Ready once 0.1.1 is on npm |
+| [GitHub Copilot](#github-copilot) | Issue in `github/awesome-copilot`, reviewed | Ready |
+| [MCP Registry](#mcp-registry) | `server.json` and the npm package | Ready |
 | [VS Code](#vs-code) | Reads a registry of MCP servers | Nothing to send |
 | [Cline](#cline) | Issue in `cline/mcp-marketplace`, reviewed | Prepared; try it in Cline first |
 | [The ones left out](#left-out) | | |

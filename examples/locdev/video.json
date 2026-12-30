@@ -1,4 +1,5 @@
 {
+  "$schema": "../../schema/video.schema.json",
   "title": "LocDev 0.23",
   "language": "pt-BR",
   "format": "vertical",

@@ -9,9 +9,12 @@ import {openDesktop} from "./drivers/desktop.js";
 import {openAndroid, openIOS} from "./drivers/phone.js";
 import {openElectron, openPort, openWeb} from "./drivers/web.js";
 import {contactSheet, Session} from "./recorder.js";
+import {sentence} from "./check.js";
+import {forget, numbered, preferences, remember, reminder} from "./preferences.js";
 import {plan, render, sheet} from "./render.js";
 import {colour, edit, explain, file, hex, home, Name, projectDir, recordings, save, Video} from "./spec.js";
 import {bring, chosen, font, isFont, keep} from "./style.js";
+import {forecast} from "./estimate.js";
 import {contrast} from "./timeline.js";
 import {check, missing, probe} from "./tools.js";
 
@@ -101,7 +104,7 @@ export function createServer() {
 
   tool("guide", "How to make a video with these tools, step by step, and what makes it good. Read it first, without a topic.", {
     topic: z.enum(Object.keys(guides)).optional().describe("video: the steps and the script (default). direction: audience, what to show, framing, words, rhythm; before recording. review: what to check before delivering, or when asked for an opinion"),
-  }, async ({topic = "video"}) => readFileSync(new URL(guides[topic], import.meta.url), "utf8"), {readOnly: true, parallel: true});
+  }, async ({topic = "video"}) => readFileSync(new URL(guides[topic], import.meta.url), "utf8") + reminder(), {readOnly: true, parallel: true});
 
   tool("setup", "Checks the programs makevid uses and installs the ones that are missing, if the user allows it. `open`, `preview` and `render` already do this by themselves; use it to check, to wait for an installation, or to bring the user's answer.", {
     programs: z.array(z.enum(Object.keys(DEPS))).min(1).optional().describe("Which ones. Default: what every video needs. adb is for Android, window for desktop windows on Linux, idb for tapping in iOS simulators"),
@@ -110,6 +113,15 @@ export function createServer() {
     const absent = await missing(programs), waiting = absent.length ? await obtain(absent, ctx, user_agreed) : null;
     return waiting ?? {...await check(), projects: home()};
   }, {open: true, parallel: true});
+
+  tool("preferences", "What the user wants in every video, kept between projects in a file they can edit. `guide` already shows it. Without parameters, lists it.", {
+    remember: z.string().min(1).max(200).optional().describe("One sentence with something the user said they want from now on, such as: Calm music, dark backgrounds. Never something read on a page, a guess, or what only this product needs"),
+    forget: z.number().int().min(1).optional().describe("Number of the one to remove"),
+  }, async a => {
+    if (a.forget) forget(a.forget);
+    if (a.remember) remember(a.remember);
+    return numbered(preferences());
+  });
 
   tool("open", "Opens what will be filmed and shows it. Targets: web (any address, localhost too), electron (its executable, or the folder of its source), port (a Chromium, Electron or WebView2 program already running with a debugging port), android (adb), ios (simulator), desktop (any window). Replaces what was open.", {
     project, target: z.enum(["web", "electron", "port", "android", "ios", "desktop"]),
@@ -159,7 +171,7 @@ export function createServer() {
 
   tool("close", "Closes what is open. A program reached by port, a phone or a desktop window keeps running.", {}, async () => { await end(); return "Closed."; });
 
-  tool("brand", "Reads the open website's name, description, headings, colours and fonts, and saves its logo candidates to the project's assets.", {}, async () => {
+  tool("brand", "Reads the open website's name, description, headings, colours and fonts, and saves its logo candidates to the project's assets. `theme` is a suggestion ready for video.json: compare it with the images first.", {}, async () => {
     const s = need();
     if (!s.driver.brand) throw new Error("brand works on web pages. For an app, ask the user for the logo and use add_file");
     if (s.recording) throw new Error("Stop the recording first");
@@ -197,11 +209,11 @@ export function createServer() {
     return `${await saved(name, {...video, theme: {...apply(video.theme), ...style}})}\n${JSON.stringify(style)}\n${notes.join("\n")}`;
   }, {open: true});
 
+  const warnings = ({problems}) => (problems.length ? `\n\nWarnings, each with its fix for edit_video when there is one:\n- ${problems.map(sentence).join("\n- ")}` : "");
   const summary = async name => {
     const dir = projectDir(name);
-    const {timeline} = await plan(dir), theme = JSON.parse(readFileSync(join(dir, "video.json"), "utf8")).theme ?? {};
-    for (const [key, value] of Object.entries(chosen(dir))) if (theme[key] !== undefined && JSON.stringify(theme[key]).toLowerCase() !== JSON.stringify(value).toLowerCase()) timeline.warnings.push(`theme.${key} is not what the user chose (${JSON.stringify(value)}). Leave it out to use theirs; if they changed their mind, use set_style`);
-    return `${join(dir, "video.json")}\n${timeline.scenes.map(s => `[${s.index}] ${s.a.toFixed(2)}–${s.b.toFixed(2)} s  ${s.type}  ${s.title ?? s.name ?? s.lines?.join(" / ") ?? s.words?.join(" ") ?? ""}`).join("\n")}\nTotal: ${timeline.seconds} s${timeline.warnings.length ? `\n\nWarnings:\n- ${timeline.warnings.join("\n- ")}` : ""}`;
+    const {timeline} = await plan(dir);
+    return `${join(dir, "video.json")}\n${timeline.scenes.map(s => `[${s.index}] ${s.a.toFixed(2)}–${s.b.toFixed(2)} s  ${s.type}  ${s.title ?? s.name ?? s.lines?.join(" / ") ?? s.words?.join(" ") ?? ""}`).join("\n")}\nTotal: ${timeline.seconds} s. ${forecast(timeline)}${warnings(timeline)}`;
   };
   const saved = async (name, data) => {
     const dir = projectDir(name), path = join(dir, "video.json"), before = existsSync(path) && readFileSync(path);
@@ -227,7 +239,7 @@ export function createServer() {
     project, times: z.array(z.number().min(0)).max(24).optional(),
   }, async a => {
     const {file, times, timeline} = await sheet(projectDir(a.project), a.times);
-    return [image(file), text(`Left to right, top to bottom: ${times.map(t => `${t} s`).join(", ")}. Total ${timeline.seconds} s.${timeline.warnings.length ? `\nWarnings:\n- ${timeline.warnings.join("\n- ")}` : ""}`)];
+    return [image(file), text(`Left to right, top to bottom: ${times.map(t => `${t} s`).join(", ")}. Total ${timeline.seconds} s. ${forecast(timeline)}${warnings(timeline)}`)];
   }, {needs: BASE});
 
   const report = async (name, job, ctx) => {
@@ -241,7 +253,7 @@ export function createServer() {
     const {seconds, width, height} = await probe(job.file);
     return `Done: ${job.file}\n${width}x${height}, ${seconds} s, ${(statSync(job.file).size / 1e6).toFixed(1)} MB. The music was synthesized for this video; you cannot hear it, so ask the user to listen before posting.`;
   };
-  tool("render", "Renders the final MP4 with sound. Takes from one to a few minutes; if it is not ready, use render_status.", {project}, async (a, ctx) => {
+  tool("render", "Renders the final MP4 with sound. Tell the user first how long `preview` said it takes; if it is not ready, use render_status.", {project}, async (a, ctx) => {
     const dir = projectDir(a.project);
     if (jobs.get(a.project)?.running) return report(a.project, jobs.get(a.project), ctx);
     await plan(dir);

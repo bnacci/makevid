@@ -78,7 +78,7 @@ O `makevid install` faz isso. Para um agente só, diga qual: `makevid install cl
 | [Cline](docs/cline.md) | `cline` | Servidor e skills | Não | Ainda não |
 | [Roo Code](docs/mcp.md) | `roo` | Servidor e skills | Só assim | Ainda não |
 
-"Ainda não" quer dizer que os arquivos seguem a documentação do agente e são testados, mas ninguém abriu aquele agente com eles. [Qualquer outro cliente MCP](docs/mcp.md) roda o comando `makevid mcp`. O modelo precisa enxergar imagens.
+"Ainda não" quer dizer que os arquivos seguem a documentação do agente e são testados, mas ninguém abriu aquele agente com eles. [Qualquer outro cliente MCP](docs/mcp.md) roda o comando `makevid mcp`. Um agente que só tem o terminal também faz vídeos, com imagens e gravações prontas: peça que ele rode `makevid guide`. O modelo precisa enxergar imagens.
 
 Sem o terminal, dentro do Claude Code:
 
@@ -156,6 +156,8 @@ Sem orientação, o agente usa as cores e o logo do próprio produto. Para usar 
 
 A sua escolha fica guardada no projeto, vale para o vídeo que já existe e para os próximos dali, e vence o que foi encontrado no site. As fontes são salvas junto com o vídeo, que continua funcionando sem internet. Você precisa ter o direito de usar os arquivos de fonte que enviar.
 
+**Para todos os vídeos**, não só este, diga assim: "daqui pra frente, música calma e nada de digitação". O agente guarda isso em `~/makevid/preferences.md` e lê antes do próximo vídeo. O arquivo é seu: leia e edite quando quiser.
+
 ## O que dá para gravar
 
 | O quê | O que precisa | Diga |
@@ -203,7 +205,7 @@ Para passar um vídeo a outra pessoa, copie a pasta. Ela consegue montar sem gra
 
 ## video.json
 
-Você não precisa mexer neste arquivo: o agente escreve. Mas é um JSON comum, e você pode editar e rodar `makevid render acme`.
+Você não precisa mexer neste arquivo: o agente escreve. Mas é um JSON comum, e você pode editar, rodar `makevid check acme` para achar erros e `makevid render acme`. Com `"$schema": "https://raw.githubusercontent.com/bnacci/makevid/main/schema/video.schema.json"` nele, editores como o VS Code completam os campos.
 
 ```json
 {
@@ -226,7 +228,7 @@ Você não precisa mexer neste arquivo: o agente escreve. Mas é um JSON comum, 
 | `format` | `vertical` (1080×1920), `square` (quadrado, 1080×1080), `horizontal` (1920×1080) |
 | `bpm`, `fps` | 70 a 160, padrão 120 · 24, 25, 30 (padrão) ou 60. As cenas são arredondadas para a batida |
 | `theme.accent`, `dark`, `light`, `alert` | Cores de destaque, escura, clara e de alerta, como `#2F6BFF`, `#26f`, `rgb(…)` ou `hsl(…)` |
-| `theme.logo`, `font`, `mono`, `pointer` | Arquivos do projeto. `font` e `mono` também aceitam um arquivo por peso: `[{ "file": "assets/a.woff2", "weight": 700 }]`. `pointer` troca a seta, por exemplo por um mascote |
+| `theme.logo`, `font`, `mono`, `pointer` | Arquivos do projeto. `font` e `mono` também aceitam o nome de uma família do Google Fonts, como `"Montserrat"`, baixada uma vez só, ou um arquivo por peso: `[{ "file": "assets/a.woff2", "weight": 700 }]`. `pointer` troca a seta, por exemplo por um mascote |
 | `theme.backdrop` | `code` (mostra os `theme.snippets`), `shapes` (formas) ou `none` |
 | `theme.transition` | `square`, `circle`, `slide` ou `cut` |
 | `music.style` | `drive` (intensa), `bright` (alegre), `calm` (calma) ou `none` |
@@ -257,6 +259,11 @@ Toda cena aceita `seconds`, e todas menos `words` aceitam `background`: `accent`
 | `makevid update` | Atualiza o makevid e o que ele pôs nos agentes |
 | `makevid mcp` | O servidor que o seu agente roda |
 | `makevid setup [adb] [window] [idb]` | Confere os programas e oferece instalar os que faltam. `--yes` pula a pergunta |
+| `makevid guide [tema]` | Como fazer um vídeo só pelo terminal, para agentes sem o servidor MCP (em inglês) |
+| `makevid schema` | O JSON Schema do `video.json` |
+| `makevid brand <projeto> <endereço>` | Cores, fontes e logo de um site, em JSON, com um `theme` pronto para usar |
+| `makevid check <projeto> [--json]` | O que está errado, como corrigir e quanto demora para montar o vídeo |
+| `makevid preferences [add "…"\|remove <número>]` | O que você quer em todo vídeo |
 | `makevid preview <projeto> [tempos]` | Momentos do vídeo numa imagem, como `1.5,4,7` |
 | `makevid still <projeto> <segundo>` | Um quadro em tamanho real, para a capa |
 | `makevid render <projeto>` | O MP4 |
@@ -274,7 +281,7 @@ makevid render makevid/examples/locdev
 
 ## Ferramentas
 
-O que o agente recebe: `guide` (como fazer um bom vídeo), `setup`, `open`, `look`, `act`, `record`, `close`, `brand` (nome, cores, fontes e logo de um site), `set_style`, `add_file`, `save_video`, `edit_video`, `get_video`, `preview`, `render`, `render_status` e `render_cancel`. Há também o prompt `make-video`, para clientes que listam prompts.
+O que o agente recebe: `guide` (como fazer um bom vídeo), `setup`, `open`, `look`, `act`, `record`, `close`, `brand` (nome, cores, fontes e logo de um site), `set_style`, `add_file`, `save_video`, `edit_video`, `get_video`, `preview`, `render`, `render_status`, `preferences` e `render_cancel`. Há também o prompt `make-video`, para clientes que listam prompts.
 
 ## Configurações
 

@@ -13,7 +13,7 @@ const FRAME = 16;  // border and padding around the picture
 const clamp = (x, a, b) => Math.min(Math.max(x, a), Math.max(a, b));
 const round = x => Math.round(x * 1000) / 1000;
 
-const luminance = hex => [1, 3, 5].map(i => parseInt(hex.slice(i, i + 2), 16) / 255)
+export const luminance = hex => [1, 3, 5].map(i => parseInt(hex.slice(i, i + 2), 16) / 255)
   .map(c => (c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4)).reduce((sum, c, i) => sum + c * [0.2126, 0.7152, 0.0722][i], 0);
 export const contrast = (a, b) => {
   const [hi, lo] = [luminance(a), luminance(b)].sort((x, y) => y - x);
@@ -111,18 +111,23 @@ export function build(video, recordings = {}, clips = {}) {
     const ink = contrast(bg, theme.light) >= Math.min(4.5, contrast(bg, theme.dark)) ? theme.light : theme.dark;
     return {bg, ink: contrast(bg, ink) < 3 ? (luminance(bg) > 0.18 ? "#000000" : "#FFFFFF") : ink};
   };
-  const warnings = [], events = [], scenes = [];
+  const problems = [], notes = [], events = [], scenes = [];
+  /** `edits` is the change that solves it, ready for edit_video. */
+  const warn = (code, path, message, more) => problems.push({severity: "warning", code, path, message, ...more});
+  // The next beat, so that what is suggested is what the scene will last.
+  const enough = seconds => round(Math.min(60, Math.ceil(seconds / beat - 1e-6) * beat));
   const cycle = ["accent", "dark", "light"];
   let time = 0, screens = 0;
   const [, , ww, wh] = layout.window;
 
   video.scenes.forEach((source, index) => {
-    const where = `scenes[${index}] (${source.type})`;
+    const at = `scenes[${index}]`, where = `${at} (${source.type})`;
+    const longer = seconds => ({edits: [{path: `${at}.seconds`, value: enough(seconds)}]});
     const s = {...source, index, a: time};
     let natural = 3, recording;
     if (s.type === "hook") {
       natural = Math.max(2.5, s.lines.join("").length * 0.08 + 1);
-      if (s.highlight >= s.lines.length) warnings.push(`${where}: there is no line ${s.highlight} to highlight`);
+      if (s.highlight >= s.lines.length) warn("no-such-line", `${at}.highlight`, `${where}: there is no line ${s.highlight} to highlight`, {suggestion: `Lines go from 0 to ${s.lines.length - 1}`, edits: [{path: `${at}.highlight`, value: s.lines.length - 1}]});
     } else if (s.type === "screen") {
       if ([s.recording, s.image, s.clip].filter(Boolean).length !== 1) throw new Error(`${where}: give exactly one of recording, image or clip`);
       if (s.recording) {
@@ -139,14 +144,14 @@ export function build(video, recordings = {}, clips = {}) {
     else if (s.type === "end") natural = 5;
     else if (s.type === "text") natural = 2 + (s.text ? 1 : 0);
     s.length = Math.max(1, Math.round((s.seconds ?? natural) / beat)) * beat;
-    if (s.seconds && Math.abs(s.seconds - s.length) > 0.01) warnings.push(`${where}: ${s.seconds} s became ${round(s.length)} s, to cut on the beat`);
+    if (s.seconds && Math.abs(s.seconds - s.length) > 0.01) notes.push({code: "on-the-beat", path: `${at}.seconds`, message: `${where}: ${s.seconds} s became ${round(s.length)} s, to cut on the beat`});
     s.b = time + s.length;
 
     if (s.type === "hook") Object.assign(s, paint(s.background, "dark", s.color));
     else if (s.type === "logo" || s.type === "end") Object.assign(s, paint(s.background, "dark", s.color));
     else if (s.type === "words") s.colours = s.words.map((_, i) => paint(s.backgrounds?.[i % s.backgrounds.length] ?? cycle[(i * 2) % 3], "accent"));
     else Object.assign(s, paint(s.background, cycle[screens++ % 3], s.color));
-    if (s.color && contrast(s.bg, s.ink) < 3) warnings.push(`${where}: ${s.ink} on ${s.bg} is hard to read`);
+    if (s.color && contrast(s.bg, s.ink) < 3) warn("low-contrast", `${at}.color`, `${where}: ${s.ink} on ${s.bg} is hard to read`, {suggestion: "Without color, a readable one is chosen", edits: [{path: `${at}.color`}]});
 
     if (s.type === "hook") {
       s.typing = Math.max(0.6, s.length - 0.9);
@@ -154,12 +159,12 @@ export function build(video, recordings = {}, clips = {}) {
       s.keys.forEach(at => events.push({at, type: "key"}));
       const through = s.lines.slice(0, (s.highlight ?? -1) + 1).join("\n").length;
       if (through) events.push({at: s.keys[through - 1], type: "error"});
-      if (s.keys.length / s.typing > 18) warnings.push(`${where}: ${s.keys.length} characters in ${round(s.typing)} s is hard to follow; shorten it or give it more seconds`);
+      if (s.keys.length / s.typing > 18) warn("too-fast", `${at}.lines`, `${where}: ${s.keys.length} characters in ${round(s.typing)} s is hard to follow`, {suggestion: `Give it ${enough(s.keys.length / 18 + 0.9)} s, or cut it to ${Math.floor(s.typing * 18)} characters`, ...longer(s.keys.length / 18 + 0.9)});
     }
     if (s.type === "logo") events.push({at: s.a, type: "logo"});
     if (s.type === "end") {
       events.push({at: s.a, type: "end"});
-      if (s.length < 3) warnings.push(`${where}: under 3 s there is no time to read the address`);
+      if (s.length < 3) warn("too-short", `${at}.seconds`, `${where}: under 3 s there is no time to read the address`, {suggestion: `Give it ${enough(4)} s`, ...longer(4)});
     }
     if (s.type === "words") s.words.forEach((_, i) => events.push({at: s.a + i * s.length / s.words.length, type: "word"}));
     if (s.type === "screen") {
@@ -179,9 +184,9 @@ export function build(video, recordings = {}, clips = {}) {
       s.clicks.forEach(([at]) => events.push({at: s.a + at, type: "tap"}));
       if (s.result) events.push({at: s.a + s.shots.at(-1)[0], type: s.result});
       const actions = s.clicks.length;
-      if (actions > s.length * 1.5) warnings.push(`${where}: ${actions} clicks in ${round(s.length)} s; give it more seconds or record fewer steps`);
+      if (actions > s.length * 1.5) warn("too-many-clicks", `${at}.seconds`, `${where}: ${actions} clicks in ${round(s.length)} s`, {suggestion: `Give it ${enough(actions / 1.5)} s, or record fewer steps`, ...longer(actions / 1.5)});
     }
-    if (["screen", "text"].includes(s.type) && s.title.length > 22 && s.type === "screen") warnings.push(`${where}: a title of one or two words reads faster than "${s.title}"`);
+    if (s.type === "screen" && s.title.length > 22) warn("long-title", `${at}.title`, `${where}: a title of one or two words reads faster than "${s.title}"`, {suggestion: `Cut it to 22 characters or fewer${s.text ? "" : ", and move the rest to text"}`});
     if (index && s.type !== "logo") events.push({at: s.a, type: "cut"});
     time = s.b;
     scenes.push(s);
@@ -192,11 +197,11 @@ export function build(video, recordings = {}, clips = {}) {
     if (s.type === "words" && !s.backgrounds && s.colours.at(-1).bg === after) s.colours[s.colours.length - 1] = paint(cycle.find(c => theme[c] !== after && theme[c] !== s.colours.at(-2)?.bg), "accent");
   });
   const needsLogo = scenes.some(s => s.type === "logo" || s.type === "end");
-  if (needsLogo && !theme.logo) warnings.push("theme.logo is not set: the logo and end scenes only show text");
-  if (scenes.at(-1).type !== "end") warnings.push("The video does not finish with an end scene, so nothing says where to go");
-  if (time > 90) warnings.push(`${round(time)} s is long for a promo; 20 to 40 s keeps people watching`);
+  if (needsLogo && !theme.logo) warn("no-logo", "theme.logo", "theme.logo is not set: the logo and end scenes only show text", {suggestion: "Put an SVG or a large PNG in the project's assets and name it there"});
+  if (scenes.at(-1).type !== "end") warn("no-end", `scenes[${scenes.length}]`, "The video does not finish with an end scene, so nothing says where to go", {suggestion: "Add one with title, and the address in button"});
+  if (time > 90) warn("too-long", "scenes", `${round(time)} s is long for a promo; 20 to 40 s keeps people watching`, {suggestion: `Remove about ${Math.ceil(time - 40)} s, starting with the scenes that prove the least`});
   events.sort((a, b) => a.at - b.at);
-  return {seconds: round(time), fps: video.fps, beat, format: video.format, language: video.language, layout, theme, scenes, events, warnings};
+  return {seconds: round(time), fps: video.fps, beat, format: video.format, language: video.language, layout, theme, scenes, events, problems, notes};
 }
 
 /** Moments worth looking at: every scene once settled, and its result. */

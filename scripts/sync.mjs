@@ -4,6 +4,7 @@
 import {existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync} from "node:fs";
 import {dirname, join} from "node:path";
 import {fileURLToPath} from "node:url";
+import {jsonSchema} from "../src/spec.js";
 import {FOLDER, GENERATED, cleanPng, packages, reference, toolNames, validate} from "./community.mjs";
 
 const root = fileURLToPath(new URL("..", import.meta.url)), pkg = JSON.parse(readFileSync(join(root, "package.json"), "utf8")), check = process.argv.includes("--check");
@@ -16,6 +17,7 @@ const base = {name: "makevid", version: pkg.version, description: `${short}: ${l
 const plan = "Plans and reviews videos of your website or app: scripts, storyboards, shot lists, captions, posts and editing specs, and notes on footage you share. It writes text and video.json files. Recording and MP4 rendering are not included: they need the makevid MCP server, installed separately.";
 const planned = {name: "makevid-community", displayName: "Makevid Community", version: pkg.version, description: plan, author, homepage: `${repository}/tree/main/${FOLDER}`, repository, license: pkg.license, keywords: ["video", "storyboard", "script", "reels", "captions", "product-demo", "video-review", "social-media"]};
 const privacy = `${repository}/blob/main/docs/privacy.md`;
+const schemaPath = "schema/video.schema.json";
 const server = variable => ({command: "node", args: [`\${${variable}}/server/launch.mjs`]});
 
 export const manifests = {
@@ -60,6 +62,7 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
   const files = Object.entries(manifests).map(([path, value]) => [path, Buffer.from(`${JSON.stringify(value, null, 2)}\n`)]);
   for (const [to, from] of [["icon.svg", "makevid-icon.svg"], ...[128, 256, 512].map(n => [`icon-${n}.png`, `makevid-icon-${n}.png`]), ["logo-light.svg", "makevid-logo-light.svg"], ["logo-dark.svg", "makevid-logo-dark.svg"]]) files.push([`plugins/makevid/assets/${to}`, readFileSync(join(root, "branding", from))]);
   for (const path of ["plugins/makevid/LICENSE", `${FOLDER}/${GENERATED.license}`]) files.push([path, readFileSync(join(root, "LICENSE"))]);
+  files.push([schemaPath, Buffer.from(`${JSON.stringify(jsonSchema(), null, 2)}\n`)]);
   files.push([`${FOLDER}/${GENERATED.icon}`, cleanPng(readFileSync(join(root, "branding/makevid-icon-512.png")))], ...GENERATED.spec.map(p => [`${FOLDER}/${p}`, Buffer.from(reference())]));
   const old = files.filter(([path, data]) => !existsSync(join(root, path)) || !readFileSync(join(root, path)).equals(data)).map(([path]) => path), problems = [];
   if (check) problems.push(...old.map(p => `${p} is out of date: run pnpm sync`));

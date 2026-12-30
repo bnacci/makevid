@@ -78,7 +78,7 @@ To remove, `makevid uninstall --all` and then `npm uninstall -g @triooo/makevid`
 | [Cline](docs/cline.md) | `cline` | Server and skills | No | Not yet |
 | [Roo Code](docs/mcp.md) | `roo` | Server and skills | Only so | Not yet |
 
-"Not yet" means that the files follow the agent's documentation and are tested, but nobody has opened that agent with them. [Any other MCP client](docs/mcp.md) runs the command `makevid mcp`. The model must be able to see images.
+"Not yet" means that the files follow the agent's documentation and are tested, but nobody has opened that agent with them. [Any other MCP client](docs/mcp.md) runs the command `makevid mcp`. An agent that only has a terminal can also make videos, from pictures and clips: tell it to run `makevid guide`. The model must be able to see images.
 
 Without the terminal, inside Claude Code:
 
@@ -156,6 +156,8 @@ Without instructions, the agent uses the product's own colours and logo. To use 
 
 Your choice is kept in the project, applies to the video that exists and to the next ones there, and wins over what was found on the site. Fonts are saved with the video, which keeps working offline. You need the right to use the font files you give.
 
+**For every video**, not only this one, say so: "from now on, calm music and no typing". The agent keeps it in `~/makevid/preferences.md` and reads it before the next video. The file is yours to read and edit.
+
 ## What can be filmed
 
 | What | What you need | Say |
@@ -203,7 +205,7 @@ To give a video to somebody else, copy the folder. They can render it without re
 
 ## video.json
 
-You do not need to touch this file: the agent writes it. But it is plain JSON, and you can edit it and run `makevid render acme`.
+You do not need to touch this file: the agent writes it. But it is plain JSON, and you can edit it, run `makevid check acme` to find mistakes and `makevid render acme`. With `"$schema": "https://raw.githubusercontent.com/bnacci/makevid/main/schema/video.schema.json"` in it, editors such as VS Code complete the fields.
 
 ```json
 {
@@ -226,7 +228,7 @@ You do not need to touch this file: the agent writes it. But it is plain JSON, a
 | `format` | `vertical` (1080×1920), `square` (1080×1080), `horizontal` (1920×1080) |
 | `bpm`, `fps` | 70 to 160, default 120 · 24, 25, 30 (default) or 60. Scenes are rounded to the beat |
 | `theme.accent`, `dark`, `light`, `alert` | Colours, as `#2F6BFF`, `#26f`, `rgb(…)` or `hsl(…)` |
-| `theme.logo`, `font`, `mono`, `pointer` | Files in the project. `font` and `mono` also take one file per weight: `[{ "file": "assets/a.woff2", "weight": 700 }]`. `pointer` replaces the arrow, for instance with a mascot |
+| `theme.logo`, `font`, `mono`, `pointer` | Files in the project. `font` and `mono` also take the name of a Google Fonts family, such as `"Montserrat"`, downloaded once, or one file per weight: `[{ "file": "assets/a.woff2", "weight": 700 }]`. `pointer` replaces the arrow, for instance with a mascot |
 | `theme.backdrop` | `code` (shows `theme.snippets`), `shapes` or `none` |
 | `theme.transition` | `square`, `circle`, `slide` or `cut` |
 | `music.style` | `drive`, `bright`, `calm` or `none` |
@@ -257,6 +259,11 @@ Every scene takes `seconds`, and all but `words` take `background`: `accent`, `d
 | `makevid update` | Updates makevid and what it added to the agents |
 | `makevid mcp` | The server your agent runs |
 | `makevid setup [adb] [window] [idb]` | Checks the programs and offers to install the missing ones. `--yes` skips the question |
+| `makevid guide [topic]` | How to make a video with only a terminal, for agents without the MCP server |
+| `makevid schema` | The JSON Schema of `video.json` |
+| `makevid brand <project> <address>` | Colours, fonts and logo of a website, as JSON with a `theme` ready to use |
+| `makevid check <project> [--json]` | What is wrong, how to fix it, and how long the render takes |
+| `makevid preferences [add "…"\|remove <number>]` | What you want in every video |
 | `makevid preview <project> [times]` | Moments of the video on one image, such as `1.5,4,7` |
 | `makevid still <project> <second>` | One full-size frame, for a cover |
 | `makevid render <project>` | The MP4 |
@@ -274,7 +281,7 @@ makevid render makevid/examples/locdev
 
 ## Tools
 
-What the agent gets: `guide` (how to make a good video), `setup`, `open`, `look`, `act`, `record`, `close`, `brand` (name, colours, fonts and logo of a site), `set_style`, `add_file`, `save_video`, `edit_video`, `get_video`, `preview`, `render`, `render_status` and `render_cancel`. There is also a `make-video` prompt, for clients that list prompts.
+What the agent gets: `guide` (how to make a good video), `setup`, `open`, `look`, `act`, `record`, `close`, `brand` (name, colours, fonts and logo of a site), `set_style`, `add_file`, `save_video`, `edit_video`, `get_video`, `preview`, `render`, `render_status`, `preferences` and `render_cancel`. There is also a `make-video` prompt, for clients that list prompts.
 
 ## Settings
 

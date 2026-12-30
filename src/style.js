@@ -1,5 +1,5 @@
 // The user's own colours, fonts and logo.
-import {copyFileSync, existsSync, mkdirSync, readFileSync, statSync, writeFileSync} from "node:fs";
+import {copyFileSync, existsSync, mkdirSync, readdirSync, readFileSync, statSync, writeFileSync} from "node:fs";
 import {homedir} from "node:os";
 import {basename, extname, join, resolve} from "node:path";
 import {download} from "./deps.js";
@@ -26,6 +26,7 @@ export async function bring(dir, from, name) {
   return `assets/${file}`;
 }
 
+const slugOf = name => name.trim().toLowerCase().replace(/[^\p{L}\p{N}]+/gu, "-").replace(/[^\w-]/g, "x");
 /** A family of Google Fonts by its name, saved so that the video never depends on the network. */
 export async function googleFont(dir, family) {
   const clean = family.trim().replace(/\s+/g, " ");
@@ -39,8 +40,19 @@ export async function googleFont(dir, family) {
   if (!css) throw new Error(`Google Fonts has no "${clean}". Check the name, or ask the user for the font file`);
   const faces = [...css.matchAll(/font-weight:\s*(\d+)[\s\S]*?url\((https:\/\/fonts\.gstatic\.com\/[^)]+\.(ttf|otf|woff2?))\)/g)];
   if (!faces.length) throw new Error(`Google Fonts did not send "${clean}"`);
-  const slug = clean.toLowerCase().replace(/[^\p{L}\p{N}]+/gu, "-").replace(/[^\w-]/g, "x");
-  return Promise.all(faces.slice(0, 2).map(async ([, weight, url, extension]) => ({file: await bring(dir, url, `${slug}-${weight}.${extension}`), weight: Number(weight)})));
+  const slug = slugOf(clean);
+  // All or none: half a family would later pass for the whole one.
+  const files = await Promise.all(faces.slice(0, 2).map(async ([, weight, url, extension]) => ({file: `assets/${slug}-${weight}.${extension}`, weight: Number(weight), data: await download(url)})));
+  mkdirSync(join(dir, "assets"), {recursive: true});
+  return files.map(({file, weight, data}) => { writeFileSync(join(dir, file), data); return {file, weight}; });
+}
+
+/** theme.font and theme.mono: a family's name becomes its files, downloaded only the first time. */
+export async function family(dir, value) {
+  if (typeof value !== "string" || isFont(value) || /[\\/]/.test(value) || existsSync(join(dir, value))) return value;
+  const folder = join(dir, "assets"), pattern = new RegExp(`^${slugOf(value)}-(\\d{3})\\.(?:woff2?|ttf|otf)$`);
+  const saved = existsSync(folder) ? readdirSync(folder).flatMap(f => { const m = f.match(pattern); return m ? [{file: `assets/${f}`, weight: Number(m[1])}] : []; }).sort((a, b) => a.weight - b.weight) : [];
+  return saved.length ? saved : googleFont(dir, value);
 }
 
 /** A font as a user gives it: file, address or family name. */

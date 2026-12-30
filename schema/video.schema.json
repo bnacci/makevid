@@ -1,0 +1,664 @@
+{
+  "$id": "https://raw.githubusercontent.com/bnacci/makevid/main/schema/video.schema.json",
+  "title": "makevid video.json",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "$schema": {
+      "description": "Where the JSON Schema is, for editors",
+      "type": "string",
+      "maxLength": 300
+    },
+    "title": {
+      "type": "string",
+      "maxLength": 80
+    },
+    "language": {
+      "description": "Language of the texts, such as pt-BR",
+      "type": "string",
+      "maxLength": 12
+    },
+    "format": {
+      "default": "vertical",
+      "description": "1080x1920 (Reels, Stories, TikTok, Shorts), 1080x1080 or 1920x1080",
+      "type": "string",
+      "enum": [
+        "vertical",
+        "square",
+        "horizontal"
+      ]
+    },
+    "bpm": {
+      "default": 120,
+      "description": "Cuts fall on the beat",
+      "type": "number",
+      "minimum": 70,
+      "maximum": 160
+    },
+    "fps": {
+      "default": 30,
+      "anyOf": [
+        {
+          "type": "number",
+          "const": 24
+        },
+        {
+          "type": "number",
+          "const": 25
+        },
+        {
+          "type": "number",
+          "const": 30
+        },
+        {
+          "type": "number",
+          "const": 60
+        }
+      ]
+    },
+    "theme": {
+      "default": {},
+      "type": "object",
+      "properties": {
+        "accent": {
+          "type": "string",
+          "pattern": "^(?:#(?:[0-9a-fA-F]{3}|[0-9a-fA-F]{6})|(?:rgb|hsl)\\(\\s*[\\d.]+(?:%|deg)?\\s*[, ]\\s*[\\d.]+(?:%|deg)?\\s*[, ]\\s*[\\d.]+(?:%|deg)?\\s*\\))$"
+        },
+        "dark": {
+          "type": "string",
+          "pattern": "^(?:#(?:[0-9a-fA-F]{3}|[0-9a-fA-F]{6})|(?:rgb|hsl)\\(\\s*[\\d.]+(?:%|deg)?\\s*[, ]\\s*[\\d.]+(?:%|deg)?\\s*[, ]\\s*[\\d.]+(?:%|deg)?\\s*\\))$"
+        },
+        "light": {
+          "type": "string",
+          "pattern": "^(?:#(?:[0-9a-fA-F]{3}|[0-9a-fA-F]{6})|(?:rgb|hsl)\\(\\s*[\\d.]+(?:%|deg)?\\s*[, ]\\s*[\\d.]+(?:%|deg)?\\s*[, ]\\s*[\\d.]+(?:%|deg)?\\s*\\))$"
+        },
+        "alert": {
+          "type": "string",
+          "pattern": "^(?:#(?:[0-9a-fA-F]{3}|[0-9a-fA-F]{6})|(?:rgb|hsl)\\(\\s*[\\d.]+(?:%|deg)?\\s*[, ]\\s*[\\d.]+(?:%|deg)?\\s*[, ]\\s*[\\d.]+(?:%|deg)?\\s*\\))$"
+        },
+        "logo": {
+          "description": "SVG or large PNG, transparent",
+          "type": "string",
+          "minLength": 1
+        },
+        "font": {
+          "description": "Font of the titles and texts: a file, one per weight, or the name of a Google Fonts family, such as Montserrat, which is downloaded once",
+          "anyOf": [
+            {
+              "type": "string",
+              "minLength": 1
+            },
+            {
+              "minItems": 1,
+              "maxItems": 9,
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "file": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "weight": {
+                    "type": "integer",
+                    "minimum": 100,
+                    "maximum": 900
+                  }
+                },
+                "required": [
+                  "file",
+                  "weight"
+                ],
+                "additionalProperties": false
+              }
+            }
+          ]
+        },
+        "mono": {
+          "description": "Font of the typed hook, the badge and the button, in the same forms",
+          "anyOf": [
+            {
+              "type": "string",
+              "minLength": 1
+            },
+            {
+              "minItems": 1,
+              "maxItems": 9,
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "file": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "weight": {
+                    "type": "integer",
+                    "minimum": 100,
+                    "maximum": 900
+                  }
+                },
+                "required": [
+                  "file",
+                  "weight"
+                ],
+                "additionalProperties": false
+              }
+            }
+          ]
+        },
+        "pointer": {
+          "description": "Image that guides the eye instead of the arrow, such as a mascot",
+          "type": "string",
+          "minLength": 1
+        },
+        "backdrop": {
+          "description": "code lights up `snippets` around the pointer on dark scenes",
+          "type": "string",
+          "enum": [
+            "code",
+            "shapes",
+            "none"
+          ]
+        },
+        "snippets": {
+          "description": "Real commands or phrases of the product",
+          "maxItems": 30,
+          "type": "array",
+          "items": {
+            "type": "string",
+            "maxLength": 60
+          }
+        },
+        "transition": {
+          "type": "string",
+          "enum": [
+            "square",
+            "circle",
+            "slide",
+            "cut"
+          ]
+        }
+      },
+      "additionalProperties": false
+    },
+    "music": {
+      "default": {},
+      "type": "object",
+      "properties": {
+        "style": {
+          "description": "drive: minor, four on the floor. bright: major. calm: pads, no clap. none: only sound effects",
+          "type": "string",
+          "enum": [
+            "drive",
+            "bright",
+            "calm",
+            "none"
+          ]
+        },
+        "seed": {
+          "description": "Another number is another tune in the same style",
+          "type": "integer",
+          "minimum": -9007199254740991,
+          "maximum": 9007199254740991
+        },
+        "file": {
+          "description": "An audio file to use instead. The user must have the right to it",
+          "type": "string",
+          "minLength": 1
+        },
+        "effects": {
+          "description": "Typing, clicks and whooshes. Default true",
+          "type": "boolean"
+        }
+      },
+      "additionalProperties": false
+    },
+    "scenes": {
+      "minItems": 1,
+      "maxItems": 30,
+      "type": "array",
+      "items": {
+        "oneOf": [
+          {
+            "type": "object",
+            "properties": {
+              "type": {
+                "type": "string",
+                "const": "hook"
+              },
+              "seconds": {
+                "description": "Length. Rounded to the beat; left out, it follows the content",
+                "type": "number",
+                "minimum": 0.5,
+                "maximum": 60
+              },
+              "background": {
+                "description": "accent, dark, light, alert (theme colours) or any colour. Alternate them between scenes",
+                "type": "string",
+                "pattern": "^(?:accent|dark|light|alert|#(?:[0-9a-fA-F]{3}|[0-9a-fA-F]{6})|(?:rgb|hsl)\\(\\s*[\\d.]+(?:%|deg)?\\s*[, ]\\s*[\\d.]+(?:%|deg)?\\s*[, ]\\s*[\\d.]+(?:%|deg)?\\s*\\))$"
+              },
+              "color": {
+                "description": "Colour of the text, when the automatic one is not what the user wants",
+                "type": "string",
+                "pattern": "^(?:#(?:[0-9a-fA-F]{3}|[0-9a-fA-F]{6})|(?:rgb|hsl)\\(\\s*[\\d.]+(?:%|deg)?\\s*[, ]\\s*[\\d.]+(?:%|deg)?\\s*[, ]\\s*[\\d.]+(?:%|deg)?\\s*\\))$"
+              },
+              "lines": {
+                "minItems": 1,
+                "maxItems": 5,
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 40
+                },
+                "description": "Typed on screen, one short line each. The viewer's problem or question; not the product's name"
+              },
+              "highlight": {
+                "description": "Line (from 0) shown in the alert colour, with an error sound",
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              }
+            },
+            "required": [
+              "type",
+              "lines"
+            ],
+            "additionalProperties": false,
+            "description": "Opening: text typed by a cursor. If a logo scene follows, the cursor becomes the logo"
+          },
+          {
+            "type": "object",
+            "properties": {
+              "type": {
+                "type": "string",
+                "const": "logo"
+              },
+              "seconds": {
+                "description": "Length. Rounded to the beat; left out, it follows the content",
+                "type": "number",
+                "minimum": 0.5,
+                "maximum": 60
+              },
+              "background": {
+                "description": "accent, dark, light, alert (theme colours) or any colour. Alternate them between scenes",
+                "type": "string",
+                "pattern": "^(?:accent|dark|light|alert|#(?:[0-9a-fA-F]{3}|[0-9a-fA-F]{6})|(?:rgb|hsl)\\(\\s*[\\d.]+(?:%|deg)?\\s*[, ]\\s*[\\d.]+(?:%|deg)?\\s*[, ]\\s*[\\d.]+(?:%|deg)?\\s*\\))$"
+              },
+              "color": {
+                "description": "Colour of the text, when the automatic one is not what the user wants",
+                "type": "string",
+                "pattern": "^(?:#(?:[0-9a-fA-F]{3}|[0-9a-fA-F]{6})|(?:rgb|hsl)\\(\\s*[\\d.]+(?:%|deg)?\\s*[, ]\\s*[\\d.]+(?:%|deg)?\\s*[, ]\\s*[\\d.]+(?:%|deg)?\\s*\\))$"
+              },
+              "name": {
+                "type": "string",
+                "maxLength": 40
+              },
+              "badge": {
+                "description": "Short tag under the name, such as a version",
+                "type": "string",
+                "maxLength": 20
+              },
+              "text": {
+                "type": "string",
+                "maxLength": 80
+              }
+            },
+            "required": [
+              "type"
+            ],
+            "additionalProperties": false,
+            "description": "The logo lands, with the product's name"
+          },
+          {
+            "type": "object",
+            "properties": {
+              "type": {
+                "type": "string",
+                "const": "screen"
+              },
+              "seconds": {
+                "description": "Length. Rounded to the beat; left out, it follows the content",
+                "type": "number",
+                "minimum": 0.5,
+                "maximum": 60
+              },
+              "background": {
+                "description": "accent, dark, light, alert (theme colours) or any colour. Alternate them between scenes",
+                "type": "string",
+                "pattern": "^(?:accent|dark|light|alert|#(?:[0-9a-fA-F]{3}|[0-9a-fA-F]{6})|(?:rgb|hsl)\\(\\s*[\\d.]+(?:%|deg)?\\s*[, ]\\s*[\\d.]+(?:%|deg)?\\s*[, ]\\s*[\\d.]+(?:%|deg)?\\s*\\))$"
+              },
+              "color": {
+                "description": "Colour of the text, when the automatic one is not what the user wants",
+                "type": "string",
+                "pattern": "^(?:#(?:[0-9a-fA-F]{3}|[0-9a-fA-F]{6})|(?:rgb|hsl)\\(\\s*[\\d.]+(?:%|deg)?\\s*[, ]\\s*[\\d.]+(?:%|deg)?\\s*[, ]\\s*[\\d.]+(?:%|deg)?\\s*\\))$"
+              },
+              "title": {
+                "type": "string",
+                "maxLength": 40,
+                "description": "One or two words"
+              },
+              "text": {
+                "description": "One line that says what the screen shows",
+                "type": "string",
+                "maxLength": 90
+              },
+              "recording": {
+                "description": "Name of a recording made with `record`. Camera, pointer and timing are worked out from it",
+                "type": "string"
+              },
+              "image": {
+                "description": "Or a single still",
+                "type": "string",
+                "minLength": 1
+              },
+              "clip": {
+                "description": "Or a video file (a phone's or desktop's own screen recording)",
+                "type": "string",
+                "minLength": 1
+              },
+              "from": {
+                "description": "clip: second to start at",
+                "type": "number",
+                "minimum": 0
+              },
+              "speed": {
+                "description": "clip: playback speed",
+                "type": "number",
+                "minimum": 0.25,
+                "maximum": 8
+              },
+              "device": {
+                "description": "Frame. Default: from the recording",
+                "type": "string",
+                "enum": [
+                  "window",
+                  "phone"
+                ]
+              },
+              "result": {
+                "description": "Sound when the last state appears",
+                "type": "string",
+                "enum": [
+                  "success",
+                  "error"
+                ]
+              },
+              "focus": {
+                "description": "[x, y, width, height] in the recording's units: what the camera ends on",
+                "type": "array",
+                "prefixItems": [
+                  {
+                    "type": "number"
+                  },
+                  {
+                    "type": "number"
+                  },
+                  {
+                    "type": "number"
+                  },
+                  {
+                    "type": "number"
+                  }
+                ],
+                "items": false,
+                "minItems": 4,
+                "maxItems": 4
+              },
+              "zoom": {
+                "description": "false keeps the whole screen in view. Default: true for windows, false for phones",
+                "type": "boolean"
+              },
+              "camera": {
+                "description": "Full control: [second in the scene, x, y, width] keyframes, in the recording's units",
+                "type": "array",
+                "items": {
+                  "type": "array",
+                  "prefixItems": [
+                    {
+                      "type": "number",
+                      "minimum": 0
+                    },
+                    {
+                      "type": "number"
+                    },
+                    {
+                      "type": "number"
+                    },
+                    {
+                      "type": "number",
+                      "exclusiveMinimum": 0
+                    }
+                  ],
+                  "items": false,
+                  "minItems": 4,
+                  "maxItems": 4
+                }
+              },
+              "shots": {
+                "description": "Full control: [second, image number] changes",
+                "type": "array",
+                "items": {
+                  "type": "array",
+                  "prefixItems": [
+                    {
+                      "type": "number",
+                      "minimum": 0
+                    },
+                    {
+                      "type": "number"
+                    }
+                  ],
+                  "items": false,
+                  "minItems": 2,
+                  "maxItems": 2
+                }
+              },
+              "clicks": {
+                "description": "Full control: [second, x, y]",
+                "type": "array",
+                "items": {
+                  "type": "array",
+                  "prefixItems": [
+                    {
+                      "type": "number",
+                      "minimum": 0
+                    },
+                    {
+                      "type": "number"
+                    },
+                    {
+                      "type": "number"
+                    }
+                  ],
+                  "items": false,
+                  "minItems": 3,
+                  "maxItems": 3
+                }
+              }
+            },
+            "required": [
+              "type",
+              "title"
+            ],
+            "additionalProperties": false,
+            "description": "The real interface in a 3D frame, with moving camera and pointer"
+          },
+          {
+            "type": "object",
+            "properties": {
+              "type": {
+                "type": "string",
+                "const": "image"
+              },
+              "seconds": {
+                "description": "Length. Rounded to the beat; left out, it follows the content",
+                "type": "number",
+                "minimum": 0.5,
+                "maximum": 60
+              },
+              "background": {
+                "description": "accent, dark, light, alert (theme colours) or any colour. Alternate them between scenes",
+                "type": "string",
+                "pattern": "^(?:accent|dark|light|alert|#(?:[0-9a-fA-F]{3}|[0-9a-fA-F]{6})|(?:rgb|hsl)\\(\\s*[\\d.]+(?:%|deg)?\\s*[, ]\\s*[\\d.]+(?:%|deg)?\\s*[, ]\\s*[\\d.]+(?:%|deg)?\\s*\\))$"
+              },
+              "color": {
+                "description": "Colour of the text, when the automatic one is not what the user wants",
+                "type": "string",
+                "pattern": "^(?:#(?:[0-9a-fA-F]{3}|[0-9a-fA-F]{6})|(?:rgb|hsl)\\(\\s*[\\d.]+(?:%|deg)?\\s*[, ]\\s*[\\d.]+(?:%|deg)?\\s*[, ]\\s*[\\d.]+(?:%|deg)?\\s*\\))$"
+              },
+              "image": {
+                "type": "string",
+                "minLength": 1
+              },
+              "title": {
+                "type": "string",
+                "maxLength": 40
+              },
+              "text": {
+                "type": "string",
+                "maxLength": 90
+              }
+            },
+            "required": [
+              "type",
+              "image"
+            ],
+            "additionalProperties": false,
+            "description": "A full-bleed picture with a slow zoom"
+          },
+          {
+            "type": "object",
+            "properties": {
+              "type": {
+                "type": "string",
+                "const": "text"
+              },
+              "seconds": {
+                "description": "Length. Rounded to the beat; left out, it follows the content",
+                "type": "number",
+                "minimum": 0.5,
+                "maximum": 60
+              },
+              "background": {
+                "description": "accent, dark, light, alert (theme colours) or any colour. Alternate them between scenes",
+                "type": "string",
+                "pattern": "^(?:accent|dark|light|alert|#(?:[0-9a-fA-F]{3}|[0-9a-fA-F]{6})|(?:rgb|hsl)\\(\\s*[\\d.]+(?:%|deg)?\\s*[, ]\\s*[\\d.]+(?:%|deg)?\\s*[, ]\\s*[\\d.]+(?:%|deg)?\\s*\\))$"
+              },
+              "color": {
+                "description": "Colour of the text, when the automatic one is not what the user wants",
+                "type": "string",
+                "pattern": "^(?:#(?:[0-9a-fA-F]{3}|[0-9a-fA-F]{6})|(?:rgb|hsl)\\(\\s*[\\d.]+(?:%|deg)?\\s*[, ]\\s*[\\d.]+(?:%|deg)?\\s*[, ]\\s*[\\d.]+(?:%|deg)?\\s*\\))$"
+              },
+              "title": {
+                "type": "string",
+                "maxLength": 80
+              },
+              "text": {
+                "type": "string",
+                "maxLength": 140
+              }
+            },
+            "required": [
+              "type",
+              "title"
+            ],
+            "additionalProperties": false,
+            "description": "A statement on a plain background"
+          },
+          {
+            "type": "object",
+            "properties": {
+              "type": {
+                "type": "string",
+                "const": "words"
+              },
+              "seconds": {
+                "description": "Length. Rounded to the beat; left out, it follows the content",
+                "type": "number",
+                "minimum": 0.5,
+                "maximum": 60
+              },
+              "backgrounds": {
+                "description": "Colours the words take turns with",
+                "minItems": 1,
+                "maxItems": 8,
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "pattern": "^(?:accent|dark|light|alert|#(?:[0-9a-fA-F]{3}|[0-9a-fA-F]{6})|(?:rgb|hsl)\\(\\s*[\\d.]+(?:%|deg)?\\s*[, ]\\s*[\\d.]+(?:%|deg)?\\s*[, ]\\s*[\\d.]+(?:%|deg)?\\s*\\))$"
+                }
+              },
+              "words": {
+                "minItems": 1,
+                "maxItems": 8,
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 30
+                },
+                "description": "One per beat, full screen"
+              }
+            },
+            "required": [
+              "type",
+              "words"
+            ],
+            "additionalProperties": false,
+            "description": "Quick words, one hit each. Good right before the end"
+          },
+          {
+            "type": "object",
+            "properties": {
+              "type": {
+                "type": "string",
+                "const": "end"
+              },
+              "seconds": {
+                "description": "Length. Rounded to the beat; left out, it follows the content",
+                "type": "number",
+                "minimum": 0.5,
+                "maximum": 60
+              },
+              "background": {
+                "description": "accent, dark, light, alert (theme colours) or any colour. Alternate them between scenes",
+                "type": "string",
+                "pattern": "^(?:accent|dark|light|alert|#(?:[0-9a-fA-F]{3}|[0-9a-fA-F]{6})|(?:rgb|hsl)\\(\\s*[\\d.]+(?:%|deg)?\\s*[, ]\\s*[\\d.]+(?:%|deg)?\\s*[, ]\\s*[\\d.]+(?:%|deg)?\\s*\\))$"
+              },
+              "color": {
+                "description": "Colour of the text, when the automatic one is not what the user wants",
+                "type": "string",
+                "pattern": "^(?:#(?:[0-9a-fA-F]{3}|[0-9a-fA-F]{6})|(?:rgb|hsl)\\(\\s*[\\d.]+(?:%|deg)?\\s*[, ]\\s*[\\d.]+(?:%|deg)?\\s*[, ]\\s*[\\d.]+(?:%|deg)?\\s*\\))$"
+              },
+              "title": {
+                "type": "string",
+                "maxLength": 40
+              },
+              "text": {
+                "type": "string",
+                "maxLength": 90
+              },
+              "button": {
+                "description": "The address or action, as people should type or do it",
+                "type": "string",
+                "maxLength": 40
+              }
+            },
+            "required": [
+              "type",
+              "title"
+            ],
+            "additionalProperties": false,
+            "description": "Closing: logo, call to action and address"
+          }
+        ]
+      }
+    }
+  },
+  "required": [
+    "scenes"
+  ],
+  "additionalProperties": false
+}

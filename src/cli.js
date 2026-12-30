@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-import {copyFileSync, existsSync, readFileSync} from "node:fs";
+import {copyFileSync, existsSync, mkdirSync, readFileSync, writeFileSync} from "node:fs";
 import {join, resolve} from "node:path";
 import {fileURLToPath} from "node:url";
 
@@ -18,7 +18,15 @@ const HELP = `makevid: promo videos of your website or app, made by your AI agen
   makevid mcp                        the MCP server (what your agent runs)
   makevid setup [adb|window|idb]     checks the programs it uses and offers to
                                      install the missing ones (--yes: no question)
-  makevid preview <project> [times]  moments of a video on one image: 1.5,4,7
+  makevid guide [topic]              how to make a video from the terminal, without
+                                     the MCP server. Agents: start here
+  makevid schema                     the JSON Schema of video.json
+  makevid brand <project> <address>  colours, fonts and logo of a website, as JSON
+  makevid preferences [add|remove]   what you want in every video
+  makevid check <project> [--json]   what is wrong and how to fix it, and how long
+                                     the render takes
+  makevid preview <project> [times]  moments of a video on one image: 1.5,4,7. Takes
+                                     seconds; look at it before rendering
   makevid still <project> <second>   one full-size frame, for a cover
   makevid render <project>           the final MP4
   makevid eject <project>            copies the animation page to edit by hand
@@ -53,21 +61,52 @@ try {
     const report = await check();
     console.log(`ffmpeg:  ${report.ffmpeg ?? report.ffmpegProblem ?? "missing"}\nbrowser: ${report.browser ?? report.browserProblem ?? "missing"}`);
     if (!report.ffmpeg || !report.browser) process.exitCode = 1;
-  } else if (["preview", "still", "render", "eject"].includes(command) && name) {
-    const {projectDir} = await import("./spec.js"), {ENGINE, render, sheet, still} = await import("./render.js");
+  } else if (command === "guide") {
+    const files = {terminal: "guide/terminal.md", video: "guide.md", direction: "guide/direction.md", review: "guide/review.md"}, topic = name ?? "terminal";
+    if (!Object.hasOwn(files, topic)) throw new Error(`guide knows ${Object.keys(files).join(", ")}; not ${topic}`);
+    console.log(readFileSync(new URL(`../${files[topic]}`, import.meta.url), "utf8").trimEnd() + (await import("./preferences.js")).reminder());
+  } else if (command === "schema") console.log(JSON.stringify((await import("./spec.js")).jsonSchema(), null, 2));
+  else if (command === "preferences") {
+    const {forget, numbered, preferences, remember} = await import("./preferences.js");
+    if (name === "add" && value) remember(process.argv.slice(4).join(" "));
+    else if (name === "remove" && value) forget(Number(value));
+    else if (name) throw new Error('Use: makevid preferences, makevid preferences add "Calm music" or makevid preferences remove 1');
+    console.log(numbered(preferences()));
+  } else if (command === "brand") {
+    if (!name || !value) throw new Error("Use: makevid brand <project> <address>");
+    const {projectDir} = await import("./spec.js"), {openWeb} = await import("./drivers/web.js");
+    const dir = /[\\/]/.test(name) || existsSync(join(resolve(name), "video.json")) ? resolve(name) : projectDir(name), driver = await openWeb({url: value});
+    try {
+      const {preview, ...found} = await driver.brand(join(dir, "assets"));
+      if (preview) { mkdirSync(join(dir, "out"), {recursive: true}); writeFileSync(join(dir, "out", "logos.jpg"), preview); }
+      console.log(JSON.stringify({...found, folder: dir, ...(preview && {logosImage: join(dir, "out", "logos.jpg")})}, null, 2));
+    } finally { await driver.close(); }
+  } else if (["check", "preview", "still", "render", "eject"].includes(command) && name) {
+    const {projectDir} = await import("./spec.js"), {check, sentence} = await import("./check.js"), {forecast} = await import("./estimate.js"), {ENGINE, plan, render, sheet, still} = await import("./render.js");
     const dir = existsSync(join(resolve(name), "video.json")) ? resolve(name) : projectDir(name);
-    const warn = ({timeline}) => timeline.warnings.forEach(w => console.error(`warning: ${w}`));
-    if (command === "eject") {
+    const warn = ({timeline}) => timeline.problems.forEach(p => console.error(`warning: ${sentence(p)}`));
+    if (command === "check") {
+      const found = await check(dir);
+      if (process.argv.includes("--json")) console.log(JSON.stringify(found, null, 2));
+      else {
+        for (const p of found.problems) console.log(`${p.severity}: ${sentence(p)}`);
+        for (const n of found.notes) console.log(`note: ${n.message}`);
+        if (found.ok) console.log(`${found.problems.length ? "It can be rendered" : "Everything is fine"}. ${forecast((await plan(dir)).timeline)}`);
+      }
+      if (!found.ok) process.exitCode = 1;
+    } else if (command === "eject") {
       const to = join(dir, "stage.html");
       if (existsSync(to)) throw new Error(`${to} already exists`);
       copyFileSync(join(ENGINE, "stage.html"), to);
       console.log(to);
     } else {
       if (command === "still" && !(Number(value) >= 0)) throw new Error("still needs a second, such as 5.3");
+      if (command === "render") console.error(forecast((await plan(dir)).timeline));
       const done = command === "preview" ? await sheet(dir, value?.split(",").map(Number)) : command === "still" ? await still(dir, Number(value))
         : await render(dir, {progress: k => process.stderr.isTTY && process.stderr.write(`\r${Math.round(k * 100)} % ${k === 1 ? "\n" : ""}`)});
       warn(done);
       console.log(done.file);
+      if (command === "preview") console.error(`Moments: ${done.times.join(", ")} s. Open the image and look for cut or unreadable text before rendering. ${forecast(done.timeline)}`);
     }
   } else { console.log(HELP); if (command && !["help", "--help", "-h"].includes(command)) process.exitCode = 1; }
 } catch (error) {

@@ -47,8 +47,30 @@ makevid agents --json
 | --- | --- |
 | `makevid mcp` | The server; your agent runs it |
 | `makevid setup [adb] [window] [idb]` | Checks the programs and offers to install the missing ones |
+| `makevid guide [topic]` | How to make a video with only a terminal, for agents without the MCP server |
+| `makevid schema` | The JSON Schema of `video.json` |
+| `makevid brand <project> <address>` | Colours, fonts and logo of a website, as JSON with a `theme` ready to use |
+| `makevid check <project> [--json]` | What is wrong, how to fix it, and how long the render takes |
+| `makevid preferences [add "…"\|remove <number>]` | What you want in every video |
 | `makevid preview <project> [times]` | Moments on one image, such as `1.5,4,7` |
 | `makevid still <project> <second>` | One full-size frame, for a cover |
 | `makevid render <project>` | The MP4 |
 | `makevid eject <project>` | Copies the animation page, to edit |
 | `makevid config` | The configuration for a desktop app, with full paths |
+
+### `check`
+
+```sh
+makevid check acme          # one problem per line
+makevid check acme --json   # for agents and scripts
+```
+
+Each problem has `severity`, `code`, `path`, `message` and, when there is one, a `suggestion` and the `edits` that solve it, in the format of the `edit_video` tool. An `error` stops the render, and the command ends with 1; a `warning` does not. `notes` need nothing from you. `estimate` has frames, seconds and megabytes, as a range: from common computers at first, and from your own after the first render. [An example](../guide/terminal.md#what-check-answers).
+
+### `brand`
+
+Opens the page in a browser that is not shown. The logo candidates go to the project's `assets/`, and `logosImage` is a picture with all of them. `theme` only has what is clear on the page: colours that are not there were not found.
+
+### `preferences`
+
+They are the lines that start with `- ` in `~/makevid/preferences.md`, at most 40. The rest of the file is left as it is.

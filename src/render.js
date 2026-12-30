@@ -1,10 +1,11 @@
 // Draws the timeline in a browser, frame by frame, and joins it with the music.
-import {copyFileSync, existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, renameSync, rmSync} from "node:fs";
+import {copyFileSync, existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, renameSync, rmSync, statSync} from "node:fs";
 import {availableParallelism, tmpdir} from "node:os";
 import {basename, dirname, join} from "node:path";
 import {fileURLToPath, pathToFileURL} from "node:url";
 import {load, recordings, Theme} from "./spec.js";
-import {chosen} from "./style.js";
+import {learn} from "./estimate.js";
+import {chosen, family} from "./style.js";
 import {synthesize, writeWav} from "./music.js";
 import {build, moments} from "./timeline.js";
 import {ffmpeg, launchBrowser, probe} from "./tools.js";
@@ -13,9 +14,13 @@ export const ENGINE = fileURLToPath(new URL("../engine", import.meta.url));
 
 /** The timeline of a project, with every file it names checked. */
 export async function plan(dir) {
-  const video = load(dir), clips = {};
+  const video = load(dir), clips = {}, picked = chosen(dir), changed = [];
+  for (const key of ["font", "mono"]) if (video.theme[key]) {
+    try { video.theme[key] = await family(dir, video.theme[key]); } catch (error) { throw new Error(`theme.${key}: ${error.message}`); }
+  }
+  for (const [key, value] of Object.entries(picked)) if (video.theme[key] !== undefined && JSON.stringify(video.theme[key]).toLowerCase() !== JSON.stringify(value).toLowerCase()) changed.push([key, value]);
   // What the user chose fills in what the script leaves out.
-  video.theme = Theme.parse({...chosen(dir), ...video.theme});
+  video.theme = Theme.parse({...picked, ...video.theme});
   for (const [i, s] of video.scenes.entries()) for (const file of [s.image, s.clip].filter(Boolean)) {
     if (!existsSync(join(dir, file))) throw new Error(`scenes[${i}] (${s.type}): ${file} does not exist in the project`);
     clips[file] ??= await size(join(dir, file));
@@ -24,6 +29,7 @@ export async function plan(dir) {
   if (video.music.file && !existsSync(join(dir, video.music.file))) throw new Error(`music.file: ${video.music.file} does not exist in the project`);
   const timeline = build(video, recordings(dir), clips);
   for (const s of timeline.scenes) for (const image of s.source?.images ?? []) if (!existsSync(join(dir, image))) throw new Error(`${image} is missing: record "${s.recording}" again`);
+  for (const [key, value] of changed) timeline.problems.push({severity: "warning", code: "not-the-users", path: `theme.${key}`, message: `theme.${key} is not what the user chose (${JSON.stringify(value)})`, suggestion: "Leave it out to use theirs; if they changed their mind, use set_style", edits: [{path: `theme.${key}`}]});
   return {video, timeline};
 }
 
@@ -112,7 +118,7 @@ export const still = (dir, time, file) => inWorkFolder(async work => {
 });
 
 export const render = (dir, {file, progress = () => {}, signal} = {}) => inWorkFolder(async work => {
-  const {video, timeline} = await plan(dir), {fps, seconds} = timeline;
+  const {video, timeline} = await plan(dir), {fps, seconds} = timeline, started = Date.now();
   file ??= join(dir, "out", `${basename(dir)}.mp4`);
   mkdirSync(dirname(file), {recursive: true});
   const times = Array.from({length: Math.round(seconds * fps)}, (_, i) => i / fps);
@@ -131,6 +137,7 @@ export const render = (dir, {file, progress = () => {}, signal} = {}) => inWorkF
     "-colorspace", "bt709", "-color_primaries", "bt709", "-color_trc", "bt709", "-c:a", "aac", "-b:a", "192k", "-ar", "48000",
     "-t", String(seconds), "-movflags", "+faststart", partial], {signal});
   renameOrCopy(partial, file);
+  learn(timeline, Date.now() - started, statSync(file).size);
   progress(1);
   return {file, timeline};
 });

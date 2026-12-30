@@ -9,7 +9,7 @@ makevid runs on your computer. It has no account, no server of its own, no key a
 | The AI service your agent uses | Screens and text of what is filmed, previews of the video, the script | During the work. That service's terms apply |
 | The addresses you ask to film | An ordinary visit | `open` |
 | Playwright, GitHub, Google, Homebrew, PyPI | Only the download | You allowed a program to be installed |
-| Google Fonts | The name of the font | You chose a font by name |
+| Google Fonts | The name of the font | You chose a font by name, or a `video.json` names one that is not in the project yet |
 | registry.npmjs.org | The name `@triooo/makevid` | `makevid update`; `install` with `--project` or through `npx`; and the first start of a plugin on a computer without makevid |
 
 The [Community edition](claude-directory.md) of the plugin is only instructions: it collects, keeps and sends nothing. What you share in the chat is handled by the AI service you use.
@@ -17,6 +17,7 @@ The [Community edition](claude-directory.md) of the plugin is only instructions:
 ## What it reads and writes
 
 - Videos, in `~/makevid`. Logins of filmed sites, in `~/makevid/.profiles`: treat that folder as a password.
+- Your preferences, in `~/makevid/preferences.md`: only what you said holds for every video. How fast this computer renders, in `~/makevid/.speed.json`. Neither leaves with a project; the preferences are read by your agent.
 - `makevid install`, `agents` and `doctor` read the agents' configuration files, and only look at the entries called or running makevid. Values of other servers are never shown. As those files can have keys, the copies made before a change can be read only by you.
 - Password fields are not recorded. The rest of the screen is: use sample data, or ask for something to be hidden, and look at the preview before posting.
 

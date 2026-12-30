@@ -4,7 +4,8 @@ import {existsSync, mkdirSync, readFileSync, readdirSync, statSync, writeFileSyn
 import {createRequire} from "node:module";
 import {join, resolve} from "node:path";
 import {_electron, chromium, devices} from "playwright";
-import {home, Name} from "../spec.js";
+import {colour, hex, home, Name} from "../spec.js";
+import {luminance} from "../timeline.js";
 import {launchBrowser, withBrowser} from "../tools.js";
 
 const SIZES = {desktop: [1040, 1160], phone: [390, 844], tablet: [1024, 768]};
@@ -31,6 +32,14 @@ export async function openWeb({url, device = "desktop", width, height, dark = fa
   const driver = new Web(ctx, page, phone ? "phone" : "window", async () => { await ctx.close(); await browser?.close(); });
   try { await driver.go(url); } catch (error) { await driver.close(); throw error; }
   return driver;
+}
+
+/** What the page showed, as the `theme` of a video. Only what is clear: a guess would pass for the brand. */
+export function themeOf({buttonColours, linkColours, themeColor, background, text}, logo) {
+  const vivid = c => { const n = [1, 3, 5].map(i => parseInt(c.slice(i, i + 2), 16)); return Math.max(...n) - Math.min(...n) > 40; };
+  const own = [background, text].filter(Boolean), accent = [...buttonColours, ...(colour.safeParse(themeColor).success ? [hex(themeColor)] : []), ...linkColours].find(vivid);
+  const dark = own.find(c => luminance(c) < 0.1), light = own.find(c => luminance(c) > 0.7);
+  return {...(accent && {accent}), ...(dark && {dark}), ...(light && {light}), ...(logo && {logo})};
 }
 
 export async function openElectron({app, args = [], width, height}) {
@@ -277,7 +286,7 @@ class Web {
         logos.push(`assets/${file}`);
       } catch { /* the next candidate */ }
     }
-    return {...found, manifest: undefined, logos, preview: logos.length ? await this.contact(folder, logos) : null};
+    return {theme: themeOf(found, logos[0]), ...found, manifest: undefined, logos, preview: logos.length ? await this.contact(folder, logos) : null};
   }
 
   /** The logo candidates side by side, on light and on dark. */

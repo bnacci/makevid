@@ -29,7 +29,8 @@ makevid is a local server over stdio:
 | `record` | Keeps states, clicks and scrolls of what `act` does |
 | `brand`, `set_style`, `add_file` | A site's identity, the user's, and files of theirs |
 | `save_video`, `edit_video`, `get_video` | The script |
-| `preview` | Moments of the video on one image |
+| `preview` | Moments of the video on one image, what could be better with the edits for it, and how long the render takes |
+| `preferences` | What the user wants in every video |
 | `render`, `render_status`, `render_cancel` | The MP4 |
 
 Some things have no tool on purpose, because another one does them: exporting in another format is `edit_video` with `format`; reviewing is `preview` with the guide's topic `review`; listing the projects is `get_video` without a name; and the state of agents is for people, in `makevid agents` and `makevid doctor`.

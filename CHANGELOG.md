@@ -1,5 +1,18 @@
 # Changelog
 
+## 0.2.0
+
+"The agent checks, and gets it right."
+
+- **`makevid check`**, with `--json`: every problem of a video says where it is, what to do and the exact edits. The tools of the MCP server answer the same way. A misspelled field gets "did you mean".
+- **JSON Schema** of `video.json`, in `schema/video.schema.json` and with `makevid schema`. The file can name it in `$schema`.
+- **`makevid guide`** teaches agents that only have a terminal, without the MCP server.
+- **Fonts by name in `video.json`**: `"font": "Montserrat"` is downloaded from Google Fonts once and kept with the video.
+- **`makevid brand`** reads the colours, fonts and logo of a website. In both, `theme` comes ready to use.
+- **An estimate before rendering**: frames, time and size. After the first render, it comes from that computer's own speed.
+- **Preferences** that go from one video to the next, in `~/makevid/preferences.md`: a file you can read and edit.
+- A length rounded to the beat is no longer a warning, only a note in `makevid check`.
+
 ## 0.1.1
 
 - **Community edition of the plugin**, with 12 skills and no server, for Anthropic's and OpenAI's directories. It plans and reviews videos; it does not film or render.

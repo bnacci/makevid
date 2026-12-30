@@ -71,7 +71,7 @@ export function hex(value) {
 export const Theme = z.strictObject({
   accent: colour.optional(), dark: colour.optional(), light: colour.optional(), alert: colour.optional(),
   logo: file.optional().describe("SVG or large PNG, transparent"),
-  font: fonts.optional().describe("Font of the titles and texts: a file, or one per weight. set_style fills this"), mono: fonts.optional().describe("Font of the typed hook, the badge and the button"),
+  font: fonts.optional().describe("Font of the titles and texts: a file, one per weight, or the name of a Google Fonts family, such as Montserrat, which is downloaded once"), mono: fonts.optional().describe("Font of the typed hook, the badge and the button, in the same forms"),
   pointer: file.optional().describe("Image that guides the eye instead of the arrow, such as a mascot"),
   backdrop: z.enum(["code", "shapes", "none"]).optional().describe("code lights up `snippets` around the pointer on dark scenes"),
   snippets: z.array(z.string().max(60)).max(30).optional().describe("Real commands or phrases of the product"),
@@ -86,6 +86,7 @@ export const Music = z.strictObject({
 });
 
 export const Video = z.strictObject({
+  $schema: z.string().max(300).optional().describe("Where the JSON Schema is, for editors"),
   title: z.string().max(80).optional(),
   language: z.string().max(12).optional().describe("Language of the texts, such as pt-BR"),
   format: z.enum(["vertical", "square", "horizontal"]).default("vertical").describe("1080x1920 (Reels, Stories, TikTok, Shorts), 1080x1080 or 1920x1080"),
@@ -99,22 +100,58 @@ export const home = () => resolve(process.env.MAKEVID_HOME || join(homedir(), "m
 export const Name = z.string().regex(/^[a-z0-9][a-z0-9_-]{0,59}$/, "use lowercase letters, digits, - and _");
 export const projectDir = name => join(home(), Name.parse(name));
 
-export function explain(error) {
+/** The JSON Schema, for editors and for agents that write the file themselves. */
+export const jsonSchema = () => ({$id: "https://raw.githubusercontent.com/bnacci/makevid/main/schema/video.schema.json", title: "makevid video.json", ...z.toJSONSchema(Video, {io: "input"})});
+
+const written = path => path.map(p => (typeof p === "number" ? `[${p}]` : `.${String(p)}`)).join("").replace(/^\./, "");
+function distance(a, b) {
+  let row = [...Array(b.length + 1).keys()];
+  for (let i = 1; i <= a.length; i++) row = b.split("").reduce((next, c, j) => [...next, Math.min(next[j] + 1, row[j + 1] + 1, row[j] + (a[i - 1] === c ? 0 : 1))], [i]);
+  return row[b.length];
+}
+const nearest = (word, options) => options.map(o => [distance(word.toLowerCase(), o.toLowerCase()), o]).sort((a, b) => a[0] - b[0]).find(([d, o]) => d <= Math.max(1, Math.floor(Math.max(word.length, o.length) / 2.5)))?.[1];
+/** What zod found, with the way out: [{code, path, message, suggestion, edits}]. */
+export function issues(error, data) {
+  const types = Object.fromEntries(scene.options.map(o => [o.shape.type.value, o]));
+  return error.issues.flatMap(i => {
+    const path = written(i.path), at = i.path.reduce((o, k) => o?.[k], data);
+    if (i.code === "unrecognized_keys") {
+      const [first, , deeper] = i.path, shape = !i.path.length ? Video.shape : first === "theme" && i.path.length === 1 ? Theme.shape : first === "music" ? Music.shape : first === "scenes" && deeper === undefined ? types[at?.type]?.shape : undefined;
+      const allowed = Object.keys(shape ?? {}).filter(k => k !== "$schema");
+      return i.keys.map(key => {
+        const from = path ? `${path}.${key}` : key, meant = nearest(key, allowed.filter(k => at[k] === undefined));
+        return {code: "unknown-field", path: from, message: `${from}: there is no field "${key}" here`, suggestion: `${meant ? `Did you mean "${meant}"? ` : ""}${allowed.length ? `Fields: ${allowed.join(", ")}` : ""}`.trim() || undefined, edits: meant ? [{path: from}, {path: path ? `${path}.${meant}` : meant, value: at[key]}] : [{path: from}]};
+      });
+    }
+    const one = {code: i.code.replaceAll("_", "-"), path, message: `${path || "video"}: ${i.message}`};
+    if (i.path.length === 3 && i.path[2] === "type" && i.path[0] === "scenes") {
+      const meant = typeof at === "string" ? nearest(at, Object.keys(types)) : undefined;
+      return {...one, message: `${path}: there is no scene ${JSON.stringify(at) ?? "without a type"}`, suggestion: `${meant ? `Did you mean "${meant}"? ` : ""}Scenes: ${Object.keys(types).join(", ")}`, ...(meant && {edits: [{path, value: meant}]})};
+    }
+    if (i.code === "too_big" && typeof at === "string") return {...one, message: `${path}: ${at.length} characters; the most is ${i.maximum}`, suggestion: `Cut ${at.length - i.maximum}`};
+    if ((i.code === "too_big" || i.code === "too_small") && typeof at === "number") { const value = i.maximum ?? i.minimum; return {...one, suggestion: `Use ${value}`, edits: [{path, value}]}; }
+    if (i.code === "invalid_value" && i.values) { const meant = typeof at === "string" ? nearest(at, i.values.map(String)) : undefined; return {...one, message: `${path}: ${JSON.stringify(at)} is not accepted`, suggestion: `Use ${i.values.join(", ")}`, ...(meant && {edits: [{path, value: meant}]})}; }
+    return at === undefined ? {...one, message: `${path}: is missing`} : one;
+  });
+}
+
+export function explain(error, data) {
+  if (error instanceof z.ZodError && data) return issues(error, data).map(i => `${i.message}${i.suggestion ? `. ${i.suggestion}` : ""}`).join("\n");
   if (!(error instanceof z.ZodError)) return error.message;
   return error.issues.map(i => `${i.path.map(p => (typeof p === "number" ? `[${p}]` : `.${String(p)}`)).join("").replace(/^\./, "") || "video"}: ${i.message}`).join("\n");
 }
 
 export function load(dir) {
   const path = join(dir, "video.json");
-  if (!existsSync(path)) throw new Error(`There is no video.json in ${dir}`);
+  if (!existsSync(path)) throw new Error(`There is no video.json in ${dir}. Write one there: makevid schema prints the format, and makevid guide the steps`);
   let data;
   try { data = JSON.parse(readFileSync(path, "utf8")); } catch (error) { throw new Error(`${path} is not valid JSON: ${error.message}`); }
-  try { return Video.parse(data); } catch (error) { throw new Error(explain(error)); }
+  try { return Video.parse(data); } catch (error) { throw new Error(explain(error, data)); }
 }
 
 /** Validates, then writes. The previous version stays in video.previous.json. */
 export function save(dir, data) {
-  try { Video.parse(data); } catch (error) { throw new Error(explain(error)); }
+  try { Video.parse(data); } catch (error) { throw new Error(explain(error, data)); }
   mkdirSync(dir, {recursive: true});
   const path = join(dir, "video.json");
   if (existsSync(path)) renameSync(path, join(dir, "video.previous.json"));

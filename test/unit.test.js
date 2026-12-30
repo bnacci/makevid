@@ -2,9 +2,9 @@ import assert from "node:assert/strict";
 import {test} from "node:test";
 import {readFileSync} from "node:fs";
 import {parseAndroid} from "../src/drivers/phone.js";
-import {visible} from "../src/drivers/web.js";
+import {themeOf, visible} from "../src/drivers/web.js";
 import {synthesize} from "../src/music.js";
-import {edit, explain, Video} from "../src/spec.js";
+import {edit, explain, issues, Video} from "../src/spec.js";
 import {build, contrast, direct, moments} from "../src/timeline.js";
 
 const recording = {width: 1000, height: 900, device: "window", steps: [
@@ -43,7 +43,39 @@ test("mistakes are explained", () => {
   assert.throws(() => build(Video.parse({scenes: [{type: "screen", title: "x"}]})), /exactly one of/);
   assert.throws(() => Video.parse({scenes: [{type: "end", title: "x"}], theme: {logo: "../../secret.png"}}), e => /inside the project/.test(explain(e)));
   assert.throws(() => Video.parse({scenes: [{type: "end", title: "x", colour: "red"}]}));
-  assert.match(build(video(), {a: recording}).warnings.join("\n"), /logo/);
+  assert.ok(build(video(), {a: recording}).problems.some(p => p.code === "no-logo"));
+});
+
+test("the change a warning proposes solves it", () => {
+  const bad = [
+    {type: "hook", seconds: 2.7, lines: ["Where on earth did I", "ever write that down", "for my next meeting?"], highlight: 4},
+    {type: "screen", title: "Find", recording: "a", seconds: 1}, {type: "text", title: "x", background: "#ffff00", color: "#ffffff"}, {type: "end", title: "x", seconds: 1},
+  ];
+  for (const bpm of [83, 120, 160]) {
+    const data = {bpm, theme: {logo: "assets/a.svg"}, scenes: bad}, first = build(Video.parse(data), {a: recording});
+    assert.deepEqual(first.problems.map(p => p.code), ["no-such-line", "too-fast", "too-many-clicks", "low-contrast", "too-short"]);
+    // A length that moves to the beat is not a problem.
+    assert.ok(first.notes.some(n => n.path === "scenes[0].seconds"));
+    assert.ok(first.problems.every(p => p.path && p.message && p.suggestion && p.edits));
+    assert.deepEqual(build(Video.parse(edit(data, first.problems.flatMap(p => p.edits))), {a: recording}).problems, []);
+  }
+});
+
+test("a wrong field gets the right one", () => {
+  const data = {format: "verticle", bpm: 200, theme: {acent: "#fff"}, scenes: [{type: "hok", lines: ["a"]}, {type: "text", titel: "Hi"}, {type: "end", title: "x".repeat(50), zzz: 1}]};
+  const found = issues(Video.safeParse(data).error, data), at = path => found.find(i => i.path === path);
+  assert.match(at("scenes[2].title").message, /50 characters; the most is 40/);
+  assert.deepEqual(at("scenes[2].zzz").edits, [{path: "scenes[2].zzz"}]);
+  assert.match(at("scenes[2].zzz").suggestion, /^Fields: type, seconds/);
+  const next = edit(data, found.flatMap(i => i.edits ?? []));
+  assert.deepEqual(next, {format: "vertical", bpm: 160, theme: {accent: "#fff"}, scenes: [{type: "hook", lines: ["a"]}, {type: "text", title: "Hi"}, {type: "end", title: "x".repeat(50)}]});
+  assert.equal(Video.safeParse({...next, scenes: next.scenes.slice(0, 2)}).success, true);
+});
+
+test("what a page shows becomes a theme, without guesses", () => {
+  const page = {buttonColours: ["#222222", "#0a7a5a"], linkColours: ["#0000ee"], background: "#ffffff", text: "#111111"};
+  assert.deepEqual(themeOf(page, "assets/logo-1.svg"), {accent: "#0a7a5a", dark: "#111111", light: "#ffffff", logo: "assets/logo-1.svg"});
+  assert.deepEqual(themeOf({buttonColours: [], linkColours: ["#777777"], themeColor: "var(--x)", background: null, text: "#888888"}), {});
 });
 
 test("ink is readable on any colour", () => {
@@ -91,5 +123,5 @@ test("Android's screen description becomes elements", () => {
 test("the example is valid and only uses files that exist", async () => {
   const {plan} = await import("../src/render.js");
   const {timeline} = await plan(new URL("../examples/locdev/", import.meta.url).pathname.replace(/^\/([A-Z]:)/, "$1").replace(/\/$/, ""));
-  assert.deepEqual([timeline.seconds, timeline.warnings], [30, []]);
+  assert.deepEqual([timeline.seconds, timeline.problems, timeline.notes], [30, [], []]);
 });

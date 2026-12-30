@@ -42,7 +42,7 @@ export const cleanPng = data => Buffer.concat([PNG, ...[...chunks(data)].filter(
 /** The format of video.json for who writes it by hand, from the schema that validates it. */
 export function reference() {
   // Only make sense after a recording, or are filled in by the server.
-  const skip = new Set(["recording", "camera", "shots", "clicks", "focus", "font", "mono"]), common = ["seconds", "background", "color"], schema = z.toJSONSchema(Video, {io: "input"});
+  const skip = new Set(["recording", "camera", "shots", "clicks", "focus", "font", "mono", "$schema"]), common = ["seconds", "background", "color"], schema = z.toJSONSchema(Video, {io: "input"});
   const kind = p => {
     if (p.anyOf) return p.anyOf.every(o => o.const !== undefined) ? p.anyOf.map(o => o.const).join(", ") : kind(p.anyOf[0]);
     if (p.enum) return p.enum.join(", ");
