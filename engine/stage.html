@@ -19,14 +19,25 @@ body{overflow:hidden;position:relative;font-family:Text,"Text fallback",system-u
 #photo img{width:100%;height:100%;object-fit:cover}
 #shade{background:linear-gradient(#000b,#0000 45%)}
 #pointer{transform-origin:0 0;filter:drop-shadow(0 12px 14px #0008)}
+.pill{border-radius:99px;padding:.28em .7em .32em;font-weight:650;letter-spacing:-.02em;line-height:1.1;white-space:nowrap}
+.frame{overflow:hidden;background:#0b0b0d;border:4px solid #7776;box-shadow:0 50px 90px -20px #0009}
+.frame img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 0}
+.side{display:grid;place-content:center;gap:.35em;padding:0 48px;border-radius:48px;text-align:center;line-height:1.05;letter-spacing:-.04em}
+.item{display:flex;align-items:center;line-height:1.12;letter-spacing:-.035em;font-weight:620}
+.mark{flex:none;display:grid;place-items:center;border-radius:26%;font-weight:750;letter-spacing:-.03em}
+.quote{line-height:1.16;letter-spacing:-.035em;font-weight:620}
+.by{display:flex;align-items:center;gap:28px;line-height:1.2;letter-spacing:-.02em}.by img{width:130px;height:130px;border-radius:50%;object-fit:cover}
+#caption{display:grid;place-items:center;align-content:end}
+#caption div{background:#0b0b0ee8;color:#fff;border-radius:26px;padding:.24em .5em .3em;font-weight:680;line-height:1.28;letter-spacing:-.025em;text-align:center;max-width:100%}
+#caption span{border-radius:.22em;padding:.02em .14em .06em;margin:0 -.08em}
 #dot{width:96px;height:96px;border-radius:50%;border:5px solid #fff}
 </style><body>
 <div id="bg" class="fill"></div><div id="photo" class="fill"><img alt=""><div id="shade" class="fill"></div></div><div id="code" class="fill mono"></div><div id="shapes" class="fill"></div>
 <div id="stage3d" class="fill"><div id="device" class="abs"><canvas></canvas></div></div>
-<div id="heads"></div>
+<div id="heads"></div><div id="bodies"></div>
 <div id="mid" class="abs"><div id="hook" class="abs mono"></div><img id="logo" class="abs" alt=""><div id="texts"></div><div id="cursor" class="abs"></div></div>
 <div id="ring" class="abs"></div><div id="word" class="fill"></div><div id="wipe" class="abs"></div>
-<div id="pointer" class="abs"></div><div id="dot" class="abs"></div>
+<div id="pointer" class="abs"></div><div id="dot" class="abs"></div><div id="caption" class="abs"></div>
 <script>
 // window.render(t) draws second t of window.V, the timeline of src/timeline.js.
 // Several pages draw frames out of order: everything here depends on t alone.
@@ -49,7 +60,7 @@ let V,T,Y,B,S,DIAG;const pics=new Map(),FRAMES=new URLSearchParams(location.sear
 const picture=async path=>{if(!pics.has(path)){const i=new Image();i.src=path;pics.set(path,i.decode().then(()=>i))}return pics.get(path)};
 
 /** Where the device stands for a scene, and the picture inside it. */
-function place(s){const phone=s.device==="phone",[wx,wy,ww,wh]=Y.window,[px,py,pw]=Y.phone,gap=phone?18:16,bar=phone?Math.round(pw*.055):0;
+function place(s){const phone=s.device==="phone",[wx,wy,ww,wh]=s.window,[px,py,pw]=Y.phone,gap=phone?18:16,bar=phone?Math.round(pw*.055):0;
   const w=phone?pw:ww,iw=w-gap*2,ih=phone?iw*s.source.height/s.source.width+bar:wh-gap*2;
   const y=V.format==="horizontal"?(phone?Math.max(40,(Y.height-ih-gap*2)/2):wy):Math.max(phone?py:wy,s.bottom+44);
   return{x:phone?px:wx,y,w,h:ih+gap*2,iw,ih,gap,bar,radius:phone?84*pw/780:44}}
@@ -59,9 +70,35 @@ function spot(s,u,x,y){const p=s.place,[cx,cy,cw]=camera(s,u),z=p.iw/cw;return[p
 function pointerAt(s,u){const p=[...s.idle.map(g=>[...g,0]),...s.clicks.map(g=>[...g,1])].sort((a,b)=>a[0]-b[0]);
   const i=at(p,u),a=p[i],b=p[i+1]||a,A=spot(s,u,a[1],a[2]),Z=spot(s,u,b[1],b[2]),k=a===b||u<a[0]?0:io(seg(u,Math.max(a[0]+(a[3]?.08:0),b[0]-.7),b[0]));return[mix(A[0],Z[0],k),mix(A[1],Z[1],k)]}
 
+/** Where the content of a scene goes: under its title, or beside it. */
+function area(s){const wide=V.format==="horizontal",[hx,hy]=Y.head,x=wide&&s.head?Y.window[0]:hx,y=wide?90:s.head?s.bottom+56:hy;
+  return[x,y,Y.width-Y.right-x,(s.captions?Math.min(Y.end,Y.caption[1]-30):Y.end)-y]}
+const body=(s,html="")=>s.body=make(`<div class="fill" style="color:${s.ink};overflow:visible">${html}</div>`,$("#bodies"));
+const accentOn=s=>s.bg===T.accent?s.ink:T.accent,inkOn=c=>luma(c)>.45?"#111111":"#ffffff";
+async function compare(s){const[x,y,W,H]=area(s),g=body(s),A=s.before,Z=s.after,colour=accentOn(s);
+  if(A.image){const ar=Z.width/Z.height,w=Math.min(W,H*ar),h=w/ar,l=x+(W-w)/2,t=y+(H-h)*.4,size=Math.max(30,Math.min(42,w*.05));s.frame=[l,t,w,h];
+    s.box=make(`<div class="abs frame" style="left:${l}px;top:${t}px;width:${w}px;height:${h}px;border-radius:${Math.min(44,w*.06)}px"><img alt=""><img alt=""><div class="abs" style="width:8px;height:100%;background:${colour}"></div>
+      <div class="abs pill" style="left:24px;top:24px;font-size:${size}px;background:#0b0b0ee0;color:#fff">${esc(A.label)}</div><div class="abs pill" style="left:auto;right:24px;top:24px;font-size:${size}px;background:${colour};color:${inkOn(colour)}">${esc(Z.label)}</div></div>`,g);
+    const pics=s.box.querySelectorAll("img");pics[0].src=A.image;pics[1].src=Z.image;await Promise.all([...pics].map(p=>p.decode()))}
+  else{const gap=40,h=Math.min((H-gap)/2,V.format==="vertical"?430:380),t=y+(H-h*2-gap)*(s.head?.3:.5);
+    const panel=(v,i)=>{const fill=i?colour:s.ink+"1f",ink=i?inkOn(colour):s.ink,e=make(`<div class="abs side" style="left:${x}px;top:${t+i*(h+gap)}px;width:${W}px;height:${h}px;background:${fill};color:${ink}"><div style="font-size:${Math.min(44,h*.14)}px;font-weight:600;opacity:.75;letter-spacing:-.02em">${esc(v.label)}</div><div class="say">${v.text.split(" ").map(w=>`<span class="w">${esc(w)}</span>`).join(" ")}</div></div>`,g),q=e.lastElementChild;
+      let z=Math.min(150,h*.4);for(;z>34;z-=3){q.style.fontSize=z+"px";if(Math.max(...[...q.children].map(c=>c.offsetWidth))<=W-96&&q.offsetWidth<=W-94&&q.offsetHeight<=h*.6)break}return e};
+    s.panels=[panel(A,0),panel(Z,1)]}}
+function list(s){const[x,y,W,H]=area(s),colour=accentOn(s),ink=inkOn(colour),kind=s.marker||"check",g=body(s);
+  const sign=i=>kind==="number"?i+1:kind==="dot"?"":`<svg width="62%" height="62%" viewBox="0 0 24 24" fill="none" stroke="${ink}" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><path d="${kind==="cross"?"M5 5l14 14M19 5L5 19":"M4 13l5.5 5.5L20 6.5"}"/></svg>`;
+  s.rows=s.items.map((v,i)=>make(`<div class="abs item" style="left:${x}px;width:${W}px"><div class="mark mono" style="background:${colour};color:${ink}">${sign(i)}</div><div>${esc(v)}</div></div>`,g));
+  let z=92,gap,hs;for(;;z-=3){gap=z*.62;s.rows.forEach(r=>{r.style.fontSize=z+"px";r.style.gap=z*.42+"px";const m=r.firstElementChild,k=kind==="dot"?.42:1.12;m.style.width=m.style.height=z*k+"px";m.style.fontSize=z*.72+"px"});hs=s.rows.map(r=>r.offsetHeight);
+    if(z<=34||(hs.reduce((a,b)=>a+b+gap,-gap)<=H&&hs.every(h=>h<=z*2.4)&&s.rows.every(r=>r.lastElementChild.scrollWidth<=r.lastElementChild.clientWidth+1)))break}
+  let t=y+Math.max(0,H-hs.reduce((a,b)=>a+b+gap,-gap))*(V.format==="horizontal"||!s.head?.5:.22);s.rows.forEach((r,i)=>{r.style.top=t+"px";t+=hs[i]+gap})}
+async function quote(s){const[x,y,W,H]=area(s),colour=accentOn(s),g=body(s);
+  const all=make(`<div class="abs" style="left:${x}px;width:${W}px"><div style="font-size:300px;line-height:.8;height:150px;font-weight:700;color:${colour};transform-origin:0 40%">“</div><div class="quote">${s.quote.split(" ").map(w=>`<span class="w">${esc(w)}</span>`).join(" ")}</div><div class="by" style="margin-top:56px">${s.image?`<img alt="">`:""}<div><div style="font-size:48px;font-weight:700">${esc(s.author)}</div>${s.role?`<div style="font-size:38px;font-weight:540;opacity:.75">${esc(s.role)}</div>`:""}</div></div></div>`,g),q=all.children[1];
+  if(s.image){const i=all.querySelector("img");i.src=s.image;await i.decode()}
+  let z=V.format==="horizontal"?92:104;for(;z>36;z-=3){q.style.fontSize=z+"px";if(all.offsetHeight<=H&&Math.max(...[...q.children].map(c=>c.offsetWidth))<=W)break}
+  all.style.top=y+(H-all.offsetHeight)/2+"px";s.parts=[...all.children]}
+
 window.setup=async v=>{V=v;T=v.theme;Y=v.layout;B=v.beat;S=v.scenes;DIAG=Math.hypot(Y.width,Y.height);
   document.documentElement.lang=v.language||"";
-  document.body.style.cssText=`width:${Y.width}px;height:${Y.height}px;background:${T.dark}`;$("#mid").style.transform=`scale(${Y.mid})`;
+  document.body.style.cssText=`width:${Y.width}px;height:${Y.height}px;background:${T.dark}`;$("#mid").style.transform=`translateX(${Y.shift||0}px) scale(${Y.mid})`;
   const base=new URLSearchParams(location.search).get("engine");
   const font=(name,url,weight)=>new FontFace(name,`url("${url}")`,{weight}).load().then(f=>document.fonts.add(f),()=>{throw new Error(`${decodeURI(url)} is not a font that works`)});
   // One file covers every weight; several share them, each up to halfway to the next.
@@ -77,13 +114,14 @@ window.setup=async v=>{V=v;T=v.theme;Y=v.layout;B=v.beat;S=v.scenes;DIAG=Math.hy
   $("#code").style.color=T.accent;
   $("#shapes").innerHTML=Array.from({length:16},()=>`<div class="abs"></div>`).join("");
   for(const s of S){
-    if(["screen","text","image"].includes(s.type)&&(s.title||s.text)){const solo=s.type==="text",[hx,hy,hw]=Y.head;
+    if(["screen","text","image","compare","list"].includes(s.type)&&(s.title||s.text)){const solo=s.type==="text",[hx,hy,hw]=Y.head;
       const h=s.head=make(`<div class="abs head" style="color:${s.type==="image"?"#fff":s.ink}"><h1>${s.title?letters(s.title):""}</h1>${s.text?`<p>${esc(s.text)}</p>`:""}</div>`,$("#heads"));
-      const side=V.format==="horizontal"&&!solo&&s.type==="screen",w=side?hw:solo?Y.width-hx*2:Y.width-hx-70;h.style.width=w+"px";
+      const side=V.format==="horizontal"&&!solo&&s.type!=="image",w=side?hw:Y.width-hx-(solo&&!Y.shift?hx:Y.right);h.style.width=w+"px";
       if(s.title)fit(h.children[0],w,Y.title*(solo?1.05:1),solo?4:2);if(s.text)h.querySelector("p").style.fontSize=Y.text*(solo?1.15:1)+"px";
       h.style.left=hx+"px";h.style.top=(solo||side?(Y.height-h.offsetHeight)/2:hy||80)+"px";s.bottom=h.offsetTop+h.offsetHeight}
     if(s.type==="screen"){s.bottom??=0;s.place=place(s);await Promise.all(s.source.images.map(picture))}
     if(s.type==="image")await picture(s.image);
+    if(s.type==="compare")await compare(s);if(s.type==="list")list(s);if(s.type==="quote")await quote(s);
     if(s.type==="logo"||s.type==="end"){const g=s.group=make(`<div class="fill" style="color:${s.ink}"></div>`,$("#texts")),end=s.type==="end";
       const has=!!T.logo;let y=has?(end?800:950):700;const name=end?s.title:s.name;
       if(name){const e=s.name_=make(`<div class="abs c">${letters(name)}</div>`,g);fit(e,960,end?160:230,2);e.style.left="60px";e.style.top=y+"px";y+=e.offsetHeight+(end?46:20)}
@@ -93,7 +131,7 @@ window.setup=async v=>{V=v;T=v.theme;Y=v.layout;B=v.beat;S=v.scenes;DIAG=Math.hy
         const b=e.firstElementChild;for(let z=84;b.offsetWidth>940&&z>26;z-=2)b.style.fontSize=z+"px"}}
     if(s.type==="hook"){const longest=Math.max(...s.lines.map(l=>[...l].length));s.size=Math.min(158,920/(longest*.55));s.top=960-s.lines.length*s.size*.62}
     if(s.type==="words")s.sizes=s.words.map(w=>{const e=make(`<div class="abs" style="letter-spacing:-.06em;line-height:.95;text-align:center;visibility:hidden">${w.split(" ").map(x=>`<span class="w">${esc(x)}</span>`).join("<br>")}</div>`,document.body);
-      const most=Math.min(300,Y.height*.24);let z=most;do{e.style.fontSize=z+"px";z-=4}while(z>30&&e.offsetWidth>Y.width*.84);e.remove();return z+4});
+      const most=Math.min(300,Y.height*.24);let z=most;do{e.style.fontSize=z+"px";z-=4}while(z>30&&e.offsetWidth>Y.width*(Y.shift?.7:.84));e.remove();return z+4});
   }};
 
 /** The point a transition opens from. */
@@ -131,6 +169,17 @@ window.render=async t=>{
 
   for(const g of S)if(g.head&&show(g.head,g===s)){rise(g.head,u-.06);const p=g.head.querySelector("p"),k=out(seg(u,.3,.7));if(p){p.style.opacity=k;p.style.transform=`translateX(${(1-k)*-70}px)`}}
 
+  // Before and after, lists and quotes
+  for(const g of S)if(g.body)show(g.body,g===s);
+  if(s.box){const k=spring(u-.1,2.1,6),q=io(seg(u,...s.sweep)),[,,bar,one,two]=s.box.children,after=s.box.children[1];
+    s.box.style.transform=`translateY(${(1-k)*(Y.height-s.frame[1]+80)}px) rotate(${(1-k)*-6}deg)`;after.style.clipPath=`inset(0 ${(1-q)*100}% 0 0)`;
+    bar.style.transform=`translateX(${q*s.frame[2]-4}px)`;bar.style.opacity=q>0&&q<1?1:0;one.style.opacity=1-seg(q,.05,.3);const n=spring(u-s.sweep[1]+.25,2,6);two.style.transform=`scale(${Math.max(.001,n)})`}
+  if(s.panels){const[a,b]=s.panels,k=spring(u-.1,2.1,7),n=spring(u-s.sweep[0],2.1,6),q=seg(u,s.sweep[0],s.sweep[0]+.35);
+    a.style.transform=`translateX(${(1-k)*-Y.width}px) scale(${1-.05*q})`;a.style.opacity=1-.45*q;b.style.transform=`translateX(${(1-n)*Y.width}px)`}
+  if(s.rows)s.rows.forEach((r,i)=>{const v=u-s.enters[i],k=out(cl(v/.4));r.style.opacity=cl(v/.12);r.style.transform=`translateX(${(1-k)*-120}px)`;r.firstElementChild.style.transform=`scale(${Math.max(.001,spring(v-.05,2.4,8))}) rotate(${(1-out(cl(v/.5)))*-40}deg)`});
+  if(s.parts){const[m,q,by]=s.parts,k=spring(u-.05,2,6),n=q.children.length,step=Math.min(.06,s.length*.3/n);m.style.transform=`scale(${Math.max(.001,k)})`;
+    [...q.children].forEach((w,i)=>{const v=out(seg(u,.15+i*step,.5+i*step));w.style.opacity=v;w.style.transform=`translateY(${(1-v)*34}px)`});const v=out(seg(u,.4+n*step,.9+n*step));by.style.opacity=v;by.style.transform=`translateX(${(1-v)*-60}px)`}
+
   // Device
   const D=$("#device"),R=$("#ring"),P=$("#pointer"),F=$("#dot");show(D,screen);show(R,false);show(P,false);show(F,false);
   if(screen){const p=s.place,cv=D.firstElementChild,W=Math.round(p.iw*2),H=Math.round(p.ih*2),g=cv.getContext("2d");
@@ -156,6 +205,13 @@ window.render=async t=>{
   // Words, one hit each
   const W=$("#word");if(show(W,s.type==="words")){const each=s.length/s.words.length,i=Math.min(s.words.length-1,Math.floor(u/each+1e-6)),v=u-i*each,q=s.colours[i];
     W.style.background=q.bg;W.style.color=q.ink;W.innerHTML=`<span style="line-height:.95;font-size:${s.sizes[i]}px;transform:scale(${mix(1.7,1,out(cl(v/.2)))+v*.06}) rotate(${mix(-7,-3,out(cl(v/.25)))}deg)">${s.words[i].split(" ").map(esc).join("<br>")}</span>`}
+
+  // What the voice says
+  const C=$("#caption"),said=s.captions?.find(g=>u>=g.from&&u<g.to);
+  if(show(C,!!said)){const[x,y,w,h]=Y.caption,mark=V.captions==="highlight",now=mark?said.words.findLast(q=>u>=q.from):null,most=V.format==="square"?52:62;
+    C.style.cssText=`left:${x}px;top:${y}px;width:${w}px;height:${h}px;font-size:${most}px`;
+    C.innerHTML=`<div>${said.words.map((q,i)=>(i&&q.space?" ":"")+`<span style="${q===now?`background:${T.accent};color:${inkOn(T.accent)}`:""}">${esc(q.text)}</span>`).join("")}</div>`;
+    const e=C.firstElementChild;for(let z=most;(e.offsetHeight>h||e.scrollWidth>w)&&z>30;z-=3)C.style.fontSize=z+"px"}
 
   // Transition into the next scene
   const w=$("#wipe"),d=s.type==="words"?.14:.24,k=seg(t,s.b-d,s.b),to=next&&(next.colours?.[0].bg||next.bg);

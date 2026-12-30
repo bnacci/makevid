@@ -42,10 +42,11 @@ export const cleanPng = data => Buffer.concat([PNG, ...[...chunks(data)].filter(
 /** The format of video.json for who writes it by hand, from the schema that validates it. */
 export function reference() {
   // Only make sense after a recording, or are filled in by the server.
-  const skip = new Set(["recording", "camera", "shots", "clicks", "focus", "font", "mono", "$schema"]), common = ["seconds", "background", "color"], schema = z.toJSONSchema(Video, {io: "input"});
+  const skip = new Set(["recording", "camera", "shots", "clicks", "focus", "font", "mono", "$schema"]), common = ["seconds", "voice", "background", "color"], schema = z.toJSONSchema(Video, {io: "input"});
   const kind = p => {
     if (p.anyOf) return p.anyOf.every(o => o.const !== undefined) ? p.anyOf.map(o => o.const).join(", ") : kind(p.anyOf[0]);
     if (p.enum) return p.enum.join(", ");
+    if (p.type === "object") return `object: ${Object.entries(p.properties).map(([k, v]) => `\`${k}\` (${kind(v)}${v.description ? `; ${v.description[0].toLowerCase()}${v.description.slice(1)}` : ""})`).join(", ")}`;
     if (p.type === "array") return `list of ${p.minItems ?? 0} to ${p.maxItems}: ${kind(p.items)}`;
     if (p.type === "string") return p.pattern ? "colour" : p.maxLength ? `text, up to ${p.maxLength} characters` : "file in the project";
     if (p.minimum > -1e9 && p.maximum < 1e9) return `${p.minimum} to ${p.maximum}`;
@@ -73,7 +74,7 @@ ${table(music)}
 
 ## scenes
 
-A list of ${scenes.minItems} to ${scenes.maxItems}. Each one has a \`type\`, and can have these (\`words\`, only the first):
+A list of ${scenes.minItems} to ${scenes.maxItems}. Each one has a \`type\`, and can have these (\`words\`, only the first two):
 
 ${table({properties: Object.fromEntries(common.map(k => [k, scenes.items.oneOf[0].properties[k]]))})}
 

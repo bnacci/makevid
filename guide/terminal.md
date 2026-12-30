@@ -9,12 +9,14 @@ For agents that run commands and do not have makevid's MCP tools. With the MCP s
 1. **Folder.** `~/makevid/acme/`, with a `video.json` and an `assets/` folder. Commands take `acme`, or the path of a folder that has a `video.json`.
 2. **Identity.** `makevid brand acme acme.example` prints JSON: `theme` is ready to copy, and the logo candidates are saved in `assets/`. Look at `logosImage` before choosing one. It suggests only what is clear on the page; `fonts` has the names it uses.
 3. **Pictures.** Put real screenshots or screen recordings of the product in `assets/`. Never draw a fake interface, and let nothing private appear.
-4. **Script.** Write `video.json`. `makevid schema` prints every field; unknown ones are refused.
+4. **Script.** `makevid new acme tutorial` starts one for a purpose; `makevid new` says which there are. Or write `video.json` yourself. `makevid schema` prints every field; unknown ones are refused.
 5. **`makevid check acme --json`.** See below. Repeat until `problems` is empty, or what is left is on purpose.
 6. **`makevid preview acme`** draws the important moments on one image, in seconds, without rendering. It prints the path: open the image and look. Is all text readable, whole and not covered? `makevid preview acme 4.5` shows one moment, larger.
 7. **`makevid render acme`.** `check` said about how long it takes: tell the user first. It prints the path of the MP4. You cannot hear the music, so ask them to listen before posting.
 
 If a program is missing, ask the user before running `makevid setup --yes`: it downloads it.
+
+Voice and captions are only for a user who asks for them; you may suggest them once. "Voice and captions", in `makevid guide video`, says how to get a voice. With the computer's own, `makevid speak acme 2 "What scene 2 says"` makes the file and puts it in the scene.
 
 ## A script
 

@@ -15,19 +15,29 @@ const color = colour.optional().describe("Colour of the text, when the automatic
 export const file = z.string().min(1).refine(p => !isAbsolute(p) && !normalize(p).startsWith("..") && !/^[a-z]+:/i.test(p), "must be a path inside the project, such as assets/logo.svg");
 const fonts = z.union([file, z.array(z.strictObject({file, weight: z.number().int().min(100).max(900)})).min(1).max(9)]);
 
+const voice = z.strictObject({
+  file: file.describe("An audio file: a recording of a person, or a synthetic voice the user has the right to use"),
+  text: z.string().min(1).max(600).optional().describe("Exactly what the file says. Captions, if the user asked for them, come from here"),
+  captions: file.optional().describe("Or an .srt or .vtt of that file, for exact times"),
+}).optional().describe("Narration of the scene. The music goes down under it, and without seconds the scene lasts as long as the voice");
+const side = z.strictObject({
+  image: file.optional(), text: z.string().min(1).max(60).optional().describe("Instead of a picture, such as: 3 hours by hand"),
+  label: z.string().max(20).optional().describe("Default: Before and After, in the language of the video"),
+});
+
 const scene = z.discriminatedUnion("type", [
   z.strictObject({
-    type: z.literal("hook"), seconds, background, color,
+    type: z.literal("hook"), seconds, voice, background, color,
     lines: z.array(z.string().min(1).max(40)).min(1).max(5).describe("Typed on screen, one short line each. The viewer's problem or question; not the product's name"),
     highlight: z.number().int().min(0).optional().describe("Line (from 0) shown in the alert colour, with an error sound"),
   }).describe("Opening: text typed by a cursor. If a logo scene follows, the cursor becomes the logo"),
   z.strictObject({
-    type: z.literal("logo"), seconds, background, color,
+    type: z.literal("logo"), seconds, voice, background, color,
     name: z.string().max(40).optional(), badge: z.string().max(20).optional().describe("Short tag under the name, such as a version"),
     text: z.string().max(80).optional(),
   }).describe("The logo lands, with the product's name"),
   z.strictObject({
-    type: z.literal("screen"), seconds, background, color,
+    type: z.literal("screen"), seconds, voice, background, color,
     title: z.string().max(40).describe("One or two words"), text: z.string().max(90).optional().describe("One line that says what the screen shows"),
     recording: z.string().optional().describe("Name of a recording made with `record`. Camera, pointer and timing are worked out from it"),
     image: file.optional().describe("Or a single still"),
@@ -42,16 +52,30 @@ const scene = z.discriminatedUnion("type", [
     clicks: z.array(z.tuple([z.number().min(0), z.number(), z.number()])).optional().describe("Full control: [second, x, y]"),
   }).describe("The real interface in a 3D frame, with moving camera and pointer"),
   z.strictObject({
-    type: z.literal("image"), seconds, background, color, image: file, title: z.string().max(40).optional(), text: z.string().max(90).optional(),
+    type: z.literal("image"), seconds, voice, background, color, image: file, title: z.string().max(40).optional(), text: z.string().max(90).optional(),
   }).describe("A full-bleed picture with a slow zoom"),
   z.strictObject({
-    type: z.literal("text"), seconds, background, color, title: z.string().max(80), text: z.string().max(140).optional(),
+    type: z.literal("text"), seconds, voice, background, color, title: z.string().max(80), text: z.string().max(140).optional(),
   }).describe("A statement on a plain background"),
   z.strictObject({
-    type: z.literal("words"), seconds, backgrounds: z.array(background.unwrap()).min(1).max(8).optional().describe("Colours the words take turns with"), words: z.array(z.string().min(1).max(30)).min(1).max(8).describe("One per beat, full screen"),
+    type: z.literal("words"), seconds, voice, backgrounds: z.array(background.unwrap()).min(1).max(8).optional().describe("Colours the words take turns with"), words: z.array(z.string().min(1).max(30)).min(1).max(8).describe("One per beat, full screen"),
   }).describe("Quick words, one hit each. Good right before the end"),
   z.strictObject({
-    type: z.literal("end"), seconds, background, color, title: z.string().max(40), text: z.string().max(90).optional(),
+    type: z.literal("compare"), seconds, voice, background, color, title: z.string().max(40).optional(), text: z.string().max(90).optional(),
+    before: side, after: side,
+  }).describe("Before and after. Two pictures of the same place: a line uncovers the second. Or two texts, one against the other. Both sides of the same kind"),
+  z.strictObject({
+    type: z.literal("list"), seconds, voice, background, color, title: z.string().max(40).optional(),
+    items: z.array(z.string().min(1).max(60)).min(2).max(6).describe("They come in one by one, on the beat. A few words each"),
+    marker: z.enum(["check", "number", "cross", "dot"]).optional().describe("Default check. number for steps, cross for what is left behind"),
+  }).describe("Short points that enter one by one"),
+  z.strictObject({
+    type: z.literal("quote"), seconds, voice, background, color,
+    quote: z.string().min(1).max(180).describe("The person's own words, without quotation marks. Only what a real person said and the user gave, or that is public on the product's site: never invented, never improved"),
+    author: z.string().min(1).max(40).describe("Who said it"), role: z.string().max(60).optional().describe("What they do, or where"), image: file.optional().describe("Their picture, if they agreed to it"),
+  }).describe("Somebody's words about the product"),
+  z.strictObject({
+    type: z.literal("end"), seconds, voice, background, color, title: z.string().max(40), text: z.string().max(90).optional(),
     button: z.string().max(40).optional().describe("The address or action, as people should type or do it"),
   }).describe("Closing: logo, call to action and address"),
 ]);
@@ -79,7 +103,8 @@ export const Theme = z.strictObject({
 });
 
 export const Music = z.strictObject({
-  style: z.enum(["drive", "bright", "calm", "none"]).optional().describe("drive: minor, four on the floor. bright: major. calm: pads, no clap. none: only sound effects"),
+  style: z.enum(["drive", "bright", "calm", "lofi", "piano", "none"]).optional().describe("drive: minor, four on the floor. bright: major. calm: pads, no clap. lofi: slow swing, electric piano, vinyl. piano: piano alone, more with energy. none: only sound effects"),
+  energy: z.number().min(0).max(1).optional().describe("How much happens: 0 almost no drums, 1 everything. Default: 0.6 for drive and bright, 0.3 for calm and piano, 0.5 for lofi"),
   seed: z.number().int().optional().describe("Another number is another tune in the same style"),
   file: file.optional().describe("An audio file to use instead. The user must have the right to it"),
   effects: z.boolean().optional().describe("Typing, clicks and whooshes. Default true"),
@@ -90,8 +115,10 @@ export const Video = z.strictObject({
   title: z.string().max(80).optional(),
   language: z.string().max(12).optional().describe("Language of the texts, such as pt-BR"),
   format: z.enum(["vertical", "square", "horizontal"]).default("vertical").describe("1080x1920 (Reels, Stories, TikTok, Shorts), 1080x1080 or 1920x1080"),
-  bpm: z.number().min(70).max(160).default(120).describe("Cuts fall on the beat"),
+  bpm: z.number().min(70).max(160).optional().describe("Cuts fall on the beat. Default 120; 84 for lofi and 92 for piano"),
   fps: z.union([z.literal(24), z.literal(25), z.literal(30), z.literal(60)]).default(30),
+  safe: z.enum(["reels"]).optional().describe("reels: keeps texts and pictures away from the buttons and the caption that Reels, TikTok and Shorts put over a vertical video"),
+  captions: z.enum(["highlight", "plain", "none"]).optional().describe("The text of the voices on screen. Only if the user asked for captions. highlight marks the word being said. Default none"),
   theme: Theme.default({}), music: Music.default({}),
   scenes: z.array(scene).min(1).max(30),
 });
@@ -116,7 +143,7 @@ export function issues(error, data) {
   return error.issues.flatMap(i => {
     const path = written(i.path), at = i.path.reduce((o, k) => o?.[k], data);
     if (i.code === "unrecognized_keys") {
-      const [first, , deeper] = i.path, shape = !i.path.length ? Video.shape : first === "theme" && i.path.length === 1 ? Theme.shape : first === "music" ? Music.shape : first === "scenes" && deeper === undefined ? types[at?.type]?.shape : undefined;
+      const [first, , deeper] = i.path, shape = !i.path.length ? Video.shape : first === "theme" && i.path.length === 1 ? Theme.shape : first === "music" ? Music.shape : first === "scenes" && deeper === undefined ? types[at?.type]?.shape : i.path.length === 3 ? types[data.scenes[i.path[1]]?.type]?.shape[deeper]?.unwrap?.().shape ?? (["before", "after"].includes(deeper) ? side.shape : undefined) : undefined;
       const allowed = Object.keys(shape ?? {}).filter(k => k !== "$schema");
       return i.keys.map(key => {
         const from = path ? `${path}.${key}` : key, meant = nearest(key, allowed.filter(k => at[k] === undefined));

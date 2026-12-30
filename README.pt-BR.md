@@ -158,6 +158,16 @@ A sua escolha fica guardada no projeto, vale para o vídeo que já existe e para
 
 **Para todos os vídeos**, não só este, diga assim: "daqui pra frente, música calma e nada de digitação". O agente guarda isso em `~/makevid/preferences.md` e lê antes do próximo vídeo. O arquivo é seu: leia e edite quando quiser.
 
+## Voz e legendas
+
+Todo vídeo tem música e sons. Voz e legenda só entram **se você pedir**; o agente pode sugerir uma vez.
+
+- "Coloque uma narração": o agente escreve e providencia a voz. Ele pode usar uma ferramenta de texto para fala que já tenha, propor uma, ou usar as vozes do seu computador, que são gratuitas e privadas, mas simples. No Linux isso precisa do `espeak-ng`, e soa robótico.
+- "Use a minha voz: ~/voz/1.m4a, 2.m4a e 3.m4a": um arquivo por cena.
+- "Coloque legendas": elas seguem as pausas da voz. Para ficarem exatas, dê um `.srt`.
+
+A cena dura o tempo da voz, e a música abaixa enquanto ela fala. Um serviço fora do seu computador recebe o texto que vai ler, e o agente precisa perguntar antes de usar um novo.
+
 ## O que dá para gravar
 
 | O quê | O que precisa | Diga |
@@ -226,12 +236,15 @@ Você não precisa mexer neste arquivo: o agente escreve. Mas é um JSON comum, 
 | Campo | Valores |
 | --- | --- |
 | `format` | `vertical` (1080×1920), `square` (quadrado, 1080×1080), `horizontal` (1920×1080) |
-| `bpm`, `fps` | 70 a 160, padrão 120 · 24, 25, 30 (padrão) ou 60. As cenas são arredondadas para a batida |
+| `safe` | `reels` deixa os textos longe dos botões e da legenda do Reels, do TikTok e do Shorts |
+| `captions` | `highlight` (marca a palavra que está sendo dita) ou `plain` (simples). Sem isso, não há legendas |
+| `bpm`, `fps` | 70 a 160, padrão 120 (84 no `lofi`, 92 no `piano`) · 24, 25, 30 (padrão) ou 60. As cenas são arredondadas para a batida |
 | `theme.accent`, `dark`, `light`, `alert` | Cores de destaque, escura, clara e de alerta, como `#2F6BFF`, `#26f`, `rgb(…)` ou `hsl(…)` |
 | `theme.logo`, `font`, `mono`, `pointer` | Arquivos do projeto. `font` e `mono` também aceitam o nome de uma família do Google Fonts, como `"Montserrat"`, baixada uma vez só, ou um arquivo por peso: `[{ "file": "assets/a.woff2", "weight": 700 }]`. `pointer` troca a seta, por exemplo por um mascote |
 | `theme.backdrop` | `code` (mostra os `theme.snippets`), `shapes` (formas) ou `none` |
 | `theme.transition` | `square`, `circle`, `slide` ou `cut` |
-| `music.style` | `drive` (intensa), `bright` (alegre), `calm` (calma) ou `none` |
+| `music.style` | `drive` (intensa), `bright` (alegre), `calm` (calma), `lofi`, `piano` ou `none` |
+| `music.energy` | De 0, quase sem bateria, a 1, tudo |
 | `music.seed` | Qualquer número inteiro: outra música no mesmo estilo |
 | `music.file`, `effects` | Um áudio seu (você precisa ter o direito de usar) · `false` desliga os efeitos sonoros |
 
@@ -242,10 +255,13 @@ Você não precisa mexer neste arquivo: o agente escreve. Mas é um JSON comum, 
 | `screen` | Uma gravação, imagem ou vídeo numa moldura | `title`, `text`, um entre `recording`, `image` e `clip`; `device`, `result`, `focus`, `zoom`, `from`, `speed`, `camera`, `shots`, `clicks` |
 | `image` | Uma imagem em tela cheia | `image`, `title`, `text` |
 | `text` | Uma frase | `title`, `text` |
+| `compare` | Antes e depois | `before` e `after`, cada um com `image` ou `text`, e `label`; `title`, `text` |
+| `list` | Itens que entram um a um | `items`, `title`, `marker` (`check`, `number`, `cross` ou `dot`) |
+| `quote` | O que alguém disse | `quote`, `author`, `role`, `image` |
 | `words` | Uma palavra por batida | `words`, `backgrounds` |
 | `end` | Chamada e endereço | `title`, `text`, `button` |
 
-Toda cena aceita `seconds`, e todas menos `words` aceitam `background`: `accent`, `dark`, `light`, `alert` ou qualquer cor, e `color` para o texto. O [`guide.md`](guide.md), que o agente lê, explica em inglês como usar bem cada uma. [`examples/locdev`](examples/locdev) é um projeto completo.
+Toda cena aceita `seconds` e `voice` (`{"file": "assets/voz.wav", "text": "O que ela diz"}`), e todas menos `words` aceitam `background`: `accent`, `dark`, `light`, `alert` ou qualquer cor, e `color` para o texto. O [`guide.md`](guide.md), que o agente lê, explica em inglês como usar bem cada uma. [`examples/locdev`](examples/locdev) é um projeto completo.
 
 **Para mudar a própria animação**, `makevid eject <projeto>` copia a página que desenha o vídeo para o projeto, como `stage.html`. Esse vídeo passa a usar a sua cópia.
 
@@ -261,6 +277,8 @@ Toda cena aceita `seconds`, e todas menos `words` aceitam `background`: `accent`
 | `makevid setup [adb] [window] [idb]` | Confere os programas e oferece instalar os que faltam. `--yes` pula a pergunta |
 | `makevid guide [tema]` | Como fazer um vídeo só pelo terminal, para agentes sem o servidor MCP (em inglês) |
 | `makevid schema` | O JSON Schema do `video.json` |
+| `makevid new <projeto> [modelo]` | Começa um vídeo por um modelo. Sem modelo, diz quais existem |
+| `makevid speak <projeto> [cena "texto"]` | Narra uma cena com uma voz do seu computador. Sem cena, lista as vozes. `--voice` escolhe uma |
 | `makevid brand <projeto> <endereço>` | Cores, fontes e logo de um site, em JSON, com um `theme` pronto para usar |
 | `makevid check <projeto> [--json]` | O que está errado, como corrigir e quanto demora para montar o vídeo |
 | `makevid preferences [add "…"\|remove <número>]` | O que você quer em todo vídeo |
@@ -281,7 +299,7 @@ makevid render makevid/examples/locdev
 
 ## Ferramentas
 
-O que o agente recebe: `guide` (como fazer um bom vídeo), `setup`, `open`, `look`, `act`, `record`, `close`, `brand` (nome, cores, fontes e logo de um site), `set_style`, `add_file`, `save_video`, `edit_video`, `get_video`, `preview`, `render`, `render_status`, `preferences` e `render_cancel`. Há também o prompt `make-video`, para clientes que listam prompts.
+O que o agente recebe: `guide` (como fazer um bom vídeo), `setup`, `open`, `look`, `act`, `record`, `close`, `brand` (nome, cores, fontes e logo de um site), `set_style`, `add_file`, `template` (modelos), `save_video`, `edit_video`, `speak` (narração), `get_video`, `preview`, `render`, `render_status`, `preferences` e `render_cancel`. Há também o prompt `make-video`, para clientes que listam prompts.
 
 ## Configurações
 

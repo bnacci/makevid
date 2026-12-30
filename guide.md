@@ -59,11 +59,16 @@ If the project's source is at hand, starting it on `localhost` with sample data 
 | Hook | `hook` | 2.5 to 3.5 | The viewer's problem or question, in 2 to 4 short lines. Not the product's name. `highlight` a line that hurts |
 | Reveal | `logo` | 2.5 to 3 | Name, and one line that says what it is. `badge` for a version |
 | Proof | 3 to 6 `screen` | 2.5 to 4 each | One idea each: a title of one or two words and one line of support |
+| Contrast | `compare` | 3 to 5 | Two pictures of the same screen, or two true numbers. The strongest proof when something improved |
+| Points | `list` | 3 to 6 | Two to six short items that enter one by one: steps, what is included. Not a replacement for showing it |
+| Trust | `quote` | 4 to 6 | Real words of a real person, that the user gave or that are public on the site. Never written by you |
 | Rhythm | `words` | 0.5 per word | Three short words that sum it up. Optional |
 | Closing | `end` | 4 to 6 | What to do now, and the address, still long enough to read |
 
 - Let one screen answer the hook. "The webhook failed. Now what?" is answered by the scene where it is sent again.
 - Titles are verbs or things: "Search", "Share", "On your phone". The support line says the benefit and must be true of what is on screen.
+- `template` has a structure for launches, before and after, tutorials, profiles, testimonials and tips. Use it when the request is one of these, and change what does not suit the product.
+- For Reels, TikTok or Shorts, `safe: "reels"`: nothing falls under their buttons and caption.
 - No superlatives, invented numbers or testimonials. No store badge, "available now" or price unless you saw that it is so.
 - `text` scenes are for something that cannot be shown. One at most, usually.
 - This is a starting point. If the user wants something else (a tutorial, only screens, no hook, a 10 s teaser, a 16:9 video for a site), change the parts.
@@ -77,7 +82,24 @@ If the project's source is at hand, starting it on `localhost` with sample data 
 - `background` alternates between scenes; the cut opens in the colour of the next one, so neighbours should differ. If the app is dark, a light or accent background makes it stand out, and the reverse.
 - `backdrop: "code"` with real `snippets` suits developer tools; `shapes` suits everything else.
 - `pointer` can be the product's mascot instead of the arrow.
-- `music.style`: `drive` for tools and technology, `bright` for consumer products, `calm` for health, finance or luxury. `seed` changes the tune. Music by others only if the user has the right to it.
+- `music.style`: `drive` for tools and technology, `bright` for consumer products, `calm` for health, finance or luxury, `lofi` for tutorials and everyday content, `piano` for people and stories. `energy`, from 0 to 1, is how much happens: "more excitement" is a higher one. `seed` changes the tune. Music by others only if the user has the right to it.
+
+## Voice and captions
+
+Both are the user's choice. **Never add either without being asked.** You may suggest them once, in one sentence, when you show the first preview, with your honest opinion on whether they would help this video: "It works in silence. A voice would help to explain the second step; do you want narration, captions, both or neither?" If they do not answer that, go on without.
+
+If they want a voice, you take care of it:
+
+1. Write what it says, scene by scene: one short sentence each, in the words of who speaks, not a reading of the titles. About 2.5 words per second. Show it to the user if they care about the words.
+2. Make the audio, in this order:
+   - a recording of the user, if they offer one;
+   - a text-to-speech tool that you already have, or a service the user already uses: make the files, then `add_file`;
+   - `speak`, with the computer's own voices: free and private, but simple, and on Linux robotic. Say so;
+   - if none is good enough, look for one, and propose it: name, price, what it installs and that the text goes to it. Wait for a yes before installing, creating an account or paying. Never imitate a real person's voice without their permission.
+3. One file per scene, in `voice: {"file", "text"}`, with `text` exactly as it is said. `speak` does this by itself. Leave `seconds` out: the scene lasts as long as the voice. The music goes down while it speaks.
+4. You cannot hear it. Ask the user to listen to it, names and numbers above all, before posting.
+
+If they want captions, set `captions: "highlight"`, which marks the word being said, or `"plain"`. They follow the pauses of the voice, so they are close but not exact to the millisecond; with an `.srt` in `voice.captions` they are. Captions need a voice: without one, the titles already say it.
 
 ## video.json
 

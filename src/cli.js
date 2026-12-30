@@ -22,6 +22,11 @@ const HELP = `makevid: promo videos of your website or app, made by your AI agen
                                      the MCP server. Agents: start here
   makevid schema                     the JSON Schema of video.json
   makevid brand <project> <address>  colours, fonts and logo of a website, as JSON
+  makevid new <project> [template]   starts a video.json; without a template, says
+                                     which ones there are
+  makevid speak <project> [scene "text"] [--voice name]
+                                     narrates a scene with a voice of this
+                                     computer; without a scene, lists the voices
   makevid preferences [add|remove]   what you want in every video
   makevid check <project> [--json]   what is wrong and how to fix it, and how long
                                      the render takes
@@ -72,6 +77,31 @@ try {
     else if (name === "remove" && value) forget(Number(value));
     else if (name) throw new Error('Use: makevid preferences, makevid preferences add "Calm music" or makevid preferences remove 1');
     console.log(numbered(preferences()));
+  } else if (command === "new") {
+    const {brief, catalogue, TEMPLATES} = await import("./templates.js"), {projectDir, save} = await import("./spec.js");
+    if (!name || !value) console.log(`${catalogue()}\n\nUse: makevid new <project> <template>`);
+    else {
+      if (!Object.hasOwn(TEMPLATES, value)) throw new Error(`There is no template "${value}". Templates: ${Object.keys(TEMPLATES).join(", ")}`);
+      const dir = /[\\/]/.test(name) ? resolve(name) : projectDir(name), path = join(dir, "video.json");
+      if (existsSync(path)) throw new Error(`${path} already exists: choose another name`);
+      save(dir, TEMPLATES[value].video);
+      console.log(`${path}\n\n${brief(value)}`);
+    }
+  } else if (command === "speak") {
+    const {speak, voices} = await import("./speak.js"), {load, projectDir, save} = await import("./spec.js"), rest = process.argv.slice(3), v = rest.indexOf("--voice"), [voice] = v < 0 ? [] : rest.splice(v, 2).slice(1);
+    const [project, scene, ...said] = rest;
+    if (!project) throw new Error('Use: makevid speak <project> <scene> "What to say"');
+    const dir = existsSync(join(resolve(project), "video.json")) ? resolve(project) : projectDir(project), {language = "en"} = load(dir);
+    if (scene === undefined) for (const x of await voices()) console.log(`${x.language}\t${x.name}`);
+    else {
+      const video = JSON.parse(readFileSync(join(dir, "video.json"), "utf8")), words = said.join(" ").trim();
+      if (!/^\d+$/.test(scene) || !video.scenes[scene]) throw new Error(`There is no scene ${scene}; they go from 0 to ${video.scenes.length - 1}`);
+      if (!words) throw new Error("Say what the voice should read");
+      const file = `assets/voice-${scene}-${Date.now().toString(36)}.wav`, used = await speak(words, join(dir, file), {language, voice});
+      video.scenes[scene].voice = {file, text: words};
+      save(dir, video);
+      console.log(`${join(dir, file)}\nVoice: ${used.name} (${used.language}), now in scene ${scene}. Listen to it; for a better one, put the file of another program in voice.file`);
+    }
   } else if (command === "brand") {
     if (!name || !value) throw new Error("Use: makevid brand <project> <address>");
     const {projectDir} = await import("./spec.js"), {openWeb} = await import("./drivers/web.js");

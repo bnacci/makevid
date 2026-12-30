@@ -15,7 +15,7 @@ Answer in one line each. What the user said comes first; the product answers the
 
 | Goes to | `format` | Length that works |
 | --- | --- | --- |
-| Reels, TikTok, Shorts, Stories | `vertical` | 15 to 30 s; the hook has to work in the first 2 |
+| Reels, TikTok, Shorts, Stories | `vertical`, with `safe: "reels"` | 15 to 30 s; the hook has to work in the first 2 |
 | Feed, WhatsApp | `square` or `vertical` | 15 to 30 s |
 | YouTube, a site, a pitch | `horizontal` | 30 to 60 s |
 
@@ -41,7 +41,7 @@ Answer in one line each. What the user said comes first; the product answers the
 ## Rhythm and sound
 
 - Cuts already fall on the beat. Vary the lengths: short proof, short proof, then the one that matters a little longer.
-- `drive`, `bright` or `calm` follows the product's mood, not yours. Typing, clicks, `result` and cuts make their own sounds; one `result: "success"` at the right moment is worth more than five.
+- `drive`, `bright`, `calm`, `lofi` or `piano` follows the product's mood, not yours. Typing, clicks, `result` and cuts make their own sounds; one `result: "success"` at the right moment is worth more than five.
 
 ## Beginning and end
 

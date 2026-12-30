@@ -15,6 +15,8 @@ import {plan, render, sheet} from "./render.js";
 import {colour, edit, explain, file, hex, home, Name, projectDir, recordings, save, Video} from "./spec.js";
 import {bring, chosen, font, isFont, keep} from "./style.js";
 import {forecast} from "./estimate.js";
+import {speak, voices} from "./speak.js";
+import {brief, catalogue, TEMPLATES} from "./templates.js";
 import {contrast} from "./timeline.js";
 import {check, missing, probe} from "./tools.js";
 
@@ -221,6 +223,27 @@ export function createServer() {
     // A video that cannot be built is not kept.
     try { return `Saved. Look at it with preview.\n${await summary(name)}`; } catch (error) { if (before) writeFileSync(path, before); throw error; }
   };
+
+  tool("template", "Starting points for common videos: launch, before-after, tutorial, profile, testimonial, tips. Without a name, says when each fits. With one, gives its video.json, what each scene is for and what it needs. Fill it in with what is true of the product and use save_video.", {
+    name: z.enum(Object.keys(TEMPLATES)).optional(),
+  }, async ({name}) => (name ? [text(brief(name)), text(TEMPLATES[name].video)] : catalogue()), {readOnly: true, parallel: true});
+
+  tool("speak", "Narrates scenes with a voice of this computer (macOS, Windows, or espeak-ng on Linux), and puts it in the video. Only if the user wants narration. These voices are simple: if you have a better text-to-speech tool, or the user has one, make the audio with it, bring it with add_file and name it in the scene's voice. Without scenes, lists the voices. It never adds captions.", {
+    project, scenes: z.array(z.strictObject({scene: z.number().int().min(0).describe("Number of the scene, from 0"), text: z.string().min(1).max(600).describe("What to say, written as it is spoken: numbers and names as they sound")})).min(1).max(30).optional(),
+    voice: z.string().max(100).optional().describe("Name of the voice. Default: one that speaks the video's language"),
+  }, async a => {
+    const dir = projectDir(a.project), path = join(dir, "video.json"), video = existsSync(path) ? JSON.parse(readFileSync(path, "utf8")) : null, language = video?.language ?? "en";
+    if (!a.scenes) { const list = await voices(); return {language, voices: list.filter(v => v.language.toLowerCase().startsWith(language.slice(0, 2).toLowerCase())), languages: [...new Set(list.map(v => v.language))]}; }
+    if (!video) throw new Error("Save the video first: the voices go in its scenes");
+    for (const {scene} of a.scenes) if (!video.scenes[scene]) throw new Error(`There is no scene ${scene}; they go from 0 to ${video.scenes.length - 1}`);
+    let used;
+    for (const {scene, text: words} of a.scenes) {
+      const name = `assets/voice-${scene}-${Date.now().toString(36)}.wav`;
+      used = await speak(words, join(dir, name), {language, voice: a.voice});
+      video.scenes[scene].voice = {file: name, text: words};
+    }
+    return `Voice: ${used.name} (${used.language}). You cannot hear it: ask the user to listen before posting. A scene without seconds lasts as long as its voice.\n${await saved(a.project, video)}`;
+  }, {needs: () => ["ffmpeg"]});
 
   tool("save_video", "Writes the project's video.json, whole. For small changes use edit_video.", {project, video: Video}, a => saved(a.project, a.video));
 

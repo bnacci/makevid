@@ -7,11 +7,16 @@ import {join} from "node:path";
 import {after, test} from "node:test";
 import {fileURLToPath} from "node:url";
 import {estimate, learn} from "../src/estimate.js";
+import {ffmpegPath} from "../src/tools.js";
 import {connect} from "./client.js";
+
+// Outside this home, which has no programs.
+const ffmpeg = await ffmpegPath();
 
 const home = mkdtempSync(join(tmpdir(), "makevid-cli-")), dir = join(home, "acme"), root = fileURLToPath(new URL("..", import.meta.url));
 after(() => rmSync(home, {recursive: true, force: true, maxRetries: 5}));
-const makevid = (...args) => new Promise(done => execFile(process.execPath, [join(root, "src/cli.js"), ...args], {env: {...process.env, MAKEVID_HOME: home}}, (error, out, err) => done({code: error?.code ?? 0, out, err})));
+const makevid = (...args) => run(args, {MAKEVID_FFMPEG: ffmpeg});
+const run = (args, env) => new Promise(done => execFile(process.execPath, [join(root, "src/cli.js"), ...args], {env: {...process.env, MAKEVID_HOME: home, ...env}}, (error, out, err) => done({code: error?.code ?? 0, out, err})));
 const write = data => { mkdirSync(join(dir, "assets"), {recursive: true}); writeFileSync(join(dir, "video.json"), typeof data === "string" ? data : JSON.stringify(data)); };
 const check = async () => { const {code, out} = await makevid("check", "acme", "--json"); return {code, ...JSON.parse(out)}; };
 
@@ -46,6 +51,23 @@ test("check says what stops a video", async () => {
   assert.match((await makevid("check", "acme")).out, /^error: scenes\[0\]/);
   rmSync(join(dir, "video.json"));
   assert.equal((await check()).problems[0].code, "missing-file");
+});
+
+test("without ffmpeg, that is what it says", async () => {
+  write({scenes: [{type: "image", image: "assets/a.png"}]});
+  copyFileSync(join(root, "branding/makevid-icon-128.png"), join(dir, "assets/a.png"));
+  const {code, err} = await run(["check", "acme"], {MAKEVID_FFMPEG: "", PATH: "", Path: ""});
+  assert.equal(code, 1);
+  assert.match(err, /ffmpeg[\s\S]*makevid setup/);
+  assert.doesNotMatch(err, /not an image/);
+});
+
+test("a template starts a video, and never replaces one", async () => {
+  assert.match((await makevid("new")).out, /before-after: /);
+  assert.match((await makevid("new", "fresh", "launch")).out, /\[0\] hook: /);
+  assert.equal(JSON.parse(readFileSync(join(home, "fresh/video.json"), "utf8")).scenes[0].type, "hook");
+  assert.match((await makevid("new", "fresh", "tips")).err, /already exists/);
+  assert.match((await makevid("new", "other", "nothing")).err, /Templates: launch/);
 });
 
 test("the estimate learns from this computer", () => {

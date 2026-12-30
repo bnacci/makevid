@@ -19,6 +19,7 @@ The [Community edition](claude-directory.md) of the plugin is only instructions:
 - Videos, in `~/makevid`. Logins of filmed sites, in `~/makevid/.profiles`: treat that folder as a password.
 - Your preferences, in `~/makevid/preferences.md`: only what you said holds for every video. How fast this computer renders, in `~/makevid/.speed.json`. Neither leaves with a project; the preferences are read by your agent.
 - `makevid install`, `agents` and `doctor` read the agents' configuration files, and only look at the entries called or running makevid. Values of other servers are never shown. As those files can have keys, the copies made before a change can be read only by you.
+- `speak` uses the voices of your system, on your computer. If you and the agent choose another text-to-speech service, that service receives the text, under its own terms.
 - Password fields are not recorded. The rest of the screen is: use sample data, or ask for something to be hidden, and look at the preview before posting.
 
 ## An agent using your product

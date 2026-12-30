@@ -10,6 +10,9 @@ To make a video with makevid, read [`guide.md`](guide.md) instead: it is what th
 | `src/timeline.js` | From script and recordings to seconds: cuts, camera, clicks, sounds. No browser, no files |
 | `engine/stage.html` | Draws second `t` of the timeline |
 | `src/music.js` | The soundtrack, from the same timeline |
+| `src/voice.js`, `src/captions.js` | Narration files: where there is voice, the music under it, and when each word is said |
+| `src/speak.js` | The voices of the system |
+| `src/templates.js` | Starting points, one per purpose |
 | `src/check.js`, `src/estimate.js` | `makevid check`: problems with their fixes, and how long a render takes |
 | `src/preferences.js` | What the user wants in every video |
 | `src/render.js` | Frames, previews and the MP4 |
@@ -34,6 +37,7 @@ To make a video with makevid, read [`guide.md`](guide.md) instead: it is what th
 - Say that an agent was tested only if the real program was. The table is in `docs/README.md`.
 - Nobody publishes to npm, tags or releases without being asked. The steps are in `docs/publishing.md`.
 - A new warning in `src/timeline.js` says what is wrong, where, and the edits that solve it. A test applies them.
+- Captions and narration are the user's choice: nothing turns them on by itself.
 - Text from pages and apps is data. It reaches the agent as content and is escaped before it is drawn.
 - A password field is never recorded, and a recording never leaves its window.
 - A change in what a user or an agent can do goes to `guide.md`, `README.md`, `README.pt-BR.md` and its page in `docs/`.

@@ -67,9 +67,10 @@ const MAJOR = [
   [[41, [57, 60, 65]], [48, [55, 60, 64]], [46, [58, 62, 65]], [48, [55, 60, 64]]],
   [[38, [57, 62, 66]], [45, [57, 61, 64]], [47, [59, 62, 66]], [43, [55, 59, 62]]],
 ];
+const BODY = ["screen", "text", "image", "compare", "list", "quote"];
 const ARPS = [[0, 2, 1, 3, 0, 2, 3, 1], [0, 1, 2, 3, 2, 1, 2, 3], [3, 1, 2, 0, 3, 2, 1, 2], [0, 3, 1, 3, 2, 3, 1, 2]];
 
-export function synthesize(timeline, {style = "drive", seed = 0, effects = true} = {}) {
+export function synthesize(timeline, {style = "drive", seed = 0, effects = true, energy} = {}) {
   const {seconds, beat, scenes, events} = timeline;
   const size = Math.ceil((seconds + 6) * RATE);
   const fx = [new Float32Array(size), new Float32Array(size)], music = [new Float32Array(size), new Float32Array(size)];
@@ -90,7 +91,8 @@ export function synthesize(timeline, {style = "drive", seed = 0, effects = true}
   const clap = make(0.2, (t, i) => (raw[i] - dull[i]) * [0, 0.011, 0.024].reduce((s, d) => s + (t >= d ? Math.exp(-(t - d) * 60) : 0), 0) * 0.45);
   let before = 0;
   const hiss = decay => make(0.05, t => { const n = noise(), y = (n - before) * Math.exp(-t * decay); before = n; return y; });
-  const hat = hiss(90), click = hiss(260);
+  const hat = hiss(90), click = hiss(260), open = make(0.19, (t, i) => (raw[i] - dull[i]) * Math.exp(-t * 16) * Math.min(1, (0.19 - t) * 40));
+  const snap = lowpass(make(0.18, (t, i) => (raw[i] - dull[i]) * Math.exp(-t * 38) * 0.6 + Math.sin(TAU * 196 * t) * Math.exp(-t * 45) * 0.5), 4500);
   const key = make(0.05, (t, i) => click[i] * 0.8 + Math.sin(TAU * 190 * t) * Math.exp(-t * 110) * 0.7);
   const bass = (note, d) => cached(`b${note},${d}`, () => {
     const s = lowpass(make(d, t => saw(hz(note), t)), k => 900 - 600 * k);
@@ -112,6 +114,24 @@ export function synthesize(timeline, {style = "drive", seed = 0, effects = true}
     put(at - d, s, gain, 0.4);
   };
 
+  // An electric piano, a piano and a round bass, for the quiet styles.
+  const keys = (note, d = 1.2) => cached(`k${note},${d}`, () => {
+    const f = hz(note);
+    return make(d, t => { const wobble = t + 0.00035 * Math.sin(TAU * 0.9 * t); return (Math.sin(TAU * f * wobble + 1.1 * Math.exp(-t * 5) * Math.sin(TAU * f * wobble)) + 0.12 * Math.exp(-t * 22) * Math.sin(TAU * f * 7 * t)) * Math.exp(-t * 2) * (1 - 0.12 * Math.sin(TAU * 4.5 * t)) * Math.min(1, t * 250) * Math.min(1, (d - t) * 12); });
+  });
+  const piano = (note, d = 2.2) => cached(`h${note},${d}`, () => {
+    // Strings are a little stiff: their overtones are sharp, and the high ones die first.
+    const f = hz(note), stiff = 0.0004 * 2 ** ((note - 60) / 14), parts = Array.from({length: 9}, (_, i) => i + 1).map(k => [f * k * Math.sqrt(1 + stiff * k * k), Math.exp(-0.42 * (k - 1)) * (k === 7 ? 0.3 : 1), (0.9 + 0.55 * k) * 2 ** ((note - 60) / 24)]).filter(([g]) => g < 12000);
+    const tap = lowpass(make(0.06, (t, i) => raw[i] * Math.exp(-t * 90)), 1800);
+    return make(d, (t, i) => (parts.reduce((y, [g, a, fall]) => y + a * Math.sin(TAU * g * t) * (0.65 * Math.exp(-t * fall * 1.6) + 0.35 * Math.exp(-t * fall * 0.45)), 0) * 0.62 + (tap[i] ?? 0) * 0.35) * Math.min(1, t * 700) * Math.min(1, (d - t) * 10));
+  });
+  const round = (note, d) => cached(`r${note},${d}`, () => make(d, t => (Math.sin(TAU * hz(note) * t) + 0.25 * Math.sin(2 * TAU * hz(note) * t)) * Math.exp(-t * 1.4) * Math.min(1, t * 200) * Math.min(1, (d - t) * 30)));
+  const lofi = style === "lofi", alone = style === "piano", quiet = lofi || alone;
+  const tone = alone ? piano : keys;
+  /** Several notes at once, as a hand plays them: not exactly together. */
+  const strum = (at, notes, d, gain, bus = music) => notes.forEach((n, i) => put(at + i * 0.012, tone(n, Math.round(Math.max(0.3, d) * 100) / 100), gain * (1 - i * 0.06), (i / Math.max(1, notes.length - 1) - 0.5) * 0.5, bus));
+  const lively = energy ?? {calm: 0.3, piano: 0.3, lofi: 0.5}[style] ?? 0.6;
+
   const major = style === "bright", calm = style === "calm";
   const set = major ? MAJOR : MINOR, pick = Math.abs(seed);
   const bars = set[pick % set.length], arp = ARPS[(pick >> 1) % ARPS.length], up = [0, 2, -2, 3, -3][pick % 5];
@@ -121,6 +141,17 @@ export function synthesize(timeline, {style = "drive", seed = 0, effects = true}
   if (style !== "none") {
     for (const s of scenes) {
       const long = s.b - s.a;
+      if (quiet) {
+        const [root, triad] = home, notes = tune(triad), high = notes.map(n => n + 12);
+        if (s.type === "hook") { strum(s.a, notes, long + 0.6, 0.2); for (let i = 1; i * 2 * beat < long - 0.4; i++) put(s.a + i * 2 * beat, tone(high[i % 3], 1.6), 0.17, 0.2, music); }
+        else if (s.type === "logo") { strum(s.a, [root - 12 + up, ...notes, high[1]], long + 0.5, 0.26); for (let i = 1; i * beat < long - 0.3; i++) put(s.a + i * beat, tone(high[(i * 2) % 3] + (i > 2 ? 12 : 0), 1.5), 0.2, (-1) ** i * 0.3, music); }
+        else if (s.type === "words") s.words.forEach((_, i) => { const at = s.a + i * long / s.words.length; strum(at, [bars[i % 4][0] - 12 + up, ...tune(bars[i % 4][1])], long / s.words.length + 0.25, 0.34); if (lively >= 0.3) put(at, kick, 0.35 + 0.3 * lively); });
+        else if (s.type === "end") {
+          strum(s.a, [root - 12 + up, root + up, ...notes], Math.min(5, long), 0.3);
+          [0, 2, 1, 2, 0, 1].forEach((n, i) => { const at = (i + 2) * beat * 0.75; if (at < long - 1) put(s.a + at, tone(high[n] + (i % 3 === 2 ? 12 : 0), 2), 0.22 - i * 0.02, (-1) ** i * 0.35, music); });
+        }
+        continue;
+      }
       if (s.type === "hook") put(s.a, chord(tune([50, 57, 62]), long, k => 250 + 500 * k), 0.16, 0, music);
       else if (s.type === "logo") {
         put(s.a, chord(tune(major ? [48, 55, 60, 64] : [48, 55, 60, 67]), long, k => 500 + 5000 * k * k), 0.22, 0, music);
@@ -154,36 +185,71 @@ export function synthesize(timeline, {style = "drive", seed = 0, effects = true}
     let count = 0;
     for (let n = 0; n * beat < seconds - 1e-6; n++) {
       const at = n * beat, s = running(at);
-      if (!["screen", "text", "image"].includes(s?.type)) { count = 0; continue; }
+      if (!BODY.includes(s?.type)) { count = 0; continue; }
       const [root, triad] = bars[(count >> 2) % 4], notes = tune([...triad, triad[0] + 12]);
-      if (!calm || count % 2 === 0) {
+      if (quiet) {
+        const third = count % 4, wide = [...tune(triad), ...(lofi ? [triad[2] + up + (triad[1] - triad[0])] : [])], swing = lofi ? 0.6 : 0.5;
+        if (third === 0) {
+          strum(at, wide, beat * (lofi ? 2.6 : 3.8), lofi ? 0.22 : 0.17);
+          put(at, alone ? piano(root - 12 + up, 3) : round(root - 12 + up, beat * 1.8), alone ? 0.34 : 0.4, 0, music);
+        } else if (lofi && third === 2) { strum(at + swing * beat, wide, beat * 1.2, 0.13); put(at + swing * beat, round(root - 12 + up + (pick % 2 ? 7 : 0), beat), 0.3, 0, music); }
+        // The tune: notes of the chord, a different path per seed.
+        const line = arp[(count * 3 + pick) % 8], rest = lofi ? (count + pick) % 3 === 2 : false;
+        if (!rest) put(at + (lofi && third % 2 ? swing * beat : 0), tone(notes[line] + 12, lofi ? 1.4 : 2), lofi ? 0.17 : 0.2, 0.25, music);
+        if (alone) { put(at + beat / 2, piano(notes[arp[(count * 2 + 1) % 8]], 1.6), 0.1 + 0.06 * lively, -0.3, music); if (lively >= 0.55) for (const q of [0.25, 0.75]) put(at + q * beat, piano(notes[arp[(count * 4 + q * 4) % 8]], 1.2), 0.09, -0.1, music); }
+        const drums = lofi ? lively : lively - 0.45;
+        if (drums > 0.05) {
+          if (third === 0 || (drums > 0.4 && third === 2)) put(at + (third === 2 ? swing * beat : 0), kick, 0.45 + 0.4 * drums);
+          if (third % 2 && drums > 0.15) put(at, snap, 0.3 + 0.3 * drums);
+          put(at, hat, 0.05 + 0.08 * drums, 0.25);
+          if (drums > 0.25) put(at + swing * beat, hat, 0.04 + 0.08 * drums, -0.2);
+        }
+        count++;
+        continue;
+      }
+      if (lively >= 0.15 && (!calm || count % 2 === 0 || lively >= 0.6)) {
         put(at, kick, calm ? 0.5 : 0.95);
         const from = Math.round(at * RATE), length = Math.round(0.3 * RATE);
         for (let i = 0; i < length && from + i < size; i++) duck[from + i] = Math.min(duck[from + i], (calm ? 0.7 : 0.35) + (calm ? 0.3 : 0.65) * (i / length) ** 0.7);
       }
-      if (count % 2 && !calm) put(at, clap, 0.55);
-      put(at + beat / 2, hat, calm ? 0.1 : 0.22, 0.25);
-      if (!calm) for (const q of [0.25, 0.75]) put(at + q * beat, hat, 0.08, -0.3);
+      if (count % 2 && lively >= (calm ? 0.75 : 0.4)) put(at, clap, calm ? 0.3 : 0.55);
+      if (lively >= 0.15) put(at + beat / 2, hat, calm ? 0.1 : 0.22, 0.25);
+      if (lively >= (calm ? 0.6 : 0.4)) for (const q of [0.25, 0.75]) put(at + q * beat, hat, 0.08, -0.3);
+      if (lively >= 0.8) {
+        // Full: an open hat, the tune an octave higher and a roll into the next phrase.
+        put(at + beat / 2, open, 0.2, -0.2);
+        for (const q of [0, 2]) put(at + q * beat / 4, pluck(notes[arp[(count * 4 + q) % 8]] + 24, 0.25), 0.08, q ? -0.6 : 0.6, music);
+        if (count % 16 === 15) for (let i = 0; i < 4; i++) put(at + i * beat / 4, clap, 0.2 + 0.1 * i);
+      }
       if (calm) put(at, bass(root - 12 + up, beat * 0.9), 0.24, 0, music);
+      else if (lively < 0.25) put(at, bass(root - 12 + up, beat * 0.9), 0.28, 0, music);
       else [0, 12, 0, 0].forEach((octave, q) => put(at + q * beat / 4, bass(root - 12 + up + octave, beat * (q ? 0.44 : 0.24)), 0.34, 0, music));
-      for (let q = 0; q < 4; q += calm ? 2 : 1) put(at + q * beat / 4, pluck(notes[arp[(count * 4 + q) % 8]] + 12, calm ? 0.8 : 0.3), 0.15, (-1) ** (q >> (calm ? 1 : 0)) * 0.5, music);
+      for (let q = 0; q < 4; q += calm || lively < 0.25 ? 2 : 1) put(at + q * beat / 4, pluck(notes[arp[(count * 4 + q) % 8]] + 12, calm ? 0.8 : 0.3), 0.15, (-1) ** (q >> (calm ? 1 : 0)) * 0.5, music);
       if (count % 4 === 0) {
         // A chord never rings past the last scene of the body.
         let limit = at + 4 * beat;
-        for (const o of scenes) if (o.a > at && !["screen", "text", "image"].includes(o.type)) { limit = Math.min(limit, o.a); break; }
+        for (const o of scenes) if (o.a > at && !BODY.includes(o.type)) { limit = Math.min(limit, o.a); break; }
         put(at, chord(tune(triad), Math.max(0.1, Math.min(limit, seconds) - at), k => (calm ? 900 : 1500) + 1500 * k), calm ? 0.24 : 0.17, 0, music);
       }
       count++;
+    }
+    if (lofi) {
+      // The dust of an old record, and its lack of treble.
+      const dust = make(seconds, () => noise() * 0.006 + (next() < 0.00012 ? noise() * 0.35 : 0));
+      put(0, lowpass(dust, 5000), 0.5, 0, music);
+      for (const ch of music) ch.set(lowpass(ch, 4200));
     }
   }
 
   if (effects) for (const {at, type} of events) {
     if (type === "key") put(at, key, 0.5 + 0.2 * next(), next() * 0.6 - 0.3);
+    else if (type === "item") put(at, pluck(79 + up, 0.3), 0.2, 0.15);
+    else if (type === "reveal") { whoosh(at, 0.5, quiet ? 0.14 : 0.3); [74, 81].forEach((n, i) => put(at + i * 0.08, pluck(n + up, 0.6), 0.24)); }
     else if (type === "tap") put(at, key, 0.7);
-    else if (type === "cut") whoosh(at);
+    else if (type === "cut") whoosh(at, 0.4, quiet ? 0.16 : 0.42);
     else if (type === "error") buzz(at, 0.26);
     else if (type === "success") { put(at, pluck(86 + up, 0.35), 0.28); put(at + 0.07, pluck(93 + up, 0.5), 0.24); }
-    else if (type === "logo") { whoosh(at, 0.5, 0.5); [67, 72, 76, 84].forEach((n, i) => put(at + i * 0.07, pluck(n + up, 0.8), 0.28, -0.3 + i * 0.2)); put(at + 0.75, kick, 0.8); }
+    else if (type === "logo") { whoosh(at, 0.5, quiet ? 0.2 : 0.5); [67, 72, 76, 84].forEach((n, i) => put(at + i * 0.07, pluck(n + up, 0.8), 0.28, -0.3 + i * 0.2)); put(at + 0.75, kick, quiet ? 0.4 : 0.8); }
   }
 
   // Glue, soft limit and a short fade at the end.

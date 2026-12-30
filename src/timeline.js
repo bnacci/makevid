@@ -2,13 +2,20 @@
 // starts, which image is on screen, where the camera and the pointer are and
 // what makes a sound. The page only draws it and the music only plays it.
 
+import {align, fromSubtitles, group, words} from "./captions.js";
 import {hex} from "./spec.js";
 
 const LAYOUTS = {
-  vertical: {width: 1080, height: 1920, head: [70, 255, 940], title: 190, text: 48, window: [35, 620, 1010, 1130], phone: [150, 620, 780], mid: 1},
-  square: {width: 1080, height: 1080, head: [60, 60, 960], title: 120, text: 38, window: [60, 290, 960, 740], phone: [280, 290, 520], mid: 0.66},
-  horizontal: {width: 1920, height: 1080, head: [100, 0, 620], title: 130, text: 42, window: [780, 110, 1060, 860], phone: [1090, 70, 460], mid: 0.72},
+  vertical: {width: 1080, height: 1920, head: [70, 255, 940], title: 190, text: 48, window: [35, 620, 1010, 1130], phone: [150, 620, 780], mid: 1, right: 70, end: 1700, caption: [70, 1420, 940, 150]},
+  square: {width: 1080, height: 1080, head: [60, 60, 960], title: 120, text: 38, window: [60, 290, 960, 740], phone: [280, 290, 520], mid: 0.66, right: 60, end: 1020, caption: [60, 900, 960, 120]},
+  horizontal: {width: 1920, height: 1080, head: [100, 0, 620], title: 130, text: 42, window: [780, 110, 1060, 860], phone: [1090, 70, 460], mid: 0.72, right: 100, end: 970, caption: [360, 900, 1200, 120]},
 };
+// What the apps draw over a vertical video: their buttons on the right, the caption below.
+const REELS = {...LAYOUTS.vertical, head: [65, 275, 865], title: 172, window: [40, 630, 880, 890], phone: [150, 630, 640], mid: 0.84, shift: -42, right: 150, end: 1500, caption: [65, 1360, 865, 150]};
+const LABELS = {pt: ["Antes", "Depois"], es: ["Antes", "Después"], fr: ["Avant", "Après"], de: ["Vorher", "Nachher"], it: ["Prima", "Dopo"]};
+export const LEAD = 0.2, TAIL = 0.35;  // silence around a voice
+// Characters a second that are still read at ease.
+const READ = 16;
 const FRAME = 16;  // border and padding around the picture
 const clamp = (x, a, b) => Math.min(Math.max(x, a), Math.max(a, b));
 const round = x => Math.round(x * 1000) / 1000;
@@ -97,10 +104,12 @@ export function direct(recording, length, aspect, {zoom = true, focus} = {}) {
   return {shots, clicks, camera, idle};
 }
 
+const texts = (value, path) => (typeof value === "string" ? [[path, value]] : value && typeof value === "object" ? Object.entries(value).flatMap(([k, v]) => texts(v, Array.isArray(value) ? `${path}[${k}]` : `${path}.${k}`)) : []);
 const typedAt = (scene, chars) => Array.from({length: chars}, (_, i) => scene.a + scene.typing * (i + 1) / chars);
 
-export function build(video, recordings = {}, clips = {}) {
-  const layout = LAYOUTS[video.format], beat = 60 / video.bpm;
+export function build(video, recordings = {}, clips = {}, voices = {}) {
+  const reels = video.safe === "reels" && video.format === "vertical", layout = reels ? REELS : LAYOUTS[video.format];
+  const beat = 60 / (video.bpm ?? {lofi: 84, piano: 92}[video.music?.style] ?? 120), labels = LABELS[video.language?.slice(0, 2).toLowerCase()] ?? ["Before", "After"];
   const theme = {accent: "#5B5BF6", dark: "#121216", light: "#F5F3EF", alert: "#C2123E", transition: "square", ...video.theme};
   for (const key of ["accent", "dark", "light", "alert"]) theme[key] = hex(theme[key]);
   theme.backdrop ??= theme.snippets?.length ? "code" : "shapes";
@@ -111,6 +120,8 @@ export function build(video, recordings = {}, clips = {}) {
     const ink = contrast(bg, theme.light) >= Math.min(4.5, contrast(bg, theme.dark)) ? theme.light : theme.dark;
     return {bg, ink: contrast(bg, ink) < 3 ? (luminance(bg) > 0.18 ? "#000000" : "#FFFFFF") : ink};
   };
+  // Captions are the user's choice, never ours.
+  const captioned = Boolean(video.captions) && video.captions !== "none";
   const problems = [], notes = [], events = [], scenes = [];
   /** `edits` is the change that solves it, ready for edit_video. */
   const warn = (code, path, message, more) => problems.push({severity: "warning", code, path, message, ...more});
@@ -118,13 +129,12 @@ export function build(video, recordings = {}, clips = {}) {
   const enough = seconds => round(Math.min(60, Math.ceil(seconds / beat - 1e-6) * beat));
   const cycle = ["accent", "dark", "light"];
   let time = 0, screens = 0;
-  const [, , ww, wh] = layout.window;
 
   video.scenes.forEach((source, index) => {
     const at = `scenes[${index}]`, where = `${at} (${source.type})`;
     const longer = seconds => ({edits: [{path: `${at}.seconds`, value: enough(seconds)}]});
     const s = {...source, index, a: time};
-    let natural = 3, recording;
+    let natural = 3, recording, spoken;
     if (s.type === "hook") {
       natural = Math.max(2.5, s.lines.join("").length * 0.08 + 1);
       if (s.highlight >= s.lines.length) warn("no-such-line", `${at}.highlight`, `${where}: there is no line ${s.highlight} to highlight`, {suggestion: `Lines go from 0 to ${s.lines.length - 1}`, edits: [{path: `${at}.highlight`, value: s.lines.length - 1}]});
@@ -141,9 +151,30 @@ export function build(video, recordings = {}, clips = {}) {
         if (size.seconds) natural = clamp((size.seconds - (s.from ?? 0)) / (s.speed ?? 1), 1, 6);
       }
     } else if (s.type === "words") natural = beat * s.words.length;
+    else if (s.type === "compare") {
+      const kinds = [s.before, s.after].map(x => (x.image && !x.text ? "image" : x.text && !x.image ? "text" : ""));
+      if (!kinds[0] || kinds[0] !== kinds[1]) throw new Error(`${where}: before and after need an image each, or a text each`);
+      natural = 4;
+    } else if (s.type === "list") natural = 1.6 + s.items.reduce((n, x) => n + Math.max(0.6, x.length / READ), 0);
+    else if (s.type === "quote") natural = 1.4 + s.quote.length / READ;
     else if (s.type === "end") natural = 5;
     else if (s.type === "text") natural = 2 + (s.text ? 1 : 0);
+    const heard = voices[index], first = heard?.segments[0][0], needed = heard && LEAD + heard.segments.at(-1)[1] - first + TAIL;
     s.length = Math.max(1, Math.round((s.seconds ?? natural) / beat)) * beat;
+    // Never shorter than the voice, unless somebody asked for it.
+    if (heard && s.seconds === undefined && s.length < needed) s.length = Math.ceil(needed / beat - 1e-6) * beat;
+    if (heard) {
+      const seconds = Math.min(needed - LEAD - TAIL, s.length - LEAD);
+      if (s.length < needed - TAIL) warn("voice-cut", `${at}.seconds`, `${where}: the voice needs ${round(needed)} s and the scene has ${round(s.length)} s, so its end is cut`, {suggestion: `Give it ${enough(needed)} s, or leave seconds out`, ...longer(needed)});
+      const {text} = s.voice, told = heard.cues ? fromSubtitles(heard.cues, video.language) : text ? align(words(text, video.language), heard.segments) : [];
+      s.voice = {file: s.voice.file, at: time + LEAD, skip: first, seconds, level: heard.level};
+      if (!told.length && captioned) warn("no-captions", `${at}.voice.text`, `${where}: the voice has no text, so there is nothing to put in the captions`, {suggestion: "Write in voice.text exactly what it says, or give an .srt in voice.captions"});
+      const pace = text && !heard.cues && text.length / heard.segments.reduce((n, [a, b]) => n + b - a, 0);
+      if (pace > 32 || pace && pace < 5) warn("voice-text", `${at}.voice.text`, `${where}: the text has ${text.length} characters for ${round(needed - LEAD - TAIL)} s of voice, so it does not seem to be what the file says`, {suggestion: "Check that it is the whole text and the right file"});
+      const shift = LEAD - first, move = x => ({...x, from: round(Math.max(0, x.from + shift)), to: round(Math.min(s.length, x.to + shift))});
+      spoken = told.map(move);
+      if (told.length && captioned) s.captions = group(told, reels ? 22 : video.format === "horizontal" ? 40 : 24).map(g => ({...move(g), words: g.words.map(move)})).filter(g => g.from < s.length);
+    }
     if (s.seconds && Math.abs(s.seconds - s.length) > 0.01) notes.push({code: "on-the-beat", path: `${at}.seconds`, message: `${where}: ${s.seconds} s became ${round(s.length)} s, to cut on the beat`});
     s.b = time + s.length;
 
@@ -161,6 +192,33 @@ export function build(video, recordings = {}, clips = {}) {
       if (through) events.push({at: s.keys[through - 1], type: "error"});
       if (s.keys.length / s.typing > 18) warn("too-fast", `${at}.lines`, `${where}: ${s.keys.length} characters in ${round(s.typing)} s is hard to follow`, {suggestion: `Give it ${enough(s.keys.length / 18 + 0.9)} s, or cut it to ${Math.floor(s.typing * 18)} characters`, ...longer(s.keys.length / 18 + 0.9)});
     }
+    // A voice says it by itself: reading fast is only a problem in silence.
+    const unread = (letters, room, path, what, extra) => { if (letters / room > READ * 1.4) warn("too-fast", path, `${where}: ${letters} characters in ${round(room)} s is hard to read`, {suggestion: `Give it ${enough(letters / READ + extra)} s, or shorten ${what}`, ...longer(letters / READ + extra)}); };
+    if (s.type === "compare") {
+      for (const [i, key] of ["before", "after"].entries()) s[key] = {...s[key], label: s[key].label ?? labels[i], ...(clips[s[key].image] && {width: clips[s[key].image].width, height: clips[s[key].image].height})};
+      const start = s.length * 0.36;
+      s.sweep = [start, start + Math.min(1.1, s.length * 0.3)];
+      events.push({at: s.a + (s.before.image ? s.sweep[1] : start + 0.1), type: "reveal"});
+      if (s.before.width && Math.abs(Math.log(s.before.width / s.before.height / (s.after.width / s.after.height))) > 0.06) warn("different-shapes", `${at}.before.image`, `${where}: the two pictures do not have the same proportions, so they will not match`, {suggestion: "Take both with the same window or crop them alike"});
+      if (s.length < 2.5) warn("too-short", `${at}.seconds`, `${where}: under 2.5 s there is no time to see both sides`, {suggestion: `Give it ${enough(4)} s`, ...longer(4)});
+    }
+    if (s.type === "list") {
+      const from = Math.min(beat, 0.7), room = s.length - from - Math.min(1, s.length * 0.25), half = beat / 2;
+      const step = Math.max(0.2, Math.min(1.6, room / (s.items.length - 1)));
+      // On half a beat, when they fit so.
+      const paced = step >= half ? Math.floor(step / half + 1e-6) * half : step;
+      s.enters = s.items.map((_, i) => round(from + i * paced));
+      if (spoken) {
+        // When the voice names every item, each one enters with its word.
+        const plain = x => x.toLowerCase().normalize("NFD").replace(/[^\p{L}\p{N}]/gu, ""), times = [];
+        let k = 0;
+        for (const item of s.items) { const first = plain(item.split(" ")[0]), i = spoken.findIndex((w, i) => i >= k && plain(w.text) === first); if (i < 0) break; times.push(round(Math.max(0, spoken[i].from - 0.1))); k = i + 1; }
+        if (times.length === s.items.length && times.at(-1) < s.length - 0.4) s.enters = times;
+      }
+      s.enters.forEach(x => events.push({at: s.a + x, type: "item"}));
+      if (!heard) unread(s.items.join("").length + (s.title?.length ?? 0), s.length - 0.4, `${at}.items`, "the items", 1);
+    }
+    if (s.type === "quote" && !heard) unread(s.quote.length, s.length - 0.4, `${at}.quote`, "the quote to its strongest sentence, without changing the words", 0.8);
     if (s.type === "logo") events.push({at: s.a, type: "logo"});
     if (s.type === "end") {
       events.push({at: s.a, type: "end"});
@@ -172,6 +230,10 @@ export function build(video, recordings = {}, clips = {}) {
       s.source = {width: recording.width, height: recording.height, images: recording.steps.filter(step => step.image).map(step => step.image),
         moves: recording.steps.filter(step => step.image).map(step => (step.scroll ? {by: step.scroll, pinned: step.pinned ?? 0} : null))};
       const phone = s.device === "phone";
+      // The captions stay under the window, not over it.
+      s.window = [...layout.window];
+      if (s.captions && !phone) s.window[3] = Math.min(s.window[3], layout.caption[1] - 24 - s.window[1]);
+      const [, , ww, wh] = s.window;
       const aspect = phone ? recording.width / recording.height : (ww - FRAME * 2) / (wh - FRAME * 2);
       const auto = direct(recording, s.length, aspect, {zoom: s.zoom ?? !phone, focus: s.focus});
       const images = s.source.images.length;
@@ -196,17 +258,21 @@ export function build(video, recordings = {}, clips = {}) {
     const after = scenes[i + 1]?.bg;
     if (s.type === "words" && !s.backgrounds && s.colours.at(-1).bg === after) s.colours[s.colours.length - 1] = paint(cycle.find(c => theme[c] !== after && theme[c] !== s.colours.at(-2)?.bg), "accent");
   });
+  if (video.safe && !reels) notes.push({code: "not-vertical", path: "safe", message: "safe only changes vertical videos"});
   const needsLogo = scenes.some(s => s.type === "logo" || s.type === "end");
   if (needsLogo && !theme.logo) warn("no-logo", "theme.logo", "theme.logo is not set: the logo and end scenes only show text", {suggestion: "Put an SVG or a large PNG in the project's assets and name it there"});
   if (scenes.at(-1).type !== "end") warn("no-end", `scenes[${scenes.length}]`, "The video does not finish with an end scene, so nothing says where to go", {suggestion: "Add one with title, and the address in button"});
   if (time > 90) warn("too-long", "scenes", `${round(time)} s is long for a promo; 20 to 40 s keeps people watching`, {suggestion: `Remove about ${Math.ceil(time - 40)} s, starting with the scenes that prove the least`});
+  for (const [path, text] of texts(video.scenes, "scenes")) if (/<[^<>]+>/.test(text)) warn("placeholder", path, `${path}: "${text}" still has a part of the template to fill in`, {suggestion: "Write what is true of this product"});
   events.sort((a, b) => a.at - b.at);
-  return {seconds: round(time), fps: video.fps, beat, format: video.format, language: video.language, layout, theme, scenes, events, problems, notes};
+  return {seconds: round(time), fps: video.fps, beat, format: video.format, language: video.language, captions: video.captions, layout, theme, scenes, events, problems, notes};
 }
 
 /** Moments worth looking at: every scene once settled, and its result. */
 export const moments = timeline => timeline.scenes.flatMap(s =>
   s.type === "words" ? s.words.map((_, i) => s.a + (i + 0.6) * s.length / s.words.length)
     : s.type === "hook" ? [s.a + s.length * 0.72]
+    : s.type === "compare" ? [s.a + s.sweep[0] * 0.85, s.a + s.length * 0.92]
+    : s.type === "list" ? [s.a + s.length * 0.92]
     : s.type === "screen" && s.clicks.length ? [s.a + s.clicks[0][0] - 0.02, s.a + s.length * 0.9]
     : [s.a + s.length * 0.75]).map(round);

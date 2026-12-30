@@ -10,8 +10,10 @@ The script of a video as makevid reads it. Unknown fields are refused, so use on
 | `title` | text, up to 80 characters |  |
 | `language` | text, up to 12 characters | Language of the texts, such as pt-BR |
 | `format` | vertical, square, horizontal. Default vertical | 1080x1920 (Reels, Stories, TikTok, Shorts), 1080x1080 or 1920x1080 |
-| `bpm` | 70 to 160. Default 120 | Cuts fall on the beat |
+| `bpm` | 70 to 160 | Cuts fall on the beat. Default 120; 84 for lofi and 92 for piano |
 | `fps` | 24, 25, 30, 60. Default 30 |  |
+| `safe` | reels | reels: keeps texts and pictures away from the buttons and the caption that Reels, TikTok and Shorts put over a vertical video |
+| `captions` | highlight, plain, none | The text of the voices on screen. Only if the user asked for captions. highlight marks the word being said. Default none |
 
 ## theme
 
@@ -31,18 +33,20 @@ The script of a video as makevid reads it. Unknown fields are refused, so use on
 
 | Field | Value | What it is |
 | --- | --- | --- |
-| `style` | drive, bright, calm, none | drive: minor, four on the floor. bright: major. calm: pads, no clap. none: only sound effects |
+| `style` | drive, bright, calm, lofi, piano, none | drive: minor, four on the floor. bright: major. calm: pads, no clap. lofi: slow swing, electric piano, vinyl. piano: piano alone, more with energy. none: only sound effects |
+| `energy` | 0 to 1 | How much happens: 0 almost no drums, 1 everything. Default: 0.6 for drive and bright, 0.3 for calm and piano, 0.5 for lofi |
 | `seed` | whole number | Another number is another tune in the same style |
 | `file` | file in the project | An audio file to use instead. The user must have the right to it |
 | `effects` | true or false | Typing, clicks and whooshes. Default true |
 
 ## scenes
 
-A list of 1 to 30. Each one has a `type`, and can have these (`words`, only the first):
+A list of 1 to 30. Each one has a `type`, and can have these (`words`, only the first two):
 
 | Field | Value | What it is |
 | --- | --- | --- |
 | `seconds` | 0.5 to 60 | Length. Rounded to the beat; left out, it follows the content |
+| `voice` | object: `file` (file in the project; an audio file: a recording of a person, or a synthetic voice the user has the right to use), `text` (text, up to 600 characters; exactly what the file says. Captions, if the user asked for them, come from here), `captions` (file in the project; or an .srt or .vtt of that file, for exact times) | Narration of the scene. The music goes down under it, and without seconds the scene lasts as long as the voice |
 | `background` | accent, dark, light, alert or a colour | accent, dark, light, alert (theme colours) or any colour. Alternate them between scenes |
 | `color` | colour | Colour of the text, when the automatic one is not what the user wants |
 
@@ -108,6 +112,38 @@ Quick words, one hit each. Good right before the end.
 | --- | --- | --- |
 | `backgrounds` | list of 1 to 8: colour | Colours the words take turns with |
 | `words` (required) | list of 1 to 8: text, up to 30 characters | One per beat, full screen |
+
+### compare
+
+Before and after. Two pictures of the same place: a line uncovers the second. Or two texts, one against the other. Both sides of the same kind.
+
+| Field | Value | What it is |
+| --- | --- | --- |
+| `title` | text, up to 40 characters |  |
+| `text` | text, up to 90 characters |  |
+| `before` (required) | object: `image` (file in the project), `text` (text, up to 60 characters; instead of a picture, such as: 3 hours by hand), `label` (text, up to 20 characters; default: Before and After, in the language of the video) |  |
+| `after` (required) | object: `image` (file in the project), `text` (text, up to 60 characters; instead of a picture, such as: 3 hours by hand), `label` (text, up to 20 characters; default: Before and After, in the language of the video) |  |
+
+### list
+
+Short points that enter one by one.
+
+| Field | Value | What it is |
+| --- | --- | --- |
+| `title` | text, up to 40 characters |  |
+| `items` (required) | list of 2 to 6: text, up to 60 characters | They come in one by one, on the beat. A few words each |
+| `marker` | check, number, cross, dot | Default check. number for steps, cross for what is left behind |
+
+### quote
+
+Somebody's words about the product.
+
+| Field | Value | What it is |
+| --- | --- | --- |
+| `quote` (required) | text, up to 180 characters | The person's own words, without quotation marks. Only what a real person said and the user gave, or that is public on the product's site: never invented, never improved |
+| `author` (required) | text, up to 40 characters | Who said it |
+| `role` | text, up to 60 characters | What they do, or where |
+| `image` | file in the project | Their picture, if they agreed to it |
 
 ### end
 

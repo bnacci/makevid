@@ -11,7 +11,7 @@ metadata:
 
 From one sentence to an MP4. The other skills are this one with decisions already taken.
 
-Tools: `guide`, `open`, `look`, `act`, `record`, `brand`, `set_style`, `save_video`, `edit_video`, `preview`, `render`, `render_status`
+Tools: `guide`, `open`, `look`, `act`, `record`, `brand`, `set_style`, `template`, `speak`, `save_video`, `edit_video`, `preview`, `render`, `render_status`
 
 ## When to use
 
@@ -30,6 +30,7 @@ The user wants a video of a product, site or app and did not name a kind of vide
 
 - Without instructions: `format: "vertical"`, 25 to 30 s, the user's language, the product's colours and logo.
 - What the user gives wins over any default here.
+- No voice and no captions unless the user asks. Suggest them at most once, with your opinion; if they want a voice, `guide` says how you get it.
 
 ## If something fails
 

@@ -11,7 +11,7 @@ metadata:
 
 A vertical video that has to earn the next second from the first one.
 
-Tools: `guide`, `open`, `look`, `act`, `record`, `brand`, `set_style`, `save_video`, `edit_video`, `preview`, `render`, `render_status`
+Tools: `guide`, `open`, `look`, `act`, `record`, `brand`, `set_style`, `template`, `speak`, `save_video`, `edit_video`, `preview`, `render`, `render_status`
 
 ## When to use
 
@@ -27,9 +27,10 @@ The video is for Reels, TikTok, Shorts or Stories, or the user asks for somethin
 
 ## Preferences
 
-- `format: "vertical"`, 15 to 25 s in total. If the user gives a length, `get_video` and `preview` say the real total: adjust `seconds` until it matches.
+- `format: "vertical"` with `safe: "reels"`, 15 to 25 s in total. If the user gives a length, `get_video` and `preview` say the real total: adjust `seconds` until it matches.
 - `music.style: "drive"` or `"bright"`, unless the product asks for calm.
 - For two networks, one video does: 1080×1920 suits all of them.
+- No voice and no captions unless the user asks. Suggest them at most once, with your opinion; if they want a voice, `guide` says how you get it.
 
 ## If something fails
 

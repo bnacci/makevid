@@ -29,8 +29,10 @@ export async function ffmpeg(args, options) {
 
 /** Width, height, seconds and whether there is video, read from ffmpeg's own report. */
 export async function probe(file) {
+  // Outside the try: without ffmpeg, every file would look broken.
+  const program = await ffmpegPath();
   let text = "";
-  try { await run(await ffmpegPath(), ["-hide_banner", "-i", file]); } catch (error) { text = error.stderr ?? ""; }
+  try { await run(program, ["-hide_banner", "-i", file]); } catch (error) { text = error.stderr ?? ""; }
   const video = text.match(/Stream #.*Video:.*?(\d{2,5})x(\d{2,5})/), time = text.match(/Duration: (\d+):(\d+):([\d.]+)/);
   return {
     ...(video && {width: Number(video[1]), height: Number(video[2])}),

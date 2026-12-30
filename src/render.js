@@ -6,7 +6,9 @@ import {fileURLToPath, pathToFileURL} from "node:url";
 import {load, recordings, Theme} from "./spec.js";
 import {learn} from "./estimate.js";
 import {chosen, family} from "./style.js";
+import {subtitles} from "./captions.js";
 import {synthesize, writeWav} from "./music.js";
+import {RATE, decode, listen, narrate} from "./voice.js";
 import {build, moments} from "./timeline.js";
 import {ffmpeg, launchBrowser, probe} from "./tools.js";
 
@@ -21,13 +23,25 @@ export async function plan(dir) {
   for (const [key, value] of Object.entries(picked)) if (video.theme[key] !== undefined && JSON.stringify(video.theme[key]).toLowerCase() !== JSON.stringify(value).toLowerCase()) changed.push([key, value]);
   // What the user chose fills in what the script leaves out.
   video.theme = Theme.parse({...picked, ...video.theme});
-  for (const [i, s] of video.scenes.entries()) for (const file of [s.image, s.clip].filter(Boolean)) {
+  for (const [i, s] of video.scenes.entries()) for (const file of [s.image, s.clip, s.before?.image, s.after?.image].filter(Boolean)) {
     if (!existsSync(join(dir, file))) throw new Error(`scenes[${i}] (${s.type}): ${file} does not exist in the project`);
     clips[file] ??= await size(join(dir, file));
   }
+  const voices = {};
+  await Promise.all(video.scenes.map(async ({voice}, i) => {
+    if (!voice) return;
+    const where = `scenes[${i}].voice`;
+    for (const key of ["file", "captions"]) if (voice[key] && !existsSync(join(dir, voice[key]))) throw new Error(`${where}: ${voice[key]} does not exist in the project`);
+    let found;
+    try { found = await listen(join(dir, voice.file)); } catch (error) { if (error.dependency) throw error; throw new Error(`${where}: ${voice.file} is not audio ffmpeg can read (${error.message})`); }
+    if (!found.segments.length) throw new Error(`${where}: there is no sound in ${voice.file}`);
+    const cues = voice.captions && subtitles(readFileSync(join(dir, voice.captions), "utf8"));
+    if (cues && !cues.length) throw new Error(`${where}: ${voice.captions} has no subtitles in the SRT or WebVTT format`);
+    voices[i] = {...found, cues};
+  }));
   for (const key of ["logo", "font", "mono", "pointer"]) for (const file of [video.theme[key] ?? []].flat().map(f => f.file ?? f)) if (!existsSync(join(dir, file))) throw new Error(`theme.${key}: ${file} does not exist in the project`);
   if (video.music.file && !existsSync(join(dir, video.music.file))) throw new Error(`music.file: ${video.music.file} does not exist in the project`);
-  const timeline = build(video, recordings(dir), clips);
+  const timeline = build(video, recordings(dir), clips, voices);
   for (const s of timeline.scenes) for (const image of s.source?.images ?? []) if (!existsSync(join(dir, image))) throw new Error(`${image} is missing: record "${s.recording}" again`);
   for (const [key, value] of changed) timeline.problems.push({severity: "warning", code: "not-the-users", path: `theme.${key}`, message: `theme.${key} is not what the user chose (${JSON.stringify(value)})`, suggestion: "Leave it out to use theirs; if they changed their mind, use set_style", edits: [{path: `theme.${key}`}]});
   return {video, timeline};
@@ -117,6 +131,19 @@ export const still = (dir, time, file) => inWorkFolder(async work => {
   return {file, timeline};
 });
 
+/** Music, effects and voices, as they are heard. */
+export async function soundtrack(dir, timeline, music) {
+  const {seconds} = timeline, said = timeline.scenes.filter(s => s.voice);
+  const [own, ...sounds] = await Promise.all([music.file && decode(join(dir, music.file), {seconds, loop: true}), ...said.map(s => decode(join(dir, s.voice.file)))]);
+  let bed;
+  if (own) {
+    const effects = music.effects !== false && synthesize(timeline, {...music, style: "none"}), length = Math.round(seconds * RATE);
+    if (!own[0].length) throw new Error(`music.file: ${music.file} has no sound`);
+    bed = own.map((ch, c) => Float32Array.from({length}, (_, i) => Math.max(-0.9, Math.min(0.9, (ch[i] ?? 0) * (effects ? 0.8 : 1) + (effects ? effects[c][i] * 0.5 : 0))) * Math.min(1, (length - i) / RATE)));
+  } else bed = synthesize(timeline, music);
+  return said.length ? narrate(bed, said.map((s, i) => ({...s.voice, sound: sounds[i]}))) : bed;
+}
+
 export const render = (dir, {file, progress = () => {}, signal} = {}) => inWorkFolder(async work => {
   const {video, timeline} = await plan(dir), {fps, seconds} = timeline, started = Date.now();
   file ??= join(dir, "out", `${basename(dir)}.mp4`);
@@ -124,15 +151,11 @@ export const render = (dir, {file, progress = () => {}, signal} = {}) => inWorkF
   const times = Array.from({length: Math.round(seconds * fps)}, (_, i) => i / fps);
   await draw(dir, timeline, times, work, {signal, progress: k => progress(k * 0.9)});
 
-  const {music} = video, wav = join(work, "sound.wav"), own = music.file && join(dir, music.file);
-  const synthesized = !own || music.effects !== false;
-  if (synthesized) writeWav(wav, synthesize(timeline, {...music, style: own ? "none" : music.style}));
+  const {music} = video, wav = join(work, "sound.wav");
+  writeWav(wav, await soundtrack(dir, timeline, music));
   progress(0.93);
-  const sound = own ? (synthesized
-    ? ["-stream_loop", "-1", "-i", own, "-i", wav, "-filter_complex", `[1:a]volume=0.8[m];[2:a]volume=0.5[e];[m][e]amix=inputs=2:normalize=0,afade=t=out:st=${Math.max(0, seconds - 1)}:d=1,alimiter=limit=0.9[a]`, "-map", "0:v", "-map", "[a]"]
-    : ["-stream_loop", "-1", "-i", own, "-af", `afade=t=out:st=${Math.max(0, seconds - 1)}:d=1`, "-map", "0:v", "-map", "1:a"]) : ["-i", wav];
   const partial = join(work, "video.mp4");
-  await ffmpeg(["-loglevel", "error", "-framerate", String(fps), "-i", join(work, "frame-%05d.jpg"), ...sound,
+  await ffmpeg(["-loglevel", "error", "-framerate", String(fps), "-i", join(work, "frame-%05d.jpg"), "-i", wav,
     "-c:v", "libx264", "-preset", "medium", "-crf", "18", "-pix_fmt", "yuv420p", "-vf", "scale=out_color_matrix=bt709:out_range=tv",
     "-colorspace", "bt709", "-color_primaries", "bt709", "-color_trc", "bt709", "-c:a", "aac", "-b:a", "192k", "-ar", "48000",
     "-t", String(seconds), "-movflags", "+faststart", partial], {signal});

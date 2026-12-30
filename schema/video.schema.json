@@ -29,8 +29,7 @@
       ]
     },
     "bpm": {
-      "default": 120,
-      "description": "Cuts fall on the beat",
+      "description": "Cuts fall on the beat. Default 120; 84 for lofi and 92 for piano",
       "type": "number",
       "minimum": 70,
       "maximum": 160
@@ -54,6 +53,22 @@
           "type": "number",
           "const": 60
         }
+      ]
+    },
+    "safe": {
+      "description": "reels: keeps texts and pictures away from the buttons and the caption that Reels, TikTok and Shorts put over a vertical video",
+      "type": "string",
+      "enum": [
+        "reels"
+      ]
+    },
+    "captions": {
+      "description": "The text of the voices on screen. Only if the user asked for captions. highlight marks the word being said. Default none",
+      "type": "string",
+      "enum": [
+        "highlight",
+        "plain",
+        "none"
       ]
     },
     "theme": {
@@ -187,14 +202,22 @@
       "type": "object",
       "properties": {
         "style": {
-          "description": "drive: minor, four on the floor. bright: major. calm: pads, no clap. none: only sound effects",
+          "description": "drive: minor, four on the floor. bright: major. calm: pads, no clap. lofi: slow swing, electric piano, vinyl. piano: piano alone, more with energy. none: only sound effects",
           "type": "string",
           "enum": [
             "drive",
             "bright",
             "calm",
+            "lofi",
+            "piano",
             "none"
           ]
+        },
+        "energy": {
+          "description": "How much happens: 0 almost no drums, 1 everything. Default: 0.6 for drive and bright, 0.3 for calm and piano, 0.5 for lofi",
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
         },
         "seed": {
           "description": "Another number is another tune in the same style",
@@ -232,6 +255,32 @@
                 "type": "number",
                 "minimum": 0.5,
                 "maximum": 60
+              },
+              "voice": {
+                "description": "Narration of the scene. The music goes down under it, and without seconds the scene lasts as long as the voice",
+                "type": "object",
+                "properties": {
+                  "file": {
+                    "type": "string",
+                    "minLength": 1,
+                    "description": "An audio file: a recording of a person, or a synthetic voice the user has the right to use"
+                  },
+                  "text": {
+                    "description": "Exactly what the file says. Captions, if the user asked for them, come from here",
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 600
+                  },
+                  "captions": {
+                    "description": "Or an .srt or .vtt of that file, for exact times",
+                    "type": "string",
+                    "minLength": 1
+                  }
+                },
+                "required": [
+                  "file"
+                ],
+                "additionalProperties": false
               },
               "background": {
                 "description": "accent, dark, light, alert (theme colours) or any colour. Alternate them between scenes",
@@ -281,6 +330,32 @@
                 "minimum": 0.5,
                 "maximum": 60
               },
+              "voice": {
+                "description": "Narration of the scene. The music goes down under it, and without seconds the scene lasts as long as the voice",
+                "type": "object",
+                "properties": {
+                  "file": {
+                    "type": "string",
+                    "minLength": 1,
+                    "description": "An audio file: a recording of a person, or a synthetic voice the user has the right to use"
+                  },
+                  "text": {
+                    "description": "Exactly what the file says. Captions, if the user asked for them, come from here",
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 600
+                  },
+                  "captions": {
+                    "description": "Or an .srt or .vtt of that file, for exact times",
+                    "type": "string",
+                    "minLength": 1
+                  }
+                },
+                "required": [
+                  "file"
+                ],
+                "additionalProperties": false
+              },
               "background": {
                 "description": "accent, dark, light, alert (theme colours) or any colour. Alternate them between scenes",
                 "type": "string",
@@ -323,6 +398,32 @@
                 "type": "number",
                 "minimum": 0.5,
                 "maximum": 60
+              },
+              "voice": {
+                "description": "Narration of the scene. The music goes down under it, and without seconds the scene lasts as long as the voice",
+                "type": "object",
+                "properties": {
+                  "file": {
+                    "type": "string",
+                    "minLength": 1,
+                    "description": "An audio file: a recording of a person, or a synthetic voice the user has the right to use"
+                  },
+                  "text": {
+                    "description": "Exactly what the file says. Captions, if the user asked for them, come from here",
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 600
+                  },
+                  "captions": {
+                    "description": "Or an .srt or .vtt of that file, for exact times",
+                    "type": "string",
+                    "minLength": 1
+                  }
+                },
+                "required": [
+                  "file"
+                ],
+                "additionalProperties": false
               },
               "background": {
                 "description": "accent, dark, light, alert (theme colours) or any colour. Alternate them between scenes",
@@ -498,6 +599,32 @@
                 "minimum": 0.5,
                 "maximum": 60
               },
+              "voice": {
+                "description": "Narration of the scene. The music goes down under it, and without seconds the scene lasts as long as the voice",
+                "type": "object",
+                "properties": {
+                  "file": {
+                    "type": "string",
+                    "minLength": 1,
+                    "description": "An audio file: a recording of a person, or a synthetic voice the user has the right to use"
+                  },
+                  "text": {
+                    "description": "Exactly what the file says. Captions, if the user asked for them, come from here",
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 600
+                  },
+                  "captions": {
+                    "description": "Or an .srt or .vtt of that file, for exact times",
+                    "type": "string",
+                    "minLength": 1
+                  }
+                },
+                "required": [
+                  "file"
+                ],
+                "additionalProperties": false
+              },
               "background": {
                 "description": "accent, dark, light, alert (theme colours) or any colour. Alternate them between scenes",
                 "type": "string",
@@ -541,6 +668,32 @@
                 "minimum": 0.5,
                 "maximum": 60
               },
+              "voice": {
+                "description": "Narration of the scene. The music goes down under it, and without seconds the scene lasts as long as the voice",
+                "type": "object",
+                "properties": {
+                  "file": {
+                    "type": "string",
+                    "minLength": 1,
+                    "description": "An audio file: a recording of a person, or a synthetic voice the user has the right to use"
+                  },
+                  "text": {
+                    "description": "Exactly what the file says. Captions, if the user asked for them, come from here",
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 600
+                  },
+                  "captions": {
+                    "description": "Or an .srt or .vtt of that file, for exact times",
+                    "type": "string",
+                    "minLength": 1
+                  }
+                },
+                "required": [
+                  "file"
+                ],
+                "additionalProperties": false
+              },
               "background": {
                 "description": "accent, dark, light, alert (theme colours) or any colour. Alternate them between scenes",
                 "type": "string",
@@ -580,6 +733,32 @@
                 "minimum": 0.5,
                 "maximum": 60
               },
+              "voice": {
+                "description": "Narration of the scene. The music goes down under it, and without seconds the scene lasts as long as the voice",
+                "type": "object",
+                "properties": {
+                  "file": {
+                    "type": "string",
+                    "minLength": 1,
+                    "description": "An audio file: a recording of a person, or a synthetic voice the user has the right to use"
+                  },
+                  "text": {
+                    "description": "Exactly what the file says. Captions, if the user asked for them, come from here",
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 600
+                  },
+                  "captions": {
+                    "description": "Or an .srt or .vtt of that file, for exact times",
+                    "type": "string",
+                    "minLength": 1
+                  }
+                },
+                "required": [
+                  "file"
+                ],
+                "additionalProperties": false
+              },
               "backgrounds": {
                 "description": "Colours the words take turns with",
                 "minItems": 1,
@@ -614,6 +793,276 @@
             "properties": {
               "type": {
                 "type": "string",
+                "const": "compare"
+              },
+              "seconds": {
+                "description": "Length. Rounded to the beat; left out, it follows the content",
+                "type": "number",
+                "minimum": 0.5,
+                "maximum": 60
+              },
+              "voice": {
+                "description": "Narration of the scene. The music goes down under it, and without seconds the scene lasts as long as the voice",
+                "type": "object",
+                "properties": {
+                  "file": {
+                    "type": "string",
+                    "minLength": 1,
+                    "description": "An audio file: a recording of a person, or a synthetic voice the user has the right to use"
+                  },
+                  "text": {
+                    "description": "Exactly what the file says. Captions, if the user asked for them, come from here",
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 600
+                  },
+                  "captions": {
+                    "description": "Or an .srt or .vtt of that file, for exact times",
+                    "type": "string",
+                    "minLength": 1
+                  }
+                },
+                "required": [
+                  "file"
+                ],
+                "additionalProperties": false
+              },
+              "background": {
+                "description": "accent, dark, light, alert (theme colours) or any colour. Alternate them between scenes",
+                "type": "string",
+                "pattern": "^(?:accent|dark|light|alert|#(?:[0-9a-fA-F]{3}|[0-9a-fA-F]{6})|(?:rgb|hsl)\\(\\s*[\\d.]+(?:%|deg)?\\s*[, ]\\s*[\\d.]+(?:%|deg)?\\s*[, ]\\s*[\\d.]+(?:%|deg)?\\s*\\))$"
+              },
+              "color": {
+                "description": "Colour of the text, when the automatic one is not what the user wants",
+                "type": "string",
+                "pattern": "^(?:#(?:[0-9a-fA-F]{3}|[0-9a-fA-F]{6})|(?:rgb|hsl)\\(\\s*[\\d.]+(?:%|deg)?\\s*[, ]\\s*[\\d.]+(?:%|deg)?\\s*[, ]\\s*[\\d.]+(?:%|deg)?\\s*\\))$"
+              },
+              "title": {
+                "type": "string",
+                "maxLength": 40
+              },
+              "text": {
+                "type": "string",
+                "maxLength": 90
+              },
+              "before": {
+                "type": "object",
+                "properties": {
+                  "image": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "text": {
+                    "description": "Instead of a picture, such as: 3 hours by hand",
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 60
+                  },
+                  "label": {
+                    "description": "Default: Before and After, in the language of the video",
+                    "type": "string",
+                    "maxLength": 20
+                  }
+                },
+                "additionalProperties": false
+              },
+              "after": {
+                "type": "object",
+                "properties": {
+                  "image": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "text": {
+                    "description": "Instead of a picture, such as: 3 hours by hand",
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 60
+                  },
+                  "label": {
+                    "description": "Default: Before and After, in the language of the video",
+                    "type": "string",
+                    "maxLength": 20
+                  }
+                },
+                "additionalProperties": false
+              }
+            },
+            "required": [
+              "type",
+              "before",
+              "after"
+            ],
+            "additionalProperties": false,
+            "description": "Before and after. Two pictures of the same place: a line uncovers the second. Or two texts, one against the other. Both sides of the same kind"
+          },
+          {
+            "type": "object",
+            "properties": {
+              "type": {
+                "type": "string",
+                "const": "list"
+              },
+              "seconds": {
+                "description": "Length. Rounded to the beat; left out, it follows the content",
+                "type": "number",
+                "minimum": 0.5,
+                "maximum": 60
+              },
+              "voice": {
+                "description": "Narration of the scene. The music goes down under it, and without seconds the scene lasts as long as the voice",
+                "type": "object",
+                "properties": {
+                  "file": {
+                    "type": "string",
+                    "minLength": 1,
+                    "description": "An audio file: a recording of a person, or a synthetic voice the user has the right to use"
+                  },
+                  "text": {
+                    "description": "Exactly what the file says. Captions, if the user asked for them, come from here",
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 600
+                  },
+                  "captions": {
+                    "description": "Or an .srt or .vtt of that file, for exact times",
+                    "type": "string",
+                    "minLength": 1
+                  }
+                },
+                "required": [
+                  "file"
+                ],
+                "additionalProperties": false
+              },
+              "background": {
+                "description": "accent, dark, light, alert (theme colours) or any colour. Alternate them between scenes",
+                "type": "string",
+                "pattern": "^(?:accent|dark|light|alert|#(?:[0-9a-fA-F]{3}|[0-9a-fA-F]{6})|(?:rgb|hsl)\\(\\s*[\\d.]+(?:%|deg)?\\s*[, ]\\s*[\\d.]+(?:%|deg)?\\s*[, ]\\s*[\\d.]+(?:%|deg)?\\s*\\))$"
+              },
+              "color": {
+                "description": "Colour of the text, when the automatic one is not what the user wants",
+                "type": "string",
+                "pattern": "^(?:#(?:[0-9a-fA-F]{3}|[0-9a-fA-F]{6})|(?:rgb|hsl)\\(\\s*[\\d.]+(?:%|deg)?\\s*[, ]\\s*[\\d.]+(?:%|deg)?\\s*[, ]\\s*[\\d.]+(?:%|deg)?\\s*\\))$"
+              },
+              "title": {
+                "type": "string",
+                "maxLength": 40
+              },
+              "items": {
+                "minItems": 2,
+                "maxItems": 6,
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 60
+                },
+                "description": "They come in one by one, on the beat. A few words each"
+              },
+              "marker": {
+                "description": "Default check. number for steps, cross for what is left behind",
+                "type": "string",
+                "enum": [
+                  "check",
+                  "number",
+                  "cross",
+                  "dot"
+                ]
+              }
+            },
+            "required": [
+              "type",
+              "items"
+            ],
+            "additionalProperties": false,
+            "description": "Short points that enter one by one"
+          },
+          {
+            "type": "object",
+            "properties": {
+              "type": {
+                "type": "string",
+                "const": "quote"
+              },
+              "seconds": {
+                "description": "Length. Rounded to the beat; left out, it follows the content",
+                "type": "number",
+                "minimum": 0.5,
+                "maximum": 60
+              },
+              "voice": {
+                "description": "Narration of the scene. The music goes down under it, and without seconds the scene lasts as long as the voice",
+                "type": "object",
+                "properties": {
+                  "file": {
+                    "type": "string",
+                    "minLength": 1,
+                    "description": "An audio file: a recording of a person, or a synthetic voice the user has the right to use"
+                  },
+                  "text": {
+                    "description": "Exactly what the file says. Captions, if the user asked for them, come from here",
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 600
+                  },
+                  "captions": {
+                    "description": "Or an .srt or .vtt of that file, for exact times",
+                    "type": "string",
+                    "minLength": 1
+                  }
+                },
+                "required": [
+                  "file"
+                ],
+                "additionalProperties": false
+              },
+              "background": {
+                "description": "accent, dark, light, alert (theme colours) or any colour. Alternate them between scenes",
+                "type": "string",
+                "pattern": "^(?:accent|dark|light|alert|#(?:[0-9a-fA-F]{3}|[0-9a-fA-F]{6})|(?:rgb|hsl)\\(\\s*[\\d.]+(?:%|deg)?\\s*[, ]\\s*[\\d.]+(?:%|deg)?\\s*[, ]\\s*[\\d.]+(?:%|deg)?\\s*\\))$"
+              },
+              "color": {
+                "description": "Colour of the text, when the automatic one is not what the user wants",
+                "type": "string",
+                "pattern": "^(?:#(?:[0-9a-fA-F]{3}|[0-9a-fA-F]{6})|(?:rgb|hsl)\\(\\s*[\\d.]+(?:%|deg)?\\s*[, ]\\s*[\\d.]+(?:%|deg)?\\s*[, ]\\s*[\\d.]+(?:%|deg)?\\s*\\))$"
+              },
+              "quote": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 180,
+                "description": "The person's own words, without quotation marks. Only what a real person said and the user gave, or that is public on the product's site: never invented, never improved"
+              },
+              "author": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 40,
+                "description": "Who said it"
+              },
+              "role": {
+                "description": "What they do, or where",
+                "type": "string",
+                "maxLength": 60
+              },
+              "image": {
+                "description": "Their picture, if they agreed to it",
+                "type": "string",
+                "minLength": 1
+              }
+            },
+            "required": [
+              "type",
+              "quote",
+              "author"
+            ],
+            "additionalProperties": false,
+            "description": "Somebody's words about the product"
+          },
+          {
+            "type": "object",
+            "properties": {
+              "type": {
+                "type": "string",
                 "const": "end"
               },
               "seconds": {
@@ -621,6 +1070,32 @@
                 "type": "number",
                 "minimum": 0.5,
                 "maximum": 60
+              },
+              "voice": {
+                "description": "Narration of the scene. The music goes down under it, and without seconds the scene lasts as long as the voice",
+                "type": "object",
+                "properties": {
+                  "file": {
+                    "type": "string",
+                    "minLength": 1,
+                    "description": "An audio file: a recording of a person, or a synthetic voice the user has the right to use"
+                  },
+                  "text": {
+                    "description": "Exactly what the file says. Captions, if the user asked for them, come from here",
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 600
+                  },
+                  "captions": {
+                    "description": "Or an .srt or .vtt of that file, for exact times",
+                    "type": "string",
+                    "minLength": 1
+                  }
+                },
+                "required": [
+                  "file"
+                ],
+                "additionalProperties": false
               },
               "background": {
                 "description": "accent, dark, light, alert (theme colours) or any colour. Alternate them between scenes",

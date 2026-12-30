@@ -30,6 +30,8 @@ makevid is a local server over stdio:
 | `brand`, `set_style`, `add_file` | A site's identity, the user's, and files of theirs |
 | `save_video`, `edit_video`, `get_video` | The script |
 | `preview` | Moments of the video on one image, what could be better with the edits for it, and how long the render takes |
+| `template` | Structures for common videos, to fill in |
+| `speak` | Narration with a voice of the computer, only if the user wants it |
 | `preferences` | What the user wants in every video |
 | `render`, `render_status`, `render_cancel` | The MP4 |
 
