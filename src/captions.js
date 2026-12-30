@@ -159,7 +159,8 @@ export function subtitles(text) {
       const said = lines
         .slice(i + 1)
         .join(" ")
-        .replace(/<[^>]*>|\{[^}]*\}/g, "")
+        .replace(/[<>]/g, "")
+        .replace(/\{[^}]*\}/g, "")
         .trim();
       return said && to > from ? [{from, to, text: said}] : [];
     });
