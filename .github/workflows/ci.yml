@@ -24,7 +24,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - uses: pnpm/setup@fa36a5ef7dcdefc3a7cb25655c122e00cf6e636e # v3.1.2
+      - uses: pnpm/setup@731dfb6463bbd11c11fd0ee11fe00ed0e36d48a1 # v3.2.0
         with:
           runtime: node@22
           cache: true
@@ -43,14 +43,16 @@ jobs:
         include:
           - {os: ubuntu-latest, node: 20}
           - {os: windows-latest, node: 22}
-          - {os: macos-15, node: 22}
-    runs-on: ${{ matrix.os }}
+          # Intel: the arm64 machines can take longer than a job waits in the queue.
+          # The name stays, because the rules of main ask for it.
+          - {os: macos-15, runner: macos-15-intel, node: 22}
+    runs-on: ${{ matrix.runner || matrix.os }}
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - uses: pnpm/setup@fa36a5ef7dcdefc3a7cb25655c122e00cf6e636e # v3.1.2
+      - uses: pnpm/setup@731dfb6463bbd11c11fd0ee11fe00ed0e36d48a1 # v3.2.0
         with:
           runtime: node@${{ matrix.node }}
           cache: true
