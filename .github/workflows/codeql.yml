@@ -4,6 +4,7 @@ on:
   pull_request:
     paths: &paths
       - "**/*.js"
+      - "**/*.html"
       - "**/*.mjs"
       - "**/*.ts"
       - "**/*.tsx"

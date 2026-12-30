@@ -209,10 +209,9 @@ async function draw(dir, timeline, times, work, {progress = () => {}, signal, qu
   const custom = join(dir, "stage.html");
   // The page lives in the engine; <base> makes the project's paths work in it.
   const url = pathToFileURL(existsSync(custom) ? custom : join(ENGINE, "stage.html"));
-  url.search = new URLSearchParams({
-    engine: pathToFileURL(ENGINE).href,
-    frames: pathToFileURL(work).href,
-  }).toString();
+  const folders = {engine: pathToFileURL(ENGINE).href, frames: pathToFileURL(work).href};
+  // Copies made by makevid 0.2 and before read them from the address.
+  if (existsSync(custom)) url.search = new URLSearchParams(folders).toString();
   const browser = await launchBrowser({args: ["--allow-file-access-from-files", ...OFFLINE]});
   const stop = () => browser.close().catch(() => {});
   signal?.addEventListener("abort", stop, {once: true});
@@ -230,13 +229,13 @@ async function draw(dir, timeline, times, work, {progress = () => {}, signal, qu
         page.on("pageerror", error => (broken ??= error));
         await page.goto(url.href);
         await page.evaluate(
-          async ([base, v]) => {
+          async ([base, v, folders]) => {
             const tag = document.createElement("base");
             tag.href = base;
             document.head.append(tag);
-            await window.setup(v);
+            await window.setup(v, folders);
           },
-          [pathToFileURL(dir + "/").href, timeline],
+          [pathToFileURL(dir + "/").href, timeline, folders],
         );
         while (next < times.length) {
           const i = next++;

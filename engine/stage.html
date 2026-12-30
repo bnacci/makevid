@@ -1,7 +1,7 @@
 <!doctype html>
 <!--
-  The page that draws the video. src/render.js opens it, calls window.setup(timeline)
-  once and window.render(second) for each frame, and takes a screenshot. A project can
+  The page that draws the video. src/render.js opens it, calls window.setup(timeline,
+  {engine, frames}), with the addresses of those two folders, once and window.render(second) for each frame, and takes a screenshot. A project can
   have its own copy: `makevid eject`. Everything is in this file so that the copy works.
 -->
 <html>
@@ -503,7 +503,8 @@
       let S;
       let DIAG;
       const pics = new Map();
-      const FRAMES = new URLSearchParams(location.search).get("frames");
+      /** The folder with the frames of the clips. */
+      let FRAMES;
       /** A picture, ready to be drawn. */
       const picture = async path => {
         if (!pics.has(path)) {
@@ -905,8 +906,9 @@
       }
 
       /** Loads fonts, logo and pictures, and builds the elements of every scene, hidden. */
-      window.setup = async v => {
+      window.setup = async (v, {engine: base, frames}) => {
         V = v;
+        FRAMES = frames;
         T = v.theme;
         Y = v.layout;
         B = v.beat;
@@ -915,7 +917,6 @@
         document.documentElement.lang = v.language || "";
         document.body.style.cssText = `width:${Y.width}px;height:${Y.height}px;background:${T.dark}`;
         // Paths of the project are relative to its folder; the fonts of the engine are not.
-        const base = new URLSearchParams(location.search).get("engine");
         const font = (name, url, weight) =>
           new FontFace(name, `url("${url}")`, {weight}).load().then(
             f => document.fonts.add(f),
