@@ -27,17 +27,19 @@ After looking at the product and before recording, write to the user with two or
 - **How it opens**: what is seen and heard in the first two seconds.
 - **How it moves**: the animation you would make for it, and the pace.
 - **How it sounds**: the feeling of the music, and whether effects matter.
+- **How it ends**: the last thing that is seen.
 
 Then say which one you would follow, and why, and ask: one of these, a mixture, or something else? Wait for the answer.
 
 > 1. **From the oven to the door.** Opens on steam rising in the dark, and a bell. The route of the delivery draws itself while the time goes down. Warm, slow, piano.
 > 2. **Saturday, 8 a.m.** Opens with the orders arriving, one pop each, faster and faster. Cuts on the beat, large words. Light and quick.
 >
-> I would go with the first: your photos are beautiful, and nobody else in your street can say it. Which one, or what would you change?
+> I would go with the first: your photos are beautiful, and nobody else in your street can say it. Which one, or what would you change? And at the end, do you want your address or your Instagram, or only the bread on the table?
 
 - They must differ in idea, not in colour. Two of them should not open in the same way.
 - At least one is not obvious. None has typing on screen unless the subject is writing.
 - The user's words win: "simple", "no nonsense" or a video they like as a reference already discard some. A reference gives pace and feeling; do not copy it.
+- Ask in the same message if they want something written at the end: an address, a handle, a phone, a date, or nothing. If nothing, the end is part of the idea.
 - Do not ask about each detail. Directions before recording, sound with the preview, and changes after. Those are the moments to stop.
 - If they said "you choose" or cannot answer, follow the one you recommended, and say so in one line.
 
@@ -69,7 +71,7 @@ The chosen one goes in `direction`, in `save_video`. When in doubt later, it dec
 ## Beginning and end
 
 - The first frame must say something with the sound off, and be of this subject and no other.
-- The end holds still, says one thing to do and shows the address long enough to be read twice.
+- The end holds still long enough to be understood. If the user wants an address or a call to action, only one, readable twice. If not, it closes the idea: guide, "The end".
 
 ## Signs of a template
 

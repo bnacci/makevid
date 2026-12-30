@@ -25,9 +25,11 @@ If they said "you choose", choose, and say what you chose.
 
 ## Effects
 
-The automatic ones follow what is seen: clicks, keys, cuts, entrances, `result`. `music.cuts` changes the sound of the cuts: `whoosh`, `swish`, `pop`, `hit`, `tick` or `none`. `effects: false` turns them off.
+**The music is one continuous piece**, from the first second to the last chord, and nothing interrupts it. By default there are no effects at all: the video is complete without them.
 
-The rest you place, in the `sounds` of a scene: `{"at": 1.2, "sound": "ding", "volume": 0.6}`. `at` counts from the start of the scene.
+Effects are for specific things, a few in the whole video. You place each one, in the `sounds` of a scene: `{"at": 1.2, "sound": "ding", "volume": 0.6}`. `at` counts from the start of the scene. Those with a pitch are played in the key of the music, so that they belong to it.
+
+`music.effects: true` adds the sound of every click, key and `result`, for a demo in which hearing them helps. `music.cuts` puts one on every cut. Both compete with the music: only if the user wants them.
 
 | Kind | `sound` | For |
 | --- | --- | --- |
@@ -41,7 +43,7 @@ The rest you place, in the `sounds` of a scene: `{"at": 1.2, "sound": "ding", "v
 A real sound of the subject is better than all of these: the shop's door, the coffee machine, the engine. Ask if they have it, and use `file` instead of `sound`.
 
 - Every effect belongs to something that is seen at that moment. If you cannot say what, remove it.
-- One or two per scene, most scenes none. One strong moment in the video: `riser` before, `boom` or `chime` on it.
+- Three to five in the whole video, never on every cut, title or item. One strong moment: `riser` before, `boom` or `chime` on it.
 - Calm videos ask for `tick`, `page`, `swell` and volumes under 0.4. Serious subjects do without `coin`, `sparkle` and `pop`.
 - `listen` with `sounds` lets the user hear them one by one. Offer it when effects matter to them.
 

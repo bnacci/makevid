@@ -166,8 +166,9 @@ Your choice is kept in the project, applies to the video that exists and to the 
 
 There is no standard makevid video. The agent looks at the subject, proposes two or three directions (how each one opens, moves and sounds), and you choose, mix or ask for something else. If you would rather not, say "you choose".
 
-- **Animations** are written for your video: deliveries drawing their routes, a circle that breathes, receipts that sort themselves. Ask for what you imagine: "steam rising behind the titles". There are also ready-made backdrops, title entrances and transitions, for what is not the centre of attention.
-- **Sound** is chosen by you, by ear: the agent makes samples before rendering. There are five styles of music, with more or less energy, and 23 effects to place where something happens. Or use files of yours.
+- **Animations** are written for your video: deliveries drawing their routes, a circle that breathes, receipts that sort themselves. Ask for what you imagine: "steam rising behind the titles". There are also ready-made backdrops, nine ways for titles to come in, marks for the words that matter, and 15 transitions, from a plain cut to a colour that spreads like a liquid.
+- **Sound** is chosen by you, by ear: the agent makes samples before rendering. The music, in five styles, is one piece from beginning to end. There are 23 effects for specific moments, in the key of the music, and none is there by itself. Or use files of yours.
+- **The end** is what you want: an address, your Instagram, a date, or nothing written. The agent asks.
 
 ## Voice and captions
 
@@ -252,16 +253,16 @@ You do not need to touch this file: the agent writes it. But it is plain JSON, a
 | `bpm`, `fps` | 70 to 160, default 120 (84 for `lofi`, 92 for `piano`) · 24, 25, 30 (default) or 60. Scenes are rounded to the beat |
 | `theme.accent`, `dark`, `light`, `alert` | Colours, as `#2F6BFF`, `#26f`, `rgb(…)` or `hsl(…)` |
 | `theme.logo`, `font`, `mono`, `pointer` | Files in the project. `font` and `mono` also take the name of a Google Fonts family, such as `"Montserrat"`, downloaded once, or one file per weight: `[{ "file": "assets/a.woff2", "weight": 700 }]`. `pointer` replaces the arrow, for instance with a mascot |
-| `direction` | The idea of the video, in a line or two |
+| `direction`, `decisions` | The idea of the video, and what you chose, so that the agent does not forget |
 | `theme.backdrop` | `none`, `glow`, `grid`, `dots`, `waves`, `particles`, `rays`, `rings`, `streaks`, `grain`, `confetti`, `shapes`, `code` (shows `theme.snippets`), or an animation such as `animations/steam.js` |
-| `theme.motion` | How titles come in: `rise`, `fade`, `slide`, `stamp` or `wave` |
-| `theme.transition` | `cut`, `fade`, `square`, `circle`, `slide`, `bars` or `curtain` |
+| `theme.motion` | How titles come in: `rise`, `mask`, `fade`, `track`, `slide`, `stamp`, `flip`, `wave` or `scramble` |
+| `theme.transition` | `cut`, `fade`, `blur`, `slide`, `push`, `whip`, `zoom`, `wipe`, `light`, `morph`, `melt`, `square`, `circle`, `bars` or `curtain` |
 | `theme.depth` | From 0, flat screens, to 1, turning in 3D |
 | `music.style` | `drive`, `bright`, `calm`, `lofi`, `piano` or `none` |
 | `music.energy` | From 0, almost no drums, to 1, everything |
 | `music.seed` | Any whole number: another tune in the same style |
-| `music.cuts` | Sound of the change of scene: `whoosh`, `swish`, `pop`, `hit`, `tick` or `none` |
-| `music.file`, `effects` | Your own audio file (you must have the right to use it) · `false` turns the automatic sound effects off |
+| `music.cuts` | A sound on every change of scene: `whoosh`, `swish`, `pop`, `hit` or `tick`. Without it, none |
+| `music.file`, `effects` | Your own audio file (you must have the right to use it) · `true` adds the sound of clicks, keys and results |
 
 | Scene | What it is | Fields |
 | --- | --- | --- |
@@ -275,9 +276,9 @@ You do not need to touch this file: the agent writes it. But it is plain JSON, a
 | `list` | Items that enter one by one | `items`, `title`, `marker` (`check`, `number`, `cross` or `dot`) |
 | `quote` | What somebody said | `quote`, `author`, `role`, `image` |
 | `words` | One word per beat | `words`, `backgrounds` |
-| `end` | Call to action and address | `title`, `text`, `button` |
+| `end` | A last sentence, with the logo | `title`, `text`, `logo` (`false` leaves it out), `button` (an address, a handle…), `style` (`plain`, `underline`, `button`) |
 
-Every scene takes `seconds`, `voice` (`{"file": "assets/voice.wav", "text": "What it says"}`), `sounds` (`[{"at": 1.2, "sound": "ding"}]`, or with a `file`) and `leave`, its own transition. All but `words` take `backdrop` and `background`: `accent`, `dark`, `light`, `alert` or any colour, and `color` for the text. [`guide.md`](guide.md), which the agent reads, explains how to use them well. [`examples/locdev`](examples/locdev) is a complete project.
+Every scene takes `seconds`, `voice` (`{"file": "assets/voice.wav", "text": "What it says"}`), `sounds` (`[{"at": 1.2, "sound": "ding"}]`, or with a `file`) and `leave`, its own transition. Those with a title take `motion` and `emphasis` (`{"text": "at eight", "style": "marker"}`; also `underline`, `circle` and `color`). All but `words` take `backdrop` and `background`: `accent`, `dark`, `light`, `alert` or any colour, and `color` for the text. [`guide.md`](guide.md), which the agent reads, explains how to use them well. [`examples/locdev`](examples/locdev) is a complete project.
 
 **To change the animation itself**, `makevid eject <project>` copies the page that draws the video to the project as `stage.html`. That video then uses your copy.
 

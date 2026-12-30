@@ -6,14 +6,15 @@ Go in this order. A problem near the top makes the ones below irrelevant.
 
 1. **Safety.** Names, e-mails, balances, keys, notifications, other people's content. Anything private: record again with `hide` or sample data. Never deliver it with a warning.
 2. **Truth.** Every claim is visible on screen or on the product's own site. Nothing shown that does not exist.
-3. **Message.** Someone who has never seen the product, without sound, can say what it does and what to do next.
+3. **Message.** Someone who has never seen the product, without sound, can say what it is about.
 4. **Legibility.** On a phone, at arm's length: titles, and the part of the screen the scene is about. Nothing cut or under the pointer. In vertical, nothing important in the top 250 px or the bottom 340 px; `safe: "reels"` takes care of it, and of the buttons on the right.
 5. **Composition.** The camera ends on what the title says. Neighbouring backgrounds differ. The logo reads on its background.
 6. **Rhythm.** No scene too short to read or long after it was understood. The most important one is not the shortest.
 7. **Consistency.** One voice, one language, one set of colours and fonts; the ones from `set_style`, if there are any.
 8. **Direction.** It is the video that was agreed. The opening, the animations and the movement come from the subject; each effect belongs to something that is seen; nothing is there because it was the default.
-9. **Voice and captions.** They are there only if the user asked. The text is what the voice says, no scene cuts it, and captions do not cover what matters.
-10. **Warnings.** The list in the answers of `save_video`, `edit_video` and `preview` is empty, or each one is on purpose.
+9. **Not made by a machine.** Go through the skill `unslop`, at the end of the main guide. The end has only what the user wanted there.
+10. **Voice and captions.** They are there only if the user asked. The text is what the voice says, no scene cuts it, and captions do not cover what matters.
+11. **Warnings.** The list in the answers of `save_video`, `edit_video` and `preview` is empty, or each one is on purpose.
 
 Fix with the smallest change that solves it: words → `seconds` → `focus` or `zoom` → another recording. Look again only at the moments that changed, then once at the whole.
 

@@ -31,13 +31,16 @@ body{overflow:hidden;position:relative;font-family:Text,"Text fallback",system-u
 #caption div{background:#0b0b0ee8;color:#fff;border-radius:26px;padding:.24em .5em .3em;font-weight:680;line-height:1.28;letter-spacing:-.025em;text-align:center;max-width:100%}
 #caption span{border-radius:.22em;padding:.02em .14em .06em;margin:0 -.08em}
 #dot{width:96px;height:96px;border-radius:50%;border:5px solid #fff}
+.em{position:relative;display:inline-block;isolation:isolate;white-space:nowrap}.em>i{position:absolute;z-index:-1}
+.ch[data-g]{-webkit-text-fill-color:transparent;position:relative}.ch[data-g]::after{content:attr(data-g);position:absolute;inset:0;text-align:center;-webkit-text-fill-color:currentcolor}
 </style><body>
-<div id="bg" class="fill"></div><canvas id="paint" class="abs"></canvas><div id="photo" class="fill"><img alt=""><div id="shade" class="fill"></div></div><div id="code" class="fill mono"></div><div id="shapes" class="fill"></div>
+<svg width="0" height="0" style="position:absolute"><filter id="speed" x="-30%" width="160%" y="0" height="100%"><feGaussianBlur id="speedX" stdDeviation="0 0"/></filter></svg>
+<div id="world" class="fill"><div id="bg" class="fill"></div><div id="behind" class="fill"><canvas id="paint" class="abs"></canvas><div id="photo" class="fill"><img alt=""><div id="shade" class="fill"></div></div><div id="code" class="fill mono"></div><div id="shapes" class="fill"></div></div>
 <div id="stage3d" class="fill"><div id="device" class="abs"><canvas></canvas></div></div>
 <div id="heads"></div><div id="bodies"></div>
 <div id="mid" class="abs"><div id="hook" class="abs mono"></div><img id="logo" class="abs" alt=""><div id="texts"></div><div id="cursor" class="abs"></div></div>
 <div id="ring" class="abs"></div><div id="word" class="fill"></div><div id="wipe" class="abs"></div>
-<div id="pointer" class="abs"></div><div id="dot" class="abs"></div><div id="caption" class="abs"></div>
+<div id="pointer" class="abs"></div><div id="dot" class="abs"></div><div id="caption" class="abs"></div></div><div id="flare" class="fill"></div>
 <script>
 // window.render(t) draws second t of window.V, the timeline of src/timeline.js.
 // Several pages draw frames out of order: everything here depends on t alone.
@@ -48,18 +51,33 @@ const out=k=>1-Math.pow(1-k,4),io=k=>k<.5?8*k**4:1-Math.pow(-2*k+2,4)/2,inn=k=>k
 const spring=(t,f=2.6,d=7)=>t<=0?0:1-Math.exp(-d*t)*Math.cos(2*Math.PI*f*t*.55);
 const rnd=i=>{const x=Math.sin(i*127.1+3.7)*43758.5453;return x-Math.floor(x)};
 const at=(list,u)=>{let i=0;while(i<list.length-1&&list[i+1][0]<=u)i++;return i};
-const letters=s=>esc(s).split(" ").map(w=>`<span class="w">${[...w.matchAll(/&\w+;|./gu)].map(c=>`<span class="clip"><span class="ch">${c[0]}</span></span>`).join("")}</span>`).join(" ");
-const enter=(el,t,step=.035,how=T.motion)=>{
-  if(how==="fade"){const k=out(cl(t/.7));el.querySelectorAll(".w").forEach((w,i)=>{const q=out(cl((t-i*.07)/.6));w.style.opacity=q;w.style.filter=q<1?`blur(${(1-q)*18}px)`:""});return k}
-  if(how==="slide")return el.querySelectorAll(".w").forEach((w,i)=>{const q=out(cl((t-i*.07)/.45));w.style.transform=`translateX(${(1-q)*-140}px)`;w.style.opacity=cl((t-i*.07)/.15)});
-  if(how==="stamp")return el.querySelectorAll(".w").forEach((w,i)=>{const v=t-i*.09;w.style.transform=`scale(${mix(1.9,1,out(cl(v/.18)))})`;w.style.opacity=v>=0?1:0});
-  if(how==="wave")return el.querySelectorAll(".ch").forEach((c,i)=>{const v=t-i*step;c.parentElement.style.overflow="visible";c.style.opacity=v>0?1:0;c.style.transform=`translateY(${(1-spring(v,2.6,7))*70+Math.sin(t*3+i*.6)*3}px) rotate(${(1-spring(v,2.2,7))*-24}deg)`});
+const plain=x=>x.toLowerCase().replace(/[^\p{L}\p{N}]/gu,"");
+/** Every letter apart; the words of `em`, {text, style}, together and with something to mark them. */
+const letters=(s,em)=>{const all=String(s).split(" "),want=em?em.text.split(/\s+/).map(plain).filter(Boolean):[],first=want.length?all.findIndex((_,i)=>want.every((w,k)=>plain(all[i+k]??"")===w)):-1;
+  const word=w=>`<span class="w">${[...w].map(c=>`<span class="clip"><span class="ch">${esc(c)}</span></span>`).join("")}</span>`;
+  return all.map((w,i)=>(i===first?`<span class="em" data-style="${em.style}"><i></i>`:"")+word(w)+(first>=0&&i===first+want.length-1?"</span>":"")).join(" ")};
+const GLYPHS="acenorsuvxz0123456789+=<>/";
+const enter=(el,t,step=.035,how=T.motion)=>{const W=()=>el.querySelectorAll(".w"),C=()=>el.querySelectorAll(".ch"),open=c=>{c.parentElement.style.overflow="visible"};
+  if(how==="fade")return W().forEach((w,i)=>{const q=out(cl((t-i*.07)/.6));w.style.opacity=q;w.style.filter=q<1?`blur(${(1-q)*18}px)`:""});
+  if(how==="slide")return W().forEach((w,i)=>{const q=out(cl((t-i*.07)/.45));w.style.transform=`translateX(${(1-q)*-140}px)`;w.style.opacity=cl((t-i*.07)/.15)});
+  if(how==="stamp")return W().forEach((w,i)=>{const v=t-i*.09;w.style.transform=`scale(${mix(1.9,1,out(cl(v/.18)))})`;w.style.opacity=v>=0?1:0});
+  if(how==="wave")return C().forEach((c,i)=>{const v=t-i*step;open(c);c.style.opacity=v>0?1:0;c.style.transform=`translateY(${(1-spring(v,2.6,7))*70+Math.sin(t*3+i*.6)*3}px) rotate(${(1-spring(v,2.2,7))*-24}deg)`});
+  if(how==="mask")return W().forEach((w,i)=>{const q=out(cl((t-i*.09)/.6));w.querySelectorAll(".ch").forEach(c=>c.style.transform=`translateY(${(1-q)*125}%)`)});
+  if(how==="flip")return C().forEach((c,i)=>{const v=t-i*step,k=spring(v,1.7,7);open(c);c.style.transformOrigin="50% 80%";c.style.opacity=cl(v/.1);c.style.transform=`perspective(700px) rotateX(${(1-k)*-95}deg)`});
+  if(how==="scramble")return C().forEach((c,i)=>{const v=t-i*step*.7,at=.32+rnd(i+5)*.2;open(c);c.style.opacity=v>0?1:0;if(v>0&&v<at&&c.textContent.trim())c.dataset.g=GLYPHS[Math.floor(rnd(Math.floor(t*18)*13+i*7)*GLYPHS.length)];else delete c.dataset.g});
+  if(how==="track")return W().forEach((w,k)=>{const q=out(cl((t-k*.05)/.9)),cs=[...w.querySelectorAll(".ch")];cs.forEach((c,i)=>{open(c);c.style.opacity=cl((t-k*.05)/.45);c.style.transform=`translateX(${(i-(cs.length-1)/2)*(1-q)*.32}em)`})});
   rise(el,t,step)};
+/** The mark over the words that matter, t seconds after they came in. */
+const stress=(el,s,t)=>{const e=el.querySelector(".em");if(!e)return;const i=e.firstElementChild,k=io(cl(t/.55)),c=apart(T.accent,s.bg)?T.accent:s.ink,how=e.dataset.style;
+  if(how==="color")return void(e.style.color=`color-mix(in oklab,${c} ${k*100}%,${s.ink})`);
+  if(how==="underline")i.style.cssText=`left:-.03em;right:-.03em;bottom:-.02em;height:.09em;border-radius:.06em;background:${c};clip-path:inset(0 ${(1-k)*100}% 0 0)`;
+  else if(how==="circle")i.style.cssText=`left:-.22em;right:-.22em;top:-.06em;bottom:-.12em;border:.075em solid ${c};border-radius:50%;transform:rotate(-2.5deg);-webkit-mask-image:conic-gradient(from -70deg,#000 ${k*100}%,transparent ${k*100}%)`;
+  else{i.style.cssText=`left:-.1em;right:-.1em;top:.02em;bottom:-.04em;border-radius:.1em;background:${c};clip-path:inset(0 ${(1-k)*100}% 0 0)`;e.style.color=k>.5?inkOn(c):""}};
 const rise=(el,t,step=.035)=>el.querySelectorAll(".ch").forEach((c,i)=>{c.style.transform=`translateY(${(1-out(cl((t-i*step)/.42)))*130}%) rotate(${(1-out(cl((t-i*step)/.5)))*14}deg)`});
 const show=(el,on)=>{el.style.display=on?"":"none";return on};
 /** The largest size at which el fits, at most `size`; at half of it, it may wrap. */
 function fit(el,width,size,lines=1){el.style.width=width+"px";let z=size;for(;z>size*.2;z-=2){el.style.fontSize=z+"px";const wraps=z<=size*.62;el.style.whiteSpace=wraps?"normal":"nowrap";
-  const widest=Math.max(...[...el.querySelectorAll(".w"),el].map(e=>e===el?el.scrollWidth:e.offsetWidth));if(widest<=width+1&&el.offsetHeight<=z*1.5*(wraps?Math.max(2,lines):1))break}return z}
+  const widest=Math.max(...[...el.querySelectorAll(".w,.em"),el].map(e=>e===el?el.scrollWidth:e.offsetWidth));if(widest<=width+1&&el.offsetHeight<=z*1.5*(wraps?Math.max(2,lines):1))break}return z}
 const luma=h=>[1,3,5].reduce((s,i,k)=>s+parseInt(h.slice(i,i+2),16)*[.2126,.7152,.0722][k],0)/255;
 
 let V,T,Y,B,S,DIAG;const pics=new Map(),FRAMES=new URLSearchParams(location.search).get("frames");
@@ -137,7 +155,7 @@ window.setup=async v=>{V=v;T=v.theme;Y=v.layout;B=v.beat;S=v.scenes;DIAG=Math.hy
   $("#shapes").innerHTML=Array.from({length:16},()=>`<div class="abs"></div>`).join("");
   for(const s of S){
     if(["screen","text","image","compare","list","animation"].includes(s.type)&&(s.title||s.text)){const solo=s.type==="text",[hx,hy,hw]=Y.head;
-      const h=s.head=make(`<div class="abs head" style="color:${s.type==="image"?"#fff":s.ink}"><h1>${s.title?letters(s.title):""}</h1>${s.text?`<p>${esc(s.text)}</p>`:""}</div>`,$("#heads"));
+      const h=s.head=make(`<div class="abs head" style="color:${s.type==="image"?"#fff":s.ink}"><h1>${s.title?letters(s.title,s.emphasis):""}</h1>${s.text?`<p>${esc(s.text)}</p>`:""}</div>`,$("#heads"));
       const side=V.format==="horizontal"&&!solo&&s.type!=="image",w=side?hw:Y.width-hx-(solo&&!Y.shift?hx:Y.right);h.style.width=w+"px";
       if(s.title)fit(h.children[0],w,Y.title*(solo?1.05:1),solo?4:2);if(s.text)h.querySelector("p").style.fontSize=Y.text*(solo?1.15:1)+"px";
       h.style.left=hx+"px";h.style.top=(solo||side?(Y.height-h.offsetHeight)/2:hy||80)+"px";s.bottom=h.offsetTop+h.offsetHeight}
@@ -146,13 +164,16 @@ window.setup=async v=>{V=v;T=v.theme;Y=v.layout;B=v.beat;S=v.scenes;DIAG=Math.hy
     if(s.images)s.pictures=await Promise.all(s.images.map(picture));
     if(s.type==="compare")await compare(s);if(s.type==="list")list(s);if(s.type==="quote")await quote(s);
     if(s.type==="logo"||s.type==="end"){const g=s.group=make(`<div class="fill" style="color:${s.ink}"></div>`,$("#texts")),end=s.type==="end";
-      const has=!!T.logo;let y=has?(end?800:950):700;const name=end?s.title:s.name;
-      if(name){const e=s.name_=make(`<div class="abs c">${letters(name)}</div>`,g);fit(e,960,end?160:230,2);e.style.left="60px";e.style.top=y+"px";y+=e.offsetHeight+(end?46:20)}
+      const has=s.emblem=!!T.logo&&s.logo!==false;let y=has?(end?800:950):700;const name=end?s.title:s.name;
+      if(name){const e=s.name_=make(`<div class="abs c">${letters(name,s.emphasis)}</div>`,g);fit(e,960,end?160:230,2);e.style.left="60px";e.style.top=y+"px";y+=e.offsetHeight+(end?46:20)}
       if(s.badge){const e=s.badge_=make(`<div class="abs c mono" style="font-weight:700;letter-spacing:-.06em;color:${s.bg===T.accent?s.ink:T.accent}">${esc(s.badge)}</div>`,g);fit(e,960,132);e.style.left="60px";e.style.top=y+"px";y+=e.offsetHeight+45}
       if(s.text){const e=s.text_=make(`<div class="abs c" style="left:80px;width:920px;font-size:56px;line-height:1.22;font-weight:540;letter-spacing:-.02em;top:${y}px">${esc(s.text)}</div>`,g);y+=e.offsetHeight+64}
-      if(s.button){const fill=s.bg===T.accent?s.ink:T.accent,ink=luma(fill)>.45?"#111111":"#ffffff";const e=s.button_=make(`<div class="abs c" style="top:${y}px;display:grid;place-items:center"><div id="button" class="mono" style="background:${fill};color:${ink};font-size:84px">${esc(s.button)}</div></div>`,g);
-        const b=e.firstElementChild;for(let z=84;b.offsetWidth>940&&z>26;z-=2)b.style.fontSize=z+"px"}}
-    if(s.type==="hook"&&s.effect!=="typed"){const g=s.group=make(`<div class="fill" style="color:${s.ink}"></div>`,$("#texts"));s.rows_=s.lines.map((l,i)=>make(`<div class="abs" style="left:80px;white-space:nowrap;line-height:1.08;letter-spacing:-.05em;transform-origin:0 50%${i===s.highlight?`;color:${luma(s.bg)<.25?"#FF5A4F":T.alert}`:""}">${letters(l)}</div>`,g));
+      if(s.button){const pill=s.style==="button",c=apart(T.accent,s.bg)?T.accent:s.ink;const e=s.button_=make(`<div class="abs c" style="top:${y}px;display:grid;place-items:center">${pill?`<div id="button" class="mono" style="background:${c};color:${inkOn(c)};font-size:84px">${esc(s.button)}</div>`
+          :`<div style="position:relative;font-size:72px;font-weight:640;letter-spacing:-.03em;line-height:1.25;white-space:nowrap;color:${c}">${esc(s.button)}${s.style==="underline"?`<i style="position:absolute;left:0;right:0;bottom:-.06em;height:.07em;border-radius:.05em;background:${c}"></i>`:""}</div>`}</div>`,g);
+        const b=e.firstElementChild;for(let z=84;b.offsetWidth>940&&z>26;z-=2)b.style.fontSize=z+"px";y+=e.offsetHeight}
+      // Without a logo, what there is stands in the middle.
+      if(!has){const down=960-(700+y)/2;for(const e of g.children)e.style.top=e.offsetTop+down+"px"}}
+    if(s.type==="hook"&&s.effect!=="typed"){const g=s.group=make(`<div class="fill" style="color:${s.ink}"></div>`,$("#texts"));s.rows_=s.lines.map((l,i)=>make(`<div class="abs" style="left:80px;white-space:nowrap;line-height:1.08;letter-spacing:-.05em;transform-origin:0 50%${i===s.highlight?`;color:${luma(s.bg)<.25?"#FF5A4F":T.alert}`:""}">${letters(l,s.emphasis)}</div>`,g));
       let z=200;for(;z>50;z-=4){s.rows_.forEach(r=>r.style.fontSize=z+"px");if(s.rows_.every(r=>r.offsetWidth<=920))break}s.rows_.forEach((r,i)=>r.style.top=960-s.lines.length*z*.57+i*z*1.14+"px")}
     else if(s.type==="hook"){const longest=Math.max(...s.lines.map(l=>[...l].length));s.size=Math.min(158,920/(longest*.55));s.top=960-s.lines.length*s.size*.62}
     if(s.type==="words")s.sizes=s.words.map(w=>{const e=make(`<div class="abs" style="letter-spacing:-.06em;line-height:.95;text-align:center;visibility:hidden">${w.split(" ").map(x=>`<span class="w">${esc(x)}</span>`).join("<br>")}</div>`,document.body);
@@ -162,8 +183,8 @@ window.setup=async v=>{V=v;T=v.theme;Y=v.layout;B=v.beat;S=v.scenes;DIAG=Math.hy
 /** The point a transition opens from. */
 const origin=(s,u)=>s.type==="screen"?pointerAt(s,u):[Y.width/2,Y.height/2];
 
-window.render=async t=>{
-  t=Math.min(t,V.seconds-1e-4);const s=S.find(x=>t<x.b)||S.at(-1),u=t-s.a,next=S[s.index+1],colour=s.bg||T.dark;
+async function draw(s,t){
+  const u=Math.max(0,t-s.a),next=S[s.index+1],colour=s.bg||T.dark;
   $("#bg").style.background=colour;const screen=s.type==="screen",[px,py]=origin(s,u);
 
   // Backdrop: code lit around the pointer on dark scenes, drifting squares on the others
@@ -173,10 +194,10 @@ window.render=async t=>{
     e.style.cssText=`width:${z}px;height:${z}px;left:${rnd(i+40)*Y.width-z/2}px;top:${(rnd(i+60)*H-t*sp%H+H)%H-120}px;background:${dark?T.accent:s.ink};opacity:${dark?.16:.08};transform:rotate(${t*20*(rnd(i)-.5)}deg)`});
   if(show($("#photo"),s.type==="image")){const i=$("#photo img");if(i.dataset.path!==s.image){i.src=s.image;i.dataset.path=s.image;await i.decode()}i.style.transform=`scale(${mix(1.02,1.14,u/s.length)})`;show($("#shade"),!!s.head)}
 
-  paint(s,t,u,[px,py]);
+  paint(s,t,Math.min(u,s.length),[px,py]);
 
   // Hook: typed; then its cursor turns into the logo
-  const h=$("#hook"),cur=$("#cursor"),hook=s.type==="hook"&&s.effect==="typed",morph=hook&&next?.type==="logo";show(h,hook);show(cur,hook);
+  const h=$("#hook"),cur=$("#cursor"),hook=s.type==="hook"&&s.effect==="typed",morph=hook&&grows(s);show(h,hook);show(cur,hook);
   if(hook){const text=s.lines.join("\n"),n=s.keys.filter(k=>k<=t+1e-6).length,left=s.length-u,off=inn(1-seg(left,.02,.38)),shown=[...text].slice(0,n).join("").split("\n"),z=s.size;
     const hit=s.highlight===undefined?-1:s.keys[[...s.lines.slice(0,s.highlight+1).join("\n")].length-1]-s.a;
     h.style.cssText=`font-size:${z}px;line-height:${z*1.24}px;top:${s.top}px;color:${s.ink}`;
@@ -186,15 +207,16 @@ window.render=async t=>{
 
   // Logo and end
   const L=$("#logo"),end=s.type==="end",titled=end||s.type==="logo",delay=end?.1:0,v=u-delay;
-  if(show(L,titled&&!!T.logo)){const k=spring(v,1.7,5),big=end?330:470,y=(end?590:690)+Math.sin(t*2)*8,ratio=L.naturalWidth/(L.naturalHeight||1)||1,w=Math.min(820,big*Math.max(1,Math.sqrt(ratio))),hh=Math.min(big,w/ratio);
+  if(show(L,titled&&s.emblem)){const k=spring(v,1.7,5),big=end?330:470,y=(end?590:690)+Math.sin(t*2)*8,ratio=L.naturalWidth/(L.naturalHeight||1)||1,w=Math.min(820,big*Math.max(1,Math.sqrt(ratio))),hh=Math.min(big,w/ratio);
     L.style.width=w+"px";L.style.height=hh+"px";L.style.transform=`translate(${540-w/2}px,${y-hh/2}px) scale(${Math.max(.001,mix(.25,1,k))}) rotate(${(1-k)*-90+Math.sin(t*1.6)*(ratio>2?0:2)}deg)`;L.style.opacity=cl(v/.08);
     L.style.filter=dark?`drop-shadow(0 0 ${70+20*Math.sin(t*Math.PI*2)}px ${T.accent}80)`:""}
-  for(const g of S)if(g.group&&show(g.group,g===s)){const lead=end?.35:.5;if(s.rows_)s.rows_.forEach((r,i)=>{const v=u-s.enters[i];r.style.opacity=v>=0?1:0;enter(r,v,.03,s.effect);if(i===s.highlight&&v>.2&&v<.5)r.style.transform=`translateX(${Math.sin(v*90)*9}px)`;else r.style.transform=""});if(s.name_)enter(s.name_,u-lead,.045);
+  for(const g of S)if(g.group&&show(g.group,g===s)){const lead=end?(s.emblem?.35:.05):.5;if(s.rows_)s.rows_.forEach((r,i)=>{const v=u-s.enters[i];r.style.opacity=v>=0?1:0;enter(r,v,.03,s.effect);stress(r,s,v-.6);if(i===s.highlight&&v>.2&&v<.5)r.style.transform=`translateX(${Math.sin(v*90)*9}px)`;else r.style.transform=""});if(s.name_){enter(s.name_,u-lead,.045,s.motion);stress(s.name_,s,u-lead-.75)}
     if(s.badge_){const k=spring(u-lead-.5,2,6);s.badge_.style.transform=`scale(${Math.max(k,.001)}) rotate(${(1-k)*-14}deg)`}
     if(s.text_){const k=out(seg(u,lead+.6,lead+1));s.text_.style.opacity=k;s.text_.style.transform=`translateY(${(1-k)*50}px)`}
-    if(s.button_){const k=spring(u-lead-.95,2,6),beat=u>2.5?Math.exp(-(u/B/2%1)*5)*.025:0;s.button_.style.transform=`translateY(${(1-k)*1300}px) scale(${1+beat})`}}
+    if(s.button_){const v=u-lead-.95,b=s.button_.firstElementChild;if(s.style==="button"){const k=spring(v,1.7,8);b.style.transform=`scale(${Math.max(.001,k)})`}
+      else{const k=out(cl(v/.6)),line=b.querySelector("i");b.style.opacity=k;b.style.transform=`translateY(${(1-k)*36}px)`;if(line)line.style.clipPath=`inset(0 ${(1-io(cl((v-.3)/.6)))*100}% 0 0)`}}}
 
-  for(const g of S)if(g.head&&show(g.head,g===s)){enter(g.head,u-.06);const p=g.head.querySelector("p"),k=out(seg(u,.3,.7));if(p){p.style.opacity=k;p.style.transform=`translateX(${(1-k)*-70}px)`}}
+  for(const g of S)if(g.head&&show(g.head,g===s)){enter(g.head,u-.06,.035,s.motion);stress(g.head,s,u-.75);const p=g.head.querySelector("p"),k=out(seg(u,.3,.7));if(p){p.style.opacity=k;p.style.transform=`translateX(${(1-k)*-70}px)`}}
 
   // Before and after, lists and quotes
   for(const g of S)if(g.body)show(g.body,g===s);
@@ -240,13 +262,47 @@ window.render=async t=>{
     C.innerHTML=`<div>${said.words.map((q,i)=>(i&&q.space?" ":"")+`<span style="${q===now?`background:${T.accent};color:${inkOn(T.accent)}`:""}">${esc(q.text)}</span>`).join("")}</div>`;
     const e=C.firstElementChild;for(let z=most;(e.offsetHeight>h||e.scrollWidth>w)&&z>30;z-=3)C.style.fontSize=z+"px"}
 
-  // Transition into the next scene
+  // Graphic transitions: the next colour covers this scene, and the next one starts from it.
   const w=$("#wipe"),d=s.type==="words"?.14:.24,k=seg(t,s.b-d,s.b),to=next&&(next.colours?.[0].bg||next.bg);
-  if(show(w,!!next&&k>0&&!morph&&s.leave!=="cut")){w.innerHTML="";const r=DIAG*inn(k)*1.45;
-    if(s.leave==="fade")w.style.cssText=`width:${Y.width}px;height:${Y.height}px;background:${to};opacity:${io(k)}`;
-    else if(s.leave==="bars"||s.leave==="curtain"){w.style.cssText=`width:${Y.width}px;height:${Y.height}px`;const n=s.leave==="bars"?6:2;
+  if(show(w,!!next&&k>0&&k<1&&!morph&&COVER.includes(s.leave))){w.innerHTML="";const r=DIAG*inn(k)*1.45;
+    if(s.leave==="bars"||s.leave==="curtain"){w.style.cssText=`width:${Y.width}px;height:${Y.height}px`;const n=s.leave==="bars"?6:2;
       w.innerHTML=Array.from({length:n},(_,i)=>{const q=io(cl(k*1.6-(n>2?i*.1:0)));return n>2?`<div class="abs" style="background:${to};left:${i*Y.width/n-1}px;width:${Y.width/n+2}px;height:${q*100}%;${i%2?"top:auto;bottom:0":""}"></div>`:`<div class="abs" style="background:${to};width:${q*50.2}%;height:100%;${i?"left:auto;right:0":""}"></div>`}).join("")}
-    else if(s.leave==="slide")w.style.cssText=`width:${Y.width}px;height:${Y.height}px;background:${to};transform:translateY(${(1-io(k))*Y.height}px)`;
     else w.style.cssText=`width:${r*2}px;height:${r*2}px;background:${to};border-radius:${s.leave==="circle"?"50%":0};transform:translate(${px-r}px,${py-r}px) rotate(${k*50}deg)`}
+}
+
+const COVER=["square","circle","bars","curtain"],LONG={fade:.5,blur:.55,slide:.65,push:.6,whip:.42,zoom:.5,wipe:.65,light:.8,morph:.85,melt:.8};
+/** The cursor of a typed opening becomes the logo: that is its transition. */
+const grows=s=>s.type==="hook"&&s.effect==="typed"&&S[s.index+1]?.type==="logo";
+/** When both scenes are on screen: a bit before the cut, and a bit more after it, while the new one comes in. */
+function between(t){for(const a of S){const b=S[a.index+1],long=b&&LONG[a.leave];if(!long||grows(a))continue;
+  const d=Math.min(long,a.length*.4,b.length*.4,[a,b].some(s=>s.type==="words")?.36:9),from=a.b-d*.5;if(t>from&&t<from+d)return{a,b,k:(t-from)/d}}}
+/** A copy of what is on screen, over it. A canvas does not copy its picture by itself. */
+async function photograph(){const w=$("#world"),copy=w.cloneNode(true),to=copy.querySelectorAll("canvas");copy.id="ghost";
+  w.querySelectorAll("canvas").forEach((c,i)=>{if(c.width&&c.height&&c.offsetParent!==null)to[i].getContext("2d").drawImage(c,0,0)});w.after(copy);
+  await Promise.all([...copy.querySelectorAll("img")].filter(i=>i.getAttribute("src")&&i.offsetParent!==null).map(i=>i.decode()));return copy}
+/** A liquid edge: a circle whose outline swells and settles as it grows. */
+const blob=(x,y,r,k)=>`polygon(${Array.from({length:90},(_,i)=>{const a=i/90*Math.PI*2,m=(1-k)*.55+.1,q=r*(1+m*(.16*Math.sin(3*a+k*5)+.11*Math.sin(5*a-k*7)+.06*Math.sin(8*a+k*9)));return`${(x+Math.cos(a)*q).toFixed(1)}px ${(y+Math.sin(a)*q).toFixed(1)}px`}).join(",")})`;
+const tone=s=>s.colours?s.colours[0].bg:s.bg||T.dark,last=s=>s.colours?s.colours.at(-1).bg:s.bg||T.dark;
+
+window.render=async t=>{
+  t=Math.min(t,V.seconds-1e-4);$("#ghost")?.remove();const w=$("#world"),f=$("#flare"),both=between(t);w.style.cssText="";$("#behind").style.opacity="";show(f,false);
+  if(!both)return draw(S.find(x=>t<x.b)||S.at(-1),t);
+  const{a,b,k}=both,how=a.leave,W=Y.width,H=Y.height,e=io(k),[ox,oy]=origin(a,Math.min(t-a.a,a.length));
+  await draw(a,t);const g=await photograph();await draw(b,Math.max(t,b.a));
+  document.body.style.background=how==="zoom"||how==="blur"?tone(b):T.dark;
+  // Below, w is the new scene and g the old one, over it.
+  if(how==="fade")g.style.opacity=1-k*k*(3-2*k);
+  else if(how==="blur"){{const q=inn(cl(k*1.7)),z=1-out(seg(k,.3,1));g.style.filter=`blur(${q*46}px)`;g.style.transform=`scale(${1+q*.12})`;w.style.transform=`scale(${1+z*.1})`;g.style.opacity=1-seg(k,.3,.7);w.style.filter=`blur(${z*40}px)`}}
+  else if(how==="slide"){g.style.transform=`translateY(${-e*H*.28}px)`;g.style.filter=`brightness(${1-.45*e})`;g.style.zIndex=0;w.style.zIndex=1;w.style.transform=`translateY(${(1-e)*H}px)`;w.style.boxShadow="0 -30px 90px #0006"}
+  else if(how==="push"){g.style.transform=`translateX(${-e*W}px)`;w.style.transform=`translateX(${(1-e)*W}px)`}
+  else if(how==="whip"){const q=k<.5?.5*(k*2)**3:1-.5*(2-k*2)**3,fast=Math.sin(Math.PI*k)**2*150;$("#speedX").setAttribute("stdDeviation",`${fast} 0`);
+    for(const[el,x]of[[g,-q*W],[w,(1-q)*W]]){el.style.transform=`translateX(${x}px)`;if(fast>1)el.style.filter="url(#speed)"}}
+  else if(how==="zoom"){const q=inn(cl(k/.6));g.style.transformOrigin=`${ox}px ${oy}px`;g.style.transform=`scale(${1+q*2.6})`;g.style.filter=`blur(${q*16}px)`;g.style.opacity=1-seg(k,.3,.6);w.style.transform=`scale(${mix(.72,1,out(seg(k,.25,1)))})`;}
+  else if(how==="wipe"){const p=mix(-25,125,e);g.style.webkitMaskImage=`linear-gradient(100deg,transparent ${p-14}%,#000 ${p+14}%)`}
+  else if(how==="light"){g.style.opacity=1-seg(k,.35,.65);const p=mix(-30,130,k),glow=Math.sin(Math.PI*k);show(f,true);f.style.cssText=`mix-blend-mode:screen;opacity:${glow};background:radial-gradient(ellipse 75% 60% at ${p}% ${30+k*25}%,#fff8ea 0,color-mix(in oklab,${T.accent} 55%,#ffb35c) 38%,transparent 72%),radial-gradient(ellipse 45% 70% at ${p-45}% 80%,color-mix(in oklab,${T.accent} 70%,#ff7a3d) 0,transparent 70%)`}
+  else if(how==="morph"){const x=mix(ox,W/2,e),y=mix(oy,H/2,e),q=k*k*(3-2*k);g.style.zIndex=0;w.style.zIndex=1;w.style.clipPath=blob(x,y,q*DIAG*.68,k);g.style.transform=`scale(${1+.05*q})`;g.style.transformOrigin=`${ox}px ${oy}px`}
+  else if(how==="melt"){const c=`color-mix(in oklab,${tone(b)} ${e*100}%,${last(a)})`;$("#bg").style.background=c;if(b.type==="words")$("#word").style.background=c;$("#behind").style.opacity=e;
+    // The ghost comes later in the page: these are its own parts.
+    g.querySelector("#bg").style.background="transparent";g.querySelector("#word").style.background="transparent";g.style.opacity=1-seg(k,0,.6);g.style.transform=`scale(${1-.03*k})`;g.style.filter=`blur(${k*10}px)`}
 };
 </script></body></html>

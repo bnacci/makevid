@@ -22,7 +22,7 @@ The video is for Reels, TikTok, Shorts or Stories, or the user asks for somethin
 1. Follow create-video: `guide`, and its topics `direction`, `motion` and `sound`.
 2. Look for the most visual change in the product, and build the video around it.
 3. Record at the default window, or `device: "phone"` when people use the product on a phone.
-4. Propose two or three openings that are really different, with how each one moves and sounds, and wait for the choice. The first 2 s decide: the result already on screen, an animation of the subject, a photo, a number, a question.
+4. Propose two or three openings that are really different, with how each one moves, sounds and ends, and wait for the choice. Ask if they want an address or a handle at the end. The first 2 s decide: the result already on screen, an animation of the subject, a photo, a number, a question.
 5. Script: the opening, 2 to 4 scenes of 2 to 3 s, `end`. The name can wait for the end.
 6. `preview`, correct, samples from `listen` for the user to choose, `render`.
 

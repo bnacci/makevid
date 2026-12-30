@@ -7,7 +7,7 @@ import {load, recordings, Theme, Video} from "./spec.js";
 import {learn} from "./estimate.js";
 import {chosen, family} from "./style.js";
 import {subtitles} from "./captions.js";
-import {synthesize, writeWav} from "./music.js";
+import {gentle, synthesize, writeWav} from "./music.js";
 import {RATE, decode, listen, narrate} from "./voice.js";
 import {build, moments} from "./timeline.js";
 import {ffmpeg, launchBrowser, probe} from "./tools.js";
@@ -147,9 +147,9 @@ export async function soundtrack(dir, timeline, music) {
   const samples = Object.fromEntries(await Promise.all([...new Set(timeline.events.map(e => e.file).filter(Boolean))].map(async f => [f, await decode(join(dir, f), {seconds: 30})])));
   let bed;
   if (own) {
-    const effects = (music.effects !== false || timeline.events.some(e => e.type === "sound")) && synthesize(timeline, {...music, style: "none", samples}), length = Math.round(seconds * RATE);
+    const effects = synthesize(timeline, {...music, style: "none", samples}), length = Math.round(seconds * RATE);
     if (!own[0].length) throw new Error(`music.file: ${music.file} has no sound`);
-    bed = own.map((ch, c) => Float32Array.from({length}, (_, i) => Math.max(-0.9, Math.min(0.9, (ch[i] ?? 0) * (effects ? 0.8 : 1) + (effects ? effects[c][i] * 0.5 : 0))) * Math.min(1, (length - i) / RATE)));
+    bed = own.map((ch, c) => Float32Array.from({length}, (_, i) => gentle((ch[i] ?? 0) * 0.85 + effects[c][i]) * Math.min(1, (length - i) / RATE)));
   } else bed = synthesize(timeline, {...music, samples});
   return said.length ? narrate(bed, said.map((s, i) => ({...s.voice, sound: sounds[i]}))) : bed;
 }

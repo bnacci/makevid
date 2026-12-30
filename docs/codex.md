@@ -11,7 +11,7 @@ codex plugin marketplace add bnacci/makevid
 codex plugin add makevid@bnacci
 ```
 
-Open a new session. The plugin has the MCP server and the 13 [skills](skills.md): ask in your own words, or mention one with `$`.
+Open a new session. The plugin has the MCP server and the 16 [skills](skills.md): ask in your own words, or mention one with `$`.
 
 | To | Do |
 | --- | --- |

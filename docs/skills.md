@@ -18,6 +18,14 @@ A skill tells the agent how to go about one kind of request. You do not have to 
 | `storyboard` | Planning before recording | "Give me a storyboard for the launch." |
 | `setup` | Preparing the computer | "Is everything ready to record my Android app?" |
 
+Three more are read in every video. The `guide` tool gives them to all agents, also to the ones without skills:
+
+| Skill | For |
+| --- | --- |
+| `unslop` | Words, visuals, movement and sound that do not look made by an AI. Inspired by the skills of that name for text, such as the one in [cursor/plugins](https://github.com/cursor/plugins); written for video |
+| `on-track` | Not forgetting what you asked and decided |
+| `save-tokens` | Fewer images, calls and repeated reading |
+
 The names have a prefix: `/makevid:create-reel` in Claude Code, `makevid-create-reel` in agents without plugins.
 
 The skills are short. What they share (how to record, the script, direction, review) is in the server's `guide` tool, which every agent has, skills or not.

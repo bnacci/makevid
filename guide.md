@@ -13,10 +13,10 @@ Talk to the user, and write the video, in the user's language unless they ask fo
 1. **Understand the request.** What it is for, for whom, where it goes and how it should feel. Much of it is in what the user said and in the product. "Make a video of my site" is enough to start: open it, look, and bring ideas instead of a questionnaire. Ask first only what stops you, such as the address or a login.
 2. **`open`** the product, if there is one to film. If a program is missing, makevid asks the user before installing it. When the answer you get contains that question, pass it on in their language, wait, and only after a yes call `setup` with `user_agreed: true`. Never install these programs in another way.
 3. **Explore** with `look`, `act` and, for sites, `brand`. If the user gave colours, fonts or a logo, `set_style` first: theirs win over the site's. Read the headings, visit the main pages, try the main feature. Find out what it does, for whom, and what changes on screen when it works.
-4. **Agree on a direction.** Propose two or three that are really different, in a few lines each, say which one you would follow and why, and wait. `direction` says how. The user can mix them, or say "you choose". Skip it only if they already gave the direction, or asked you to decide everything.
+4. **Agree on a direction.** Propose two or three that are really different, in a few lines each, say which one you would follow and why, and wait. `direction` says how. The user can mix them, or say "you choose". Skip it only if they already gave the direction, or asked you to decide everything. In the same message, ask how it should end: with something in the last seconds (an address, a handle, a phone, a date, a price), or with nothing of the kind.
 5. **Write the script** in your head, from that direction (see below).
 6. **Record** each screen scene with `record` start, a few `act`, `record` stop. Look at the states it returns. Write with `animation` what cannot be filmed.
-7. **`save_video`**, with the idea in `direction`, then **`preview`**. A warning brings its fix, ready for `edit_video`; apply it, or keep what is on purpose. Fix what is wrong with `edit_video` and preview again until nothing on the list below is wrong.
+7. **`save_video`**, with the idea in `direction` and what the user chose in `decisions`, then **`preview`**. A warning brings its fix, ready for `edit_video`; apply it, or keep what is on purpose. Fix what is wrong with `edit_video` and preview again until nothing on the list below is wrong.
 8. **Show it and let them choose the sound.** Give them the preview and two or three samples from `listen`, with your suggestion. One message, one wait.
 9. **`render`**. `preview` said about how long it takes: tell the user before starting. Then `render_status` until it is done. Tell the user where the file is, what each scene shows, and that you cannot hear it, so they should listen before posting. Offer changes.
 10. **`preferences`**, only if the user said something that holds for every video ("I never want typing"): `remember` it, and tell them. What is only about this product stays in the project.
@@ -72,9 +72,11 @@ Start from the direction, and take from here the parts that serve it. None is ma
 | `list` | Two to six short items that enter one by one: steps, what is included | 3 to 6 |
 | `quote` | Real words of a real person, that the user gave or that are public on the site. Never written by you | 4 to 6 |
 | `words` | Short words, one at a time | 0.5 per word |
-| `end` | What to do now, and the address, still long enough to read | 4 to 6 |
+| `end` | A last sentence, with the logo and, if the user wants it, one line more | 3 to 5 |
 
 Ways to open, among others: the result already on screen, and then how it was done; an animation of the subject; a photo and silence; a number; a client's sentence; the product in the middle of an action; a question. Choose the one that only this video could have.
+
+**The end** is not a form to fill in. Put an address, a handle or a call to action only if the user said so. Then `end` has `button` for it, `style` (`plain`, `underline`, `button`) and `logo: false` to leave the logo out. If they want nothing, finish the idea of this video, with any scene: the animation of the opening comes to rest, the result stays on screen, a sentence answers the first one, a photo and silence, or a last frame like the first, so that it loops.
 
 - What the opening promises, a later scene delivers.
 - Titles are verbs or things: "Search", "Share", "On your phone". The support line says the benefit and must be true of what is on screen.
@@ -90,7 +92,8 @@ Ways to open, among others: the result already on screen, and then how it was do
 - **Fonts.** Without a choice from the user, the product's own font is a good idea if `brand` shows one that Google Fonts has: `set_style` with its name. A brand's paid font needs the user's file. Preview after a change: a wide font breaks lines elsewhere.
 - `theme.logo`: the candidate that reads well on the `dark` background. Prefer SVG. Without one, leave it out: the name alone works.
 - `background` alternates between scenes; the cut opens in the colour of the next one, so neighbours should differ. If the app is dark, a light or accent background makes it stand out, and the reverse.
-- `backdrop`, `motion`, `transition` and `depth` come from the direction: topic `motion`. An animation of yours can be the backdrop.
+- `backdrop`, `motion`, `transition` and `depth` come from the direction: topic `motion`. An animation of yours can be the backdrop. One scene can have its own `background`, `backdrop`, `motion` and `leave`, when its moment of the story asks for it.
+- `emphasis` marks the words that matter in a title: `marker`, `underline`, `circle` or `color`. In one scene out of three, at most.
 - `pointer` can be the product's mascot instead of the arrow.
 - `music` and `sounds` are chosen with the user, by ear: topic `sound`.
 
@@ -110,14 +113,15 @@ Both are the user's choice. **Never add either without being asked.** You may su
   "language": "en",
   "format": "vertical",
   "direction": "A messy desk that puts itself in order. Starts scattered and quiet, ends aligned. Warm, no hurry",
-  "theme": { "accent": "#2F6BFF", "dark": "#0E1220", "light": "#F4F6FB", "logo": "assets/logo-1.svg", "backdrop": "none", "motion": "fade", "transition": "slide", "depth": 0.4 },
-  "music": { "style": "lofi", "energy": 0.4, "seed": 3, "cuts": "page" },
+  "theme": { "accent": "#2F6BFF", "dark": "#0E1220", "light": "#F4F6FB", "logo": "assets/logo-1.svg", "backdrop": "none", "motion": "fade", "transition": "melt", "depth": 0.4 },
+  "music": { "style": "lofi", "energy": 0.4, "seed": 3 },
   "scenes": [
     { "type": "animation", "file": "animations/papers.js", "seconds": 4, "data": { "notes": ["dentist", "gift for Ana", "rent"] }, "sounds": [{ "at": 2.5, "sound": "page", "volume": 0.4 }] },
     { "type": "screen", "recording": "search", "title": "Search", "text": "Finds words inside pictures too", "background": "accent", "result": "success" },
     { "type": "screen", "recording": "share", "title": "Share", "text": "A link, and it is done", "background": "light" },
-    { "type": "end", "seconds": 5, "title": "Try it free", "text": "Works in your browser", "button": "acme.example" }
-  ]
+    { "type": "end", "seconds": 5, "title": "Nothing lost today", "emphasis": { "text": "Nothing", "style": "underline" } }
+  ],
+  "decisions": ["Ends without an address", "No voice, no captions"]
 }
 ```
 
@@ -136,7 +140,7 @@ Lengths are rounded to the beat, so cuts and music meet. Camera and clicks come 
 - Is the camera on what the title talks about, both at the click and at the end?
 - Does the pointer cover what should be read?
 - Is there anything private, an unfinished load, a cookie banner?
-- Is any text cut, or too close to the edge? Instagram covers about 250 px at the top and 340 px at the bottom of a vertical video: titles are placed to avoid that, the closing should too.
+- Is any text cut, or too close to the edge? Instagram covers about 250 px at the top and 340 px at the bottom of a vertical video: titles are placed to avoid that, the end should too.
 - Do neighbouring scenes have different backgrounds?
 - Does it look like the direction that was agreed, or like any other video?
 - Would someone who has never seen the product understand it without sound?

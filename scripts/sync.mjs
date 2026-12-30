@@ -1,6 +1,7 @@
 // Writes every manifest from package.json, so that version, texts and links
 // have one source. With --check, only says whether something is out of date;
 // with --community, also packs that edition in dist/, for uploading by hand.
+import {ALWAYS} from "../src/skills.js";
 import {existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync} from "node:fs";
 import {dirname, join} from "node:path";
 import {fileURLToPath} from "node:url";
@@ -76,8 +77,9 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
     if (field("name") !== name || !/^[a-z0-9]+(-[a-z0-9]+)*$/.test(name) || name.length > 56) bad("the name must be the folder's, in lowercase");
     if (!field("description") || field("description").length > 1024 || /: |^["'[{]/.test(field("description"))) bad("needs a description of up to 1024 characters, plain for YAML");
     if (!/^ {2}source: makevid$/m.test(head)) bad("needs metadata.source: makevid, which uninstall looks for");
-    for (const part of ["When to use", "Steps", "Preferences", "If something fails", "Before delivering", "Examples", "Safety"]) if (!text.includes(`\n## ${part}\n`)) bad(`has no section "${part}"`);
+    if (!ALWAYS.includes(name)) for (const part of ["When to use", "Steps", "Preferences", "If something fails", "Before delivering", "Examples", "Safety"]) if (!text.includes(`\n## ${part}\n`)) bad(`has no section "${part}"`);
     const listed = text.match(/^Tools: (.*)$/m)?.[1].match(/`(\w+)`/g)?.map(t => t.slice(1, -1)) ?? [];
+    if (ALWAYS.includes(name) && text.length > 5000) bad("is read in every video: keep it under 5000 characters");
     if (!listed.length) bad("has no line with its tools");
     for (const t of listed) if (!tools.has(t)) bad(`there is no tool ${t}`);
   }

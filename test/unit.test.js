@@ -49,7 +49,7 @@ test("mistakes are explained", () => {
 test("the change a warning proposes solves it", () => {
   const bad = [
     {type: "hook", seconds: 2.7, lines: ["Where on earth did I", "ever write that down", "for my next meeting?"], highlight: 4},
-    {type: "screen", title: "Find", recording: "a", seconds: 1}, {type: "text", title: "x", background: "#ffff00", color: "#ffffff"}, {type: "end", title: "x", seconds: 1},
+    {type: "screen", title: "Find", recording: "a", seconds: 1}, {type: "text", title: "x", background: "#ffff00", color: "#ffffff"}, {type: "end", title: "x", button: "acme.example", seconds: 1},
   ];
   for (const bpm of [83, 120, 160]) {
     const data = {bpm, theme: {logo: "assets/a.svg"}, scenes: bad}, first = build(Video.parse(data), {a: recording});
@@ -97,12 +97,13 @@ test("edits change, insert, remove and refuse", () => {
 
 test("music has the length of the video, never clips and is repeatable", () => {
   const t = build(video(), {a: recording});
-  for (const style of ["drive", "bright", "calm", "none"]) {
+  for (const style of ["drive", "bright", "calm", "lofi", "piano"]) {
     const [l, r] = synthesize(t, {style, seed: 4});
     assert.equal(l.length, Math.round(t.seconds * 48000));
     const peak = Math.max(l.reduce((m, y) => Math.max(m, Math.abs(y)), 0), r.reduce((m, y) => Math.max(m, Math.abs(y)), 0));
     assert.ok(peak > 0.5 && peak < 0.95 && !l.some(Number.isNaN), `${style} ${peak}`);
   }
+  assert.ok(synthesize(t, {style: "none"})[0].every(y => y === 0));
   assert.deepEqual(synthesize(t, {seed: 1})[0], synthesize(t, {seed: 1})[0]);
   assert.notDeepEqual(synthesize(t, {seed: 1})[0], synthesize(t, {seed: 2})[0]);
 });

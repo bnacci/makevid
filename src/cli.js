@@ -69,7 +69,7 @@ try {
   } else if (command === "guide") {
     const files = {terminal: "guide/terminal.md", video: "guide.md", direction: "guide/direction.md", motion: "guide/motion.md", sound: "guide/sound.md", review: "guide/review.md"}, topic = name ?? "terminal";
     if (!Object.hasOwn(files, topic)) throw new Error(`guide knows ${Object.keys(files).join(", ")}; not ${topic}`);
-    console.log(readFileSync(new URL(`../${files[topic]}`, import.meta.url), "utf8").trimEnd() + (await import("./preferences.js")).reminder());
+    console.log(readFileSync(new URL(`../${files[topic]}`, import.meta.url), "utf8").trimEnd() + (["video", "terminal"].includes(topic) ? (await import("./skills.js")).always() : "") + (await import("./preferences.js")).reminder());
   } else if (command === "schema") console.log(JSON.stringify((await import("./spec.js")).jsonSchema(), null, 2));
   else if (command === "preferences") {
     const {forget, numbered, preferences, remember} = await import("./preferences.js");

@@ -4,7 +4,7 @@
 | --- | --- |
 | [Getting started](getting-started.md) | From nothing to the first video |
 | [Installation](installation.md) | Install, update, remove; offline and without npm |
-| [Skills](skills.md) | The 13 kinds of request makevid knows |
+| [Skills](skills.md) | The 13 kinds of request makevid knows, and 3 that every video uses |
 | [Commands](cli.md) | `makevid install`, `agents`, `doctor` and the others |
 | [Troubleshooting](troubleshooting.md) | By symptom |
 | [Privacy and security](privacy.md) | What is read, written and sent |

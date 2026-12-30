@@ -1,8 +1,10 @@
 // The sound effects, synthesized like the music: nothing to license.
 const TAU = 2 * Math.PI, exp = Math.exp, sin = Math.sin;
 
-/** kit: {make, noise, lowpass, pluck, key}. Returns {name: samples}, made when asked for. */
-export function effects({make, noise, lowpass, pluck, key}) {
+/** kit: {make, noise, lowpass, pluck, key, notes}. `notes` is the home chord of the
+ * music: what has a pitch is played in its key. Returns {name: samples}, made when asked for. */
+export function effects({make, noise, lowpass, pluck, key, notes: [one, three, five]}) {
+  const hz = note => 440 * 2 ** ((note - 69) / 12), high = [one, three, five].map(n => n + 24);
   const air = (d, cutoff, shape) => lowpass(make(d, noise), cutoff).map((y, i, all) => y * shape(i / all.length));
   /** A sine that goes from one pitch to another. */
   const slide = (d, from, to, shape) => { let p = 0; return make(d, t => { p += from * (to / from) ** (t / d) / 48000; return sin(TAU * p) * shape(t / d); }); };
@@ -20,14 +22,14 @@ export function effects({make, noise, lowpass, pluck, key}) {
     hit: () => join(0.6, [[0, thud(62, 9)], [0, air(0.12, 2600, k => (1 - k) ** 3), 0.7]]),
     boom: () => join(1.6, [[0, make(1.6, t => sin(TAU * (34 * t + 4.5 * (1 - exp(-t * 14)))) * exp(-t * 2.6) * Math.min(1, (1.6 - t) * 8))], [0, air(0.5, 700, k => (1 - k) ** 3), 0.8]]),
     riser: () => join(1.5, [[0, air(1.5, k => 300 + 8500 * k * k, k => k ** 2.2), 0.8], [0, slide(1.5, 180, 900, k => k ** 2 * Math.min(1, (1 - k) * 30) * 0.25)]]),
-    swell: () => make(1.4, t => [220, 277.2, 329.6, 440].reduce((y, f) => y + sin(TAU * f * t), 0) / 4 * sin(Math.PI * t / 1.4) ** 2),
+    swell: () => make(1.4, t => [one, three, five, one + 12].map(hz).reduce((y, f) => y + sin(TAU * f * t), 0) / 4 * sin(Math.PI * t / 1.4) ** 2),
     drop: () => slide(0.7, 720, 55, k => (1 - k) ** 0.6 * Math.min(1, k * 40) * 0.8),
-    ding: () => bell(1320, 1),
-    chime: () => join(1.5, [[0, bell(784, 1.2)], [0.13, bell(988, 1.2), 0.9], [0.26, bell(1175, 1.2), 0.85]]),
-    sparkle: () => join(1.1, [0, 5, 9, 12, 17, 21].map((n, i) => [i * 0.055, bell(1400 * 2 ** (n / 12), 0.7, 8), 0.55])),
-    coin: () => join(0.6, [[0, bell(988, 0.1, 6)], [0.075, bell(1319, 0.5, 6)]]),
-    notify: () => join(0.7, [[0, pluck(81, 0.3)], [0.12, pluck(88, 0.5)]]),
-    success: () => join(0.8, [[0, pluck(79, 0.3)], [0.08, pluck(83, 0.3)], [0.16, pluck(86, 0.6)]]),
+    ding: () => bell(hz(high[2]), 1),
+    chime: () => join(1.5, [[0, bell(hz(high[0]), 1.2)], [0.13, bell(hz(high[1]), 1.2), 0.9], [0.26, bell(hz(high[2]), 1.2), 0.85]]),
+    sparkle: () => join(1.1, [...high, ...high.map(n => n + 12)].map((n, i) => [i * 0.055, bell(hz(n), 0.7, 8), 0.55])),
+    coin: () => join(0.6, [[0, bell(hz(high[2]), 0.1, 6)], [0.075, bell(hz(high[0] + 12), 0.5, 6)]]),
+    notify: () => join(0.7, [[0, pluck(high[0], 0.3)], [0.12, pluck(high[2], 0.5)]]),
+    success: () => join(0.8, [[0, pluck(high[0], 0.3)], [0.08, pluck(high[1], 0.3)], [0.16, pluck(high[2], 0.6)]]),
     error: () => join(0.32, [[0, make(0.12, t => Math.tanh(4 * sin(TAU * 185 * t)) * Math.min(1, (0.12 - t) * 80) * 0.4)], [0.14, make(0.16, t => Math.tanh(4 * sin(TAU * 139 * t)) * Math.min(1, (0.16 - t) * 60) * 0.4)]]),
     shutter: () => join(0.2, [[0, air(0.035, 6000, k => (1 - k) ** 2)], [0.075, air(0.06, 4200, k => (1 - k) ** 2), 0.8], [0, key, 0.5]]),
     page: () => join(0.45, [[0, air(0.3, k => 1800 + 3500 * k, k => sin(Math.PI * k) * (0.6 + 0.4 * sin(k * 70))), 0.6], [0.27, air(0.08, 3000, k => (1 - k) ** 2), 0.5]]),

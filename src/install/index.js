@@ -55,7 +55,7 @@ export async function survey(ctx) {
 }
 
 /** Starts the server as an agent does and counts its tools. */
-export function handshake([program, ...args] = [process.execPath, CLI, "mcp"], limit = 20000, take = list => list.map(t => t.name)) {
+export function handshake([program, ...args] = [process.execPath, CLI, "mcp"], limit = 60000, take = list => list.map(t => t.name)) {
   return new Promise((done, fail) => {
     const child = spawn(program, args, {stdio: ["pipe", "pipe", "pipe"], windowsHide: true}), send = m => child.stdin.write(`${JSON.stringify({jsonrpc: "2.0", ...m})}\n`);
     let errors = "";

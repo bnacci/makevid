@@ -13,7 +13,7 @@ It is the same as doing this inside Claude Code:
 
 Since Claude Code 2.1.275, one line is enough: `/plugin install makevid --marketplace bnacci/makevid`.
 
-Then open a new session, or run `/reload-plugins`. The plugin has the MCP server and the 13 [skills](skills.md): ask in your own words, or call one, such as `/makevid:create-reel`.
+Then open a new session, or run `/reload-plugins`. The plugin has the MCP server and the 16 [skills](skills.md): ask in your own words, or call one, such as `/makevid:create-reel`.
 
 | To | Do |
 | --- | --- |

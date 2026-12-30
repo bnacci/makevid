@@ -9,7 +9,7 @@ For agents that run commands and do not have makevid's MCP tools. With the MCP s
 1. **Folder.** `~/makevid/acme/`, with a `video.json` and an `assets/` folder. Commands take `acme`, or the path of a folder that has a `video.json`.
 2. **Identity.** `makevid brand acme acme.example` prints JSON: `theme` is ready to copy, and the logo candidates are saved in `assets/`. Look at `logosImage` before choosing one. It suggests only what is clear on the page; `fonts` has the names it uses.
 3. **Pictures.** Put real screenshots or screen recordings of the product in `assets/`. Never draw a fake interface, and let nothing private appear.
-4. **Direction.** Propose two or three different ideas to the user, with how each one opens, moves and sounds, and wait for the choice.
+4. **Direction.** Propose two or three different ideas to the user, with how each one opens, moves, sounds and ends, ask if they want an address or something else written at the end, and wait for the choice. Keep the idea in `direction`, and what they chose in `decisions`.
 5. **Animations.** Write the ones that the idea asks for, in `animations/<name>.js`, and look at each with `makevid animation acme <name>`.
 6. **Script.** `makevid new acme tutorial` starts one for a purpose; `makevid new` says which there are. Or write `video.json` yourself. `makevid schema` prints every field; unknown ones are refused.
 7. **`makevid check acme --json`.** See below. Repeat until `problems` is empty, or what is left is on purpose.
@@ -35,7 +35,7 @@ Voice and captions are only for a user who asks for them; you may suggest them o
     { "type": "image", "image": "assets/desk.jpg", "title": "Monday" },
     { "type": "screen", "image": "assets/search.png", "title": "Search", "text": "Finds words inside pictures too", "background": "accent" },
     { "type": "screen", "clip": "assets/share.mp4", "from": 2, "title": "Share", "text": "A link, and it is done", "background": "light" },
-    { "type": "end", "seconds": 5, "title": "Try it free", "button": "acme.example" }
+    { "type": "end", "title": "Nothing lost today" }
   ]
 }
 ```

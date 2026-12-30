@@ -60,6 +60,16 @@
       "type": "string",
       "maxLength": 400
     },
+    "decisions": {
+      "description": "What the user chose or refused, one line each: Ends without an address. No captions. Never undone or asked again",
+      "maxItems": 30,
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 160
+      }
+    },
     "safe": {
       "description": "reels: keeps texts and pictures away from the buttons and the caption that Reels, TikTok and Shorts put over a vertical video",
       "type": "string",
@@ -187,27 +197,39 @@
           }
         },
         "transition": {
-          "description": "Between scenes. Default square",
+          "description": "Between scenes. fade, blur: soft. slide, push, whip: a camera that moves on. zoom: into what matters. wipe: a soft edge. light: a flare. morph: the next colour spreads as a liquid. melt: one colour becomes the other. square, circle, bars, curtain: graphic. Default fade",
           "type": "string",
           "enum": [
             "cut",
             "fade",
+            "blur",
+            "slide",
+            "push",
+            "whip",
+            "zoom",
+            "wipe",
+            "light",
+            "morph",
+            "melt",
             "square",
             "circle",
-            "slide",
             "bars",
             "curtain"
           ]
         },
         "motion": {
-          "description": "How titles come in. rise: letters from below. fade: calm. slide: words from the side. stamp: words that hit. wave: playful letters. Default rise",
+          "description": "How titles come in. rise: letters from below. fade: out of a blur. slide: words from the side. stamp: words that hit. wave: playful letters. mask: words from behind a line. flip: letters that turn. scramble: decoded, digital. track: letters that come together. Default rise",
           "type": "string",
           "enum": [
             "rise",
             "fade",
             "slide",
             "stamp",
-            "wave"
+            "wave",
+            "mask",
+            "flip",
+            "scramble",
+            "track"
           ]
         },
         "depth": {
@@ -253,11 +275,11 @@
           "minLength": 1
         },
         "effects": {
-          "description": "The automatic sounds: clicks, cuts, entrances. Default true. Those in a scene's `sounds` are always heard",
+          "description": "true adds the sound of clicks, keys and results. Default false: only the music, and what is in the `sounds` of a scene",
           "type": "boolean"
         },
         "cuts": {
-          "description": "Sound of the change of scene. Default whoosh",
+          "description": "Sound of every change of scene. Default none",
           "type": "string",
           "enum": [
             "whoosh",
@@ -293,6 +315,10 @@
                   "slide",
                   "stamp",
                   "wave",
+                  "mask",
+                  "flip",
+                  "scramble",
+                  "track",
                   "typed"
                 ]
               },
@@ -339,9 +365,17 @@
                 "enum": [
                   "cut",
                   "fade",
+                  "blur",
+                  "slide",
+                  "push",
+                  "whip",
+                  "zoom",
+                  "wipe",
+                  "light",
+                  "morph",
+                  "melt",
                   "square",
                   "circle",
-                  "slide",
                   "bars",
                   "curtain"
                 ]
@@ -403,6 +437,32 @@
                   ],
                   "additionalProperties": false
                 }
+              },
+              "emphasis": {
+                "description": "Marks the words that matter, after they come in. One scene in three, at most",
+                "type": "object",
+                "properties": {
+                  "text": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 40,
+                    "description": "Words of the title or of the lines, exactly as they are there"
+                  },
+                  "style": {
+                    "description": "Default marker",
+                    "type": "string",
+                    "enum": [
+                      "marker",
+                      "underline",
+                      "circle",
+                      "color"
+                    ]
+                  }
+                },
+                "required": [
+                  "text"
+                ],
+                "additionalProperties": false
               },
               "background": {
                 "description": "accent, dark, light, alert (theme colours) or any colour. Alternate them between scenes",
@@ -489,9 +549,17 @@
                 "enum": [
                   "cut",
                   "fade",
+                  "blur",
+                  "slide",
+                  "push",
+                  "whip",
+                  "zoom",
+                  "wipe",
+                  "light",
+                  "morph",
+                  "melt",
                   "square",
                   "circle",
-                  "slide",
                   "bars",
                   "curtain"
                 ]
@@ -553,6 +621,21 @@
                   ],
                   "additionalProperties": false
                 }
+              },
+              "motion": {
+                "description": "How the title of this scene comes in, instead of theme.motion",
+                "type": "string",
+                "enum": [
+                  "rise",
+                  "fade",
+                  "slide",
+                  "stamp",
+                  "wave",
+                  "mask",
+                  "flip",
+                  "scramble",
+                  "track"
+                ]
               },
               "background": {
                 "description": "accent, dark, light, alert (theme colours) or any colour. Alternate them between scenes",
@@ -634,9 +717,17 @@
                 "enum": [
                   "cut",
                   "fade",
+                  "blur",
+                  "slide",
+                  "push",
+                  "whip",
+                  "zoom",
+                  "wipe",
+                  "light",
+                  "morph",
+                  "melt",
                   "square",
                   "circle",
-                  "slide",
                   "bars",
                   "curtain"
                 ]
@@ -698,6 +789,47 @@
                   ],
                   "additionalProperties": false
                 }
+              },
+              "motion": {
+                "description": "How the title of this scene comes in, instead of theme.motion",
+                "type": "string",
+                "enum": [
+                  "rise",
+                  "fade",
+                  "slide",
+                  "stamp",
+                  "wave",
+                  "mask",
+                  "flip",
+                  "scramble",
+                  "track"
+                ]
+              },
+              "emphasis": {
+                "description": "Marks the words that matter, after they come in. One scene in three, at most",
+                "type": "object",
+                "properties": {
+                  "text": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 40,
+                    "description": "Words of the title or of the lines, exactly as they are there"
+                  },
+                  "style": {
+                    "description": "Default marker",
+                    "type": "string",
+                    "enum": [
+                      "marker",
+                      "underline",
+                      "circle",
+                      "color"
+                    ]
+                  }
+                },
+                "required": [
+                  "text"
+                ],
+                "additionalProperties": false
               },
               "background": {
                 "description": "accent, dark, light, alert (theme colours) or any colour. Alternate them between scenes",
@@ -910,9 +1042,17 @@
                 "enum": [
                   "cut",
                   "fade",
+                  "blur",
+                  "slide",
+                  "push",
+                  "whip",
+                  "zoom",
+                  "wipe",
+                  "light",
+                  "morph",
+                  "melt",
                   "square",
                   "circle",
-                  "slide",
                   "bars",
                   "curtain"
                 ]
@@ -974,6 +1114,47 @@
                   ],
                   "additionalProperties": false
                 }
+              },
+              "motion": {
+                "description": "How the title of this scene comes in, instead of theme.motion",
+                "type": "string",
+                "enum": [
+                  "rise",
+                  "fade",
+                  "slide",
+                  "stamp",
+                  "wave",
+                  "mask",
+                  "flip",
+                  "scramble",
+                  "track"
+                ]
+              },
+              "emphasis": {
+                "description": "Marks the words that matter, after they come in. One scene in three, at most",
+                "type": "object",
+                "properties": {
+                  "text": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 40,
+                    "description": "Words of the title or of the lines, exactly as they are there"
+                  },
+                  "style": {
+                    "description": "Default marker",
+                    "type": "string",
+                    "enum": [
+                      "marker",
+                      "underline",
+                      "circle",
+                      "color"
+                    ]
+                  }
+                },
+                "required": [
+                  "text"
+                ],
+                "additionalProperties": false
               },
               "background": {
                 "description": "accent, dark, light, alert (theme colours) or any colour. Alternate them between scenes",
@@ -1055,9 +1236,17 @@
                 "enum": [
                   "cut",
                   "fade",
+                  "blur",
+                  "slide",
+                  "push",
+                  "whip",
+                  "zoom",
+                  "wipe",
+                  "light",
+                  "morph",
+                  "melt",
                   "square",
                   "circle",
-                  "slide",
                   "bars",
                   "curtain"
                 ]
@@ -1119,6 +1308,47 @@
                   ],
                   "additionalProperties": false
                 }
+              },
+              "motion": {
+                "description": "How the title of this scene comes in, instead of theme.motion",
+                "type": "string",
+                "enum": [
+                  "rise",
+                  "fade",
+                  "slide",
+                  "stamp",
+                  "wave",
+                  "mask",
+                  "flip",
+                  "scramble",
+                  "track"
+                ]
+              },
+              "emphasis": {
+                "description": "Marks the words that matter, after they come in. One scene in three, at most",
+                "type": "object",
+                "properties": {
+                  "text": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 40,
+                    "description": "Words of the title or of the lines, exactly as they are there"
+                  },
+                  "style": {
+                    "description": "Default marker",
+                    "type": "string",
+                    "enum": [
+                      "marker",
+                      "underline",
+                      "circle",
+                      "color"
+                    ]
+                  }
+                },
+                "required": [
+                  "text"
+                ],
+                "additionalProperties": false
               },
               "background": {
                 "description": "accent, dark, light, alert (theme colours) or any colour. Alternate them between scenes",
@@ -1191,9 +1421,17 @@
                 "enum": [
                   "cut",
                   "fade",
+                  "blur",
+                  "slide",
+                  "push",
+                  "whip",
+                  "zoom",
+                  "wipe",
+                  "light",
+                  "morph",
+                  "melt",
                   "square",
                   "circle",
-                  "slide",
                   "bars",
                   "curtain"
                 ]
@@ -1340,9 +1578,17 @@
                 "enum": [
                   "cut",
                   "fade",
+                  "blur",
+                  "slide",
+                  "push",
+                  "whip",
+                  "zoom",
+                  "wipe",
+                  "light",
+                  "morph",
+                  "melt",
                   "square",
                   "circle",
-                  "slide",
                   "bars",
                   "curtain"
                 ]
@@ -1404,6 +1650,47 @@
                   ],
                   "additionalProperties": false
                 }
+              },
+              "motion": {
+                "description": "How the title of this scene comes in, instead of theme.motion",
+                "type": "string",
+                "enum": [
+                  "rise",
+                  "fade",
+                  "slide",
+                  "stamp",
+                  "wave",
+                  "mask",
+                  "flip",
+                  "scramble",
+                  "track"
+                ]
+              },
+              "emphasis": {
+                "description": "Marks the words that matter, after they come in. One scene in three, at most",
+                "type": "object",
+                "properties": {
+                  "text": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 40,
+                    "description": "Words of the title or of the lines, exactly as they are there"
+                  },
+                  "style": {
+                    "description": "Default marker",
+                    "type": "string",
+                    "enum": [
+                      "marker",
+                      "underline",
+                      "circle",
+                      "color"
+                    ]
+                  }
+                },
+                "required": [
+                  "text"
+                ],
+                "additionalProperties": false
               },
               "background": {
                 "description": "accent, dark, light, alert (theme colours) or any colour. Alternate them between scenes",
@@ -1502,9 +1789,17 @@
                 "enum": [
                   "cut",
                   "fade",
+                  "blur",
+                  "slide",
+                  "push",
+                  "whip",
+                  "zoom",
+                  "wipe",
+                  "light",
+                  "morph",
+                  "melt",
                   "square",
                   "circle",
-                  "slide",
                   "bars",
                   "curtain"
                 ]
@@ -1566,6 +1861,47 @@
                   ],
                   "additionalProperties": false
                 }
+              },
+              "motion": {
+                "description": "How the title of this scene comes in, instead of theme.motion",
+                "type": "string",
+                "enum": [
+                  "rise",
+                  "fade",
+                  "slide",
+                  "stamp",
+                  "wave",
+                  "mask",
+                  "flip",
+                  "scramble",
+                  "track"
+                ]
+              },
+              "emphasis": {
+                "description": "Marks the words that matter, after they come in. One scene in three, at most",
+                "type": "object",
+                "properties": {
+                  "text": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 40,
+                    "description": "Words of the title or of the lines, exactly as they are there"
+                  },
+                  "style": {
+                    "description": "Default marker",
+                    "type": "string",
+                    "enum": [
+                      "marker",
+                      "underline",
+                      "circle",
+                      "color"
+                    ]
+                  }
+                },
+                "required": [
+                  "text"
+                ],
+                "additionalProperties": false
               },
               "background": {
                 "description": "accent, dark, light, alert (theme colours) or any colour. Alternate them between scenes",
@@ -1686,9 +2022,17 @@
                 "enum": [
                   "cut",
                   "fade",
+                  "blur",
+                  "slide",
+                  "push",
+                  "whip",
+                  "zoom",
+                  "wipe",
+                  "light",
+                  "morph",
+                  "melt",
                   "square",
                   "circle",
-                  "slide",
                   "bars",
                   "curtain"
                 ]
@@ -1750,6 +2094,47 @@
                   ],
                   "additionalProperties": false
                 }
+              },
+              "motion": {
+                "description": "How the title of this scene comes in, instead of theme.motion",
+                "type": "string",
+                "enum": [
+                  "rise",
+                  "fade",
+                  "slide",
+                  "stamp",
+                  "wave",
+                  "mask",
+                  "flip",
+                  "scramble",
+                  "track"
+                ]
+              },
+              "emphasis": {
+                "description": "Marks the words that matter, after they come in. One scene in three, at most",
+                "type": "object",
+                "properties": {
+                  "text": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 40,
+                    "description": "Words of the title or of the lines, exactly as they are there"
+                  },
+                  "style": {
+                    "description": "Default marker",
+                    "type": "string",
+                    "enum": [
+                      "marker",
+                      "underline",
+                      "circle",
+                      "color"
+                    ]
+                  }
+                },
+                "required": [
+                  "text"
+                ],
+                "additionalProperties": false
               },
               "background": {
                 "description": "accent, dark, light, alert (theme colours) or any colour. Alternate them between scenes",
@@ -1844,9 +2229,17 @@
                 "enum": [
                   "cut",
                   "fade",
+                  "blur",
+                  "slide",
+                  "push",
+                  "whip",
+                  "zoom",
+                  "wipe",
+                  "light",
+                  "morph",
+                  "melt",
                   "square",
                   "circle",
-                  "slide",
                   "bars",
                   "curtain"
                 ]
@@ -2000,9 +2393,17 @@
                 "enum": [
                   "cut",
                   "fade",
+                  "blur",
+                  "slide",
+                  "push",
+                  "whip",
+                  "zoom",
+                  "wipe",
+                  "light",
+                  "morph",
+                  "melt",
                   "square",
                   "circle",
-                  "slide",
                   "bars",
                   "curtain"
                 ]
@@ -2065,6 +2466,47 @@
                   "additionalProperties": false
                 }
               },
+              "motion": {
+                "description": "How the title of this scene comes in, instead of theme.motion",
+                "type": "string",
+                "enum": [
+                  "rise",
+                  "fade",
+                  "slide",
+                  "stamp",
+                  "wave",
+                  "mask",
+                  "flip",
+                  "scramble",
+                  "track"
+                ]
+              },
+              "emphasis": {
+                "description": "Marks the words that matter, after they come in. One scene in three, at most",
+                "type": "object",
+                "properties": {
+                  "text": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 40,
+                    "description": "Words of the title or of the lines, exactly as they are there"
+                  },
+                  "style": {
+                    "description": "Default marker",
+                    "type": "string",
+                    "enum": [
+                      "marker",
+                      "underline",
+                      "circle",
+                      "color"
+                    ]
+                  }
+                },
+                "required": [
+                  "text"
+                ],
+                "additionalProperties": false
+              },
               "background": {
                 "description": "accent, dark, light, alert (theme colours) or any colour. Alternate them between scenes",
                 "type": "string",
@@ -2084,9 +2526,22 @@
                 "maxLength": 90
               },
               "button": {
-                "description": "The address or action, as people should type or do it",
+                "description": "Only if the user wants something here: an address, a handle, a phone, a price, a date",
                 "type": "string",
                 "maxLength": 40
+              },
+              "style": {
+                "description": "How it is drawn. Default plain",
+                "type": "string",
+                "enum": [
+                  "plain",
+                  "underline",
+                  "button"
+                ]
+              },
+              "logo": {
+                "description": "false leaves the logo out",
+                "type": "boolean"
               }
             },
             "required": [
@@ -2094,7 +2549,7 @@
               "title"
             ],
             "additionalProperties": false,
-            "description": "Closing: logo, call to action and address"
+            "description": "One way to finish: a sentence, with the logo and one more line if the user wants them. Any other scene can be the last one too"
           }
         ]
       }

@@ -13,6 +13,7 @@ The script of a video as makevid reads it. Unknown fields are refused, so use on
 | `bpm` | 70 to 160 | Cuts fall on the beat. Default 120; 84 for lofi and 92 for piano |
 | `fps` | 24, 25, 30, 60. Default 30 |  |
 | `direction` | text, up to 400 characters | The idea the user agreed to, in a line or two: feeling, opening, movement, sound. Every other choice follows it |
+| `decisions` | list of 0 to 30: text, up to 160 characters | What the user chose or refused, one line each: Ends without an address. No captions. Never undone or asked again |
 | `safe` | reels | reels: keeps texts and pictures away from the buttons and the caption that Reels, TikTok and Shorts put over a vertical video |
 | `captions` | highlight, plain, none | The text of the voices on screen. Only if the user asked for captions. highlight marks the word being said. Default none |
 
@@ -28,8 +29,8 @@ The script of a video as makevid reads it. Unknown fields are refused, so use on
 | `pointer` | file in the project | Image that guides the eye instead of the arrow, such as a mascot |
 | `backdrop` | none, glow, grid, dots, waves, particles, rays, rings, streaks, grain, confetti, shapes, code | What moves behind the scenes. Default none. Choose for the subject, or write one. code lights up `snippets` around the pointer on dark scenes |
 | `snippets` | list of 0 to 30: text, up to 60 characters | Real commands or phrases of the product |
-| `transition` | cut, fade, square, circle, slide, bars, curtain | Between scenes. Default square |
-| `motion` | rise, fade, slide, stamp, wave | How titles come in. rise: letters from below. fade: calm. slide: words from the side. stamp: words that hit. wave: playful letters. Default rise |
+| `transition` | cut, fade, blur, slide, push, whip, zoom, wipe, light, morph, melt, square, circle, bars, curtain | Between scenes. fade, blur: soft. slide, push, whip: a camera that moves on. zoom: into what matters. wipe: a soft edge. light: a flare. morph: the next colour spreads as a liquid. melt: one colour becomes the other. square, circle, bars, curtain: graphic. Default fade |
+| `motion` | rise, fade, slide, stamp, wave, mask, flip, scramble, track | How titles come in. rise: letters from below. fade: out of a blur. slide: words from the side. stamp: words that hit. wave: playful letters. mask: words from behind a line. flip: letters that turn. scramble: decoded, digital. track: letters that come together. Default rise |
 | `depth` | 0 to 1 | How much the screens turn in 3D: 0 flat and still, 1 (default) a lot |
 
 ## music
@@ -40,8 +41,8 @@ The script of a video as makevid reads it. Unknown fields are refused, so use on
 | `energy` | 0 to 1 | How much happens: 0 almost no drums, 1 everything. Default: 0.6 for drive and bright, 0.3 for calm and piano, 0.5 for lofi |
 | `seed` | whole number | Another number is another tune in the same style |
 | `file` | file in the project | An audio file to use instead. The user must have the right to it |
-| `effects` | true or false | The automatic sounds: clicks, cuts, entrances. Default true. Those in a scene's `sounds` are always heard |
-| `cuts` | whoosh, swish, pop, hit, tick, none | Sound of the change of scene. Default whoosh |
+| `effects` | true or false | true adds the sound of clicks, keys and results. Default false: only the music, and what is in the `sounds` of a scene |
+| `cuts` | whoosh, swish, pop, hit, tick, none | Sound of every change of scene. Default none |
 
 ## scenes
 
@@ -51,7 +52,7 @@ A list of 1 to 30. Each one has a `type`, and can have these (`words`, only the 
 | --- | --- | --- |
 | `seconds` | 0.5 to 60 | Length. Rounded to the beat; left out, it follows the content |
 | `voice` | object: `file` (file in the project; an audio file: a recording of a person, or a synthetic voice the user has the right to use), `text` (text, up to 600 characters; exactly what the file says. Captions, if the user asked for them, come from here), `captions` (file in the project; or an .srt or .vtt of that file, for exact times) | Narration of the scene. The music goes down under it, and without seconds the scene lasts as long as the voice |
-| `leave` | cut, fade, square, circle, slide, bars, curtain | How this scene gives way to the next, instead of theme.transition |
+| `leave` | cut, fade, blur, slide, push, whip, zoom, wipe, light, morph, melt, square, circle, bars, curtain | How this scene gives way to the next, instead of theme.transition |
 | `sounds` | list of 0 to 20: object: `at` (number; second in the scene), `sound` (whoosh, swish, pop, bubble, click, tick, typing, hit, boom, riser, swell, drop, ding, chime, sparkle, coin, notify, success, error, shutter, page, glitch, heartbeat), `file` (file in the project; or a sound of the project that the user may use), `volume` (0 to 1; default 0.6) | Sound effects where something happens. See the guide, topic sound |
 | `backdrop` | none, glow, grid, dots, waves, particles, rays, rings, streaks, grain, confetti, shapes, code | What moves behind this scene, instead of theme.backdrop |
 | `background` | accent, dark, light, alert or a colour | accent, dark, light, alert (theme colours) or any colour. Alternate them between scenes |
@@ -63,7 +64,8 @@ An opening made of words. One way to start, not the only one: a screen, a pictur
 
 | Field | Value | What it is |
 | --- | --- | --- |
-| `effect` | rise, fade, slide, stamp, wave, typed | How the lines come in. Default: theme.motion. typed is a cursor writing, with key sounds: only when writing is part of the subject |
+| `effect` | rise, fade, slide, stamp, wave, mask, flip, scramble, track, typed | How the lines come in. Default: theme.motion. typed is a cursor writing, with key sounds: only when writing is part of the subject |
+| `emphasis` | object: `text` (text, up to 40 characters; words of the title or of the lines, exactly as they are there), `style` (marker, underline, circle, color; default marker) | Marks the words that matter, after they come in. One scene in three, at most |
 | `lines` (required) | list of 1 to 5: text, up to 40 characters | One short line each. The viewer's problem, question or a surprise; not the product's name |
 | `highlight` | whole number | Line (from 0) shown in the alert colour, with an error sound |
 
@@ -73,6 +75,7 @@ The logo lands, with the product's name.
 
 | Field | Value | What it is |
 | --- | --- | --- |
+| `motion` | rise, fade, slide, stamp, wave, mask, flip, scramble, track | How the title of this scene comes in, instead of theme.motion |
 | `name` | text, up to 40 characters |  |
 | `badge` | text, up to 20 characters | Short tag under the name, such as a version |
 | `text` | text, up to 80 characters |  |
@@ -83,6 +86,8 @@ The real interface in a 3D frame, with moving camera and pointer.
 
 | Field | Value | What it is |
 | --- | --- | --- |
+| `motion` | rise, fade, slide, stamp, wave, mask, flip, scramble, track | How the title of this scene comes in, instead of theme.motion |
+| `emphasis` | object: `text` (text, up to 40 characters; words of the title or of the lines, exactly as they are there), `style` (marker, underline, circle, color; default marker) | Marks the words that matter, after they come in. One scene in three, at most |
 | `title` (required) | text, up to 40 characters | One or two words |
 | `text` | text, up to 90 characters | One line that says what the screen shows |
 | `image` | file in the project | Or a single still |
@@ -99,6 +104,8 @@ A full-bleed picture with a slow zoom.
 
 | Field | Value | What it is |
 | --- | --- | --- |
+| `motion` | rise, fade, slide, stamp, wave, mask, flip, scramble, track | How the title of this scene comes in, instead of theme.motion |
+| `emphasis` | object: `text` (text, up to 40 characters; words of the title or of the lines, exactly as they are there), `style` (marker, underline, circle, color; default marker) | Marks the words that matter, after they come in. One scene in three, at most |
 | `image` (required) | file in the project |  |
 | `title` | text, up to 40 characters |  |
 | `text` | text, up to 90 characters |  |
@@ -109,6 +116,8 @@ A statement on a plain background.
 
 | Field | Value | What it is |
 | --- | --- | --- |
+| `motion` | rise, fade, slide, stamp, wave, mask, flip, scramble, track | How the title of this scene comes in, instead of theme.motion |
+| `emphasis` | object: `text` (text, up to 40 characters; words of the title or of the lines, exactly as they are there), `style` (marker, underline, circle, color; default marker) | Marks the words that matter, after they come in. One scene in three, at most |
 | `title` (required) | text, up to 80 characters |  |
 | `text` | text, up to 140 characters |  |
 
@@ -127,6 +136,8 @@ Before and after. Two pictures of the same place: a line uncovers the second. Or
 
 | Field | Value | What it is |
 | --- | --- | --- |
+| `motion` | rise, fade, slide, stamp, wave, mask, flip, scramble, track | How the title of this scene comes in, instead of theme.motion |
+| `emphasis` | object: `text` (text, up to 40 characters; words of the title or of the lines, exactly as they are there), `style` (marker, underline, circle, color; default marker) | Marks the words that matter, after they come in. One scene in three, at most |
 | `title` | text, up to 40 characters |  |
 | `text` | text, up to 90 characters |  |
 | `before` (required) | object: `image` (file in the project), `text` (text, up to 60 characters; instead of a picture, such as: 3 hours by hand), `label` (text, up to 20 characters; default: Before and After, in the language of the video) |  |
@@ -138,6 +149,8 @@ Short points that enter one by one.
 
 | Field | Value | What it is |
 | --- | --- | --- |
+| `motion` | rise, fade, slide, stamp, wave, mask, flip, scramble, track | How the title of this scene comes in, instead of theme.motion |
+| `emphasis` | object: `text` (text, up to 40 characters; words of the title or of the lines, exactly as they are there), `style` (marker, underline, circle, color; default marker) | Marks the words that matter, after they come in. One scene in three, at most |
 | `title` | text, up to 40 characters |  |
 | `items` (required) | list of 2 to 6: text, up to 60 characters | They come in one by one, on the beat. A few words each |
 | `marker` | check, number, cross, dot | Default check. number for steps, cross for what is left behind |
@@ -155,13 +168,17 @@ Somebody's words about the product.
 
 ### end
 
-Closing: logo, call to action and address.
+One way to finish: a sentence, with the logo and one more line if the user wants them. Any other scene can be the last one too.
 
 | Field | Value | What it is |
 | --- | --- | --- |
+| `motion` | rise, fade, slide, stamp, wave, mask, flip, scramble, track | How the title of this scene comes in, instead of theme.motion |
+| `emphasis` | object: `text` (text, up to 40 characters; words of the title or of the lines, exactly as they are there), `style` (marker, underline, circle, color; default marker) | Marks the words that matter, after they come in. One scene in three, at most |
 | `title` (required) | text, up to 40 characters |  |
 | `text` | text, up to 90 characters |  |
-| `button` | text, up to 40 characters | The address or action, as people should type or do it |
+| `button` | text, up to 40 characters | Only if the user wants something here: an address, a handle, a phone, a price, a date |
+| `style` | plain, underline, button | How it is drawn. Default plain |
+| `logo` | true or false | false leaves the logo out |
 
 ## Example
 

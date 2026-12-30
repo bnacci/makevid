@@ -1,10 +1,11 @@
 // Starting points, one per purpose. What is between < and > is for whoever uses
 // them to fill in, and `makevid check` complains while there is any left.
-const end = {type: "end", seconds: 5, title: "<What to do now>", text: "<One true line that makes it easy>", button: "<address>"};
+// What goes with it (an address, a handle, nothing) is for the user to say.
+const end = {type: "end", title: "<The last thing to remember>"};
 export const TEMPLATES = {
   launch: {
     for: "A new product, version or feature", needs: "A recording of each new thing, and what the changelog says",
-    notes: ["The problem it solves, in the viewer's words. Not the name", "The name, and the version if people know it by that", "The most visible change first", "The second one. Record something that changes on screen", "Only if there is a third as good as these", "Three words that sum it up", "Where to get it"],
+    notes: ["The problem it solves, in the viewer's words. Not the name", "The name, and the version if people know it by that", "The most visible change first", "The second one. Record something that changes on screen", "Only if there is a third as good as these", "Three words that sum it up", "Closes the idea. An address, a contact or a call to action only if the user wants it"],
     video: {format: "vertical", safe: "reels", scenes: [
       {type: "hook", lines: ["<The problem,>", "<in short>", "<lines>"], highlight: 1}, {type: "logo", name: "<Product>", badge: "<version>", text: "<What it is, in one line>"},
       {type: "screen", recording: "first", title: "<New thing>", text: "<What the viewer gains>", background: "accent", result: "success"}, {type: "screen", recording: "second", title: "<New thing>", text: "<What the viewer gains>", background: "light"},
@@ -12,14 +13,14 @@ export const TEMPLATES = {
   },
   "before-after": {
     for: "A redesign, an improvement or work saved", needs: "Two pictures of the same place, taken with the same window; or two true numbers",
-    notes: ["What was wrong, as people felt it", "The same screen in both, with the same data", "Only with numbers that the user gave or that you measured", "The new one in use", "What to do now"],
+    notes: ["What was wrong, as people felt it", "The same screen in both, with the same data", "Only with numbers that the user gave or that you measured", "The new one in use", "Closes the idea. An address, a contact or a call to action only if the user wants it"],
     video: {format: "vertical", safe: "reels", scenes: [
       {type: "hook", lines: ["<It used to>", "<be like this>"], highlight: 1}, {type: "compare", title: "<Place>", before: {image: "assets/before.png"}, after: {image: "assets/after.png"}, background: "accent"},
       {type: "compare", title: "<What was measured>", before: {text: "<Old number>"}, after: {text: "<New number>"}, background: "dark"}, {type: "screen", recording: "new", title: "<What it does>", text: "<What the viewer gains>", background: "light", result: "success"}, end]},
   },
   tutorial: {
     for: "How to do one thing, step by step", needs: "One recording per step, with one or two actions each",
-    notes: ["What they will be able to do", "The steps, before showing them", "One step per scene. The title is the step", "The same words as the buttons on screen", "The result, still long enough to be recognised", "Where to go for the rest"],
+    notes: ["What they will be able to do", "The steps, before showing them", "One step per scene. The title is the step", "The same words as the buttons on screen", "The result, still long enough to be recognised", "Closes the idea. An address, a contact or a call to action only if the user wants it"],
     video: {format: "vertical", safe: "reels", scenes: [
       {type: "text", title: "How to <do one thing>", background: "dark"}, {type: "list", title: "<How many> steps", marker: "number", items: ["<First>", "<Second>", "<Third>"], background: "light"},
       {type: "screen", recording: "step-1", title: "1. <First>", text: "<Where to click>", background: "accent"}, {type: "screen", recording: "step-2", title: "2. <Second>", text: "<Where to click>", background: "dark"},
@@ -27,21 +28,21 @@ export const TEMPLATES = {
   },
   profile: {
     for: "Introducing a person, a shop or a company", needs: "Real pictures of the work, and what they say about themselves",
-    notes: ["Who it is for", "Name, and what they do in one line", "A picture that proves it", "What can be asked of them. Only what they really offer", "Real words from a client, or remove this scene", "How to get in touch"],
+    notes: ["Who it is for", "Name, and what they do in one line", "A picture that proves it", "What can be asked of them. Only what they really offer", "Real words from a client, or remove this scene", "Closes the idea. An address, a contact or a call to action only if the user wants it"],
     video: {format: "vertical", safe: "reels", scenes: [
       {type: "hook", lines: ["<Looking for>", "<this?>"]}, {type: "logo", name: "<Name>", text: "<What they do, and where>"}, {type: "image", image: "assets/work-1.jpg", title: "<What it shows>"},
       {type: "list", title: "<What they do>", items: ["<Service>", "<Service>", "<Service>"], background: "light"}, {type: "quote", quote: "<The client's exact words>", author: "<Name>", role: "<Who they are>", background: "dark"}, end]},
   },
   testimonial: {
     for: "What a client says, with proof", needs: "The person's exact words, with permission to use them",
-    notes: ["The question that the quote answers", "Exact words, never improved. The strongest sentence is enough", "What the person talks about, on screen", "Only a number that was really measured, or remove this scene", "What to do now"],
+    notes: ["The question that the quote answers", "Exact words, never improved. The strongest sentence is enough", "What the person talks about, on screen", "Only a number that was really measured, or remove this scene", "Closes the idea. An address, a contact or a call to action only if the user wants it"],
     video: {format: "vertical", safe: "reels", scenes: [
       {type: "hook", lines: ["<The doubt>", "<people have>"]}, {type: "quote", quote: "<The person's exact words>", author: "<Name>", role: "<What they do>", background: "accent"},
       {type: "screen", recording: "proof", title: "<Thing>", text: "<What they talk about>", background: "light", result: "success"}, {type: "compare", before: {text: "<Old number>"}, after: {text: "<New number>"}, background: "dark"}, end]},
   },
   tips: {
     for: "Useful content for who posts often", needs: "Three to five tips that are true without the product",
-    notes: ["The promise, with the number of tips", "All of them, one by one", "The best one, in detail or on screen", "An invitation, not a sale"],
+    notes: ["The promise, with the number of tips", "All of them, one by one", "The best one, in detail or on screen", "Closes the idea. An address, a contact or a call to action only if the user wants it"],
     video: {format: "vertical", safe: "reels", scenes: [
       {type: "hook", lines: ["<Number> <things>", "<worth knowing>"]}, {type: "list", title: "<Subject>", marker: "number", items: ["<Tip>", "<Tip>", "<Tip>"], background: "light"},
       {type: "screen", recording: "tip", title: "<The best tip>", text: "<Why it works>", background: "accent"}, end]},

@@ -7,8 +7,12 @@ Each video starts from its own idea, chosen with you, and the agent checks what 
 - **Directions to choose from.** The agent proposes two or three ideas, with how each one opens, moves and sounds, before recording. The guide no longer has a standard script.
 - **Animations written for the video**: the `animation` tool keeps what the agent draws, as a scene or as a backdrop, and shows moments of it. The guide has a new topic, `motion`.
 - **Typing is no longer the default** of `hook`: it is `effect: "typed"`. The default backdrop is none.
-- **Ready-made movement**: ten new backdrops, five ways for titles to come in (`theme.motion`), transitions `fade`, `bars` and `curtain`, a transition and a backdrop per scene, and `theme.depth`.
-- **23 sound effects** to place in a scene, or files of yours, and other sounds for the cuts.
+- **15 transitions**, ten of them with both scenes on screen: `fade`, `blur`, `slide`, `push`, `whip`, `zoom`, `wipe`, `light`, `morph` (the next colour spreads like a liquid) and `melt` (one background turns into the other). Each scene can have its own.
+- **Text effects**: nine ways for titles to come in, for the video or for one scene, and `emphasis` to mark the words that matter with a marker, a line, a circle or a colour.
+- **The end is yours.** The agent asks if you want an address, a contact or nothing, and builds an end for the video. The button is only one of three looks, and the logo can stay out.
+- **The music is one continuous piece.** Before, it stopped and started with each kind of scene. No effect sounds by itself any more: there are 23 to place on specific moments, in the key of the music, or files of yours.
+- **Three skills that every agent reads**: `unslop`, so that the video does not look made by an AI, `on-track` and `save-tokens`. `decisions`, in `video.json`, keeps what you chose.
+- **Ten backdrops**, also per scene, and `theme.depth`.
 - **`listen`**: samples of the music and of the effects, to choose by ear before rendering. The guide has a new topic, `sound`.
 
 - **`makevid check`**, with `--json`: every problem of a video says where it is, what to do and the exact edits. The tools of the MCP server answer the same way. A misspelled field gets "did you mean".

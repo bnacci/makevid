@@ -22,7 +22,7 @@ The user wants a video of a product, site or app and did not name a kind of vide
 1. Call `guide`, then its topics `direction`, `motion` and `sound`. They have the whole process and what makes it good; what follows only adds to them.
 2. Settle goal, audience, place of publication and the one thing to prove, from the request and the product.
 3. `open` it. Explore with `look` and `act`; on a site, `brand`. Use `set_style` for whatever the user gave.
-4. Propose two or three directions, each with its opening, its animation and its sound, and recommend one. Wait for the choice.
+4. Propose two or three directions, each with its opening, its animation, its sound and its end, recommend one, and ask if they want an address or something else written at the end. Wait for the choice.
 5. Record one idea per scene, `save_video`, `preview`, correct with `edit_video`. Write with `animation` what this subject asks for.
 6. Show the preview with samples from `listen`, for the user to choose the sound.
 7. `render`, then `render_status` until it is done.

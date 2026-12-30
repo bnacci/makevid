@@ -30,7 +30,7 @@ There is a makevid project and the user wants it different.
 
 - Keep everything that was not mentioned, including choices you would have made differently.
 - Another format or language alongside the first: a new project, so that the first one stays. Its recordings must be made again there.
-- "Smoother": one `transition` such as `slide`, fewer `zoom` changes, slightly longer scenes, `music.style: "calm"`.
+- "Smoother": one soft `transition` (`fade`, `blur` or `melt`), fewer `zoom` changes, slightly longer scenes, `music.style: "calm"`.
 
 ## If something fails
 

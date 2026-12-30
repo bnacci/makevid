@@ -5,7 +5,7 @@ Anthropic's directory refuses a plugin with a local MCP server when the organisa
 | | Full: `plugins/makevid` | Community: `plugins/makevid-community` |
 | --- | --- | --- |
 | For | Your own computer, by this repository's marketplace | Anthropic's directory |
-| Contents | 13 skills, the launcher of the MCP server, manifests for each agent | 12 skills in Markdown, the manifest and an icon |
+| Contents | 16 skills, the launcher of the MCP server, manifests for each agent | 12 skills in Markdown, the manifest and an icon |
 | Runs something | Yes, the makevid server | No |
 | Films, renders an MP4 | Yes | No |
 | Scripts, storyboards, captions, posts, editing specs, `video.json` | Yes, by using the product | Yes, from what the user says and shares |

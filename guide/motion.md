@@ -23,11 +23,48 @@ Tell the user the idea in one sentence before drawing it, inside the directions 
 Good for what is not the centre of attention. Choose with a reason, and vary between videos.
 
 - `theme.backdrop`, or `backdrop` in one scene: `none`, `glow` (soft light), `grid` (a floor that advances), `dots`, `waves`, `particles`, `rays`, `rings` (on the beat), `streaks` (speed), `grain` (film), `confetti` (a real celebration), `shapes`, `code` (with real `snippets`). A busy screen asks for `none`.
-- `theme.motion`, how titles come in: `rise` (energetic), `fade` (calm), `slide` (direct), `stamp` (hard, on the beat), `wave` (playful). `effect` in a `hook` changes it for that scene.
-- `theme.transition`, or `leave` in one scene: `cut`, `fade`, `square`, `circle`, `slide`, `bars`, `curtain`. One for the whole video, another only where the story turns.
+- `theme.motion`, how titles come in, or `motion` in one scene (`effect` in a `hook`):
+
+  | | |
+  | --- | --- |
+  | `rise` | Letters from below, energetic |
+  | `mask` | Whole words from behind a line: sober, editorial |
+  | `fade` | Out of a blur, calm |
+  | `track` | Letters that come together: cinema, luxury |
+  | `slide` | Words from the side, direct |
+  | `stamp` | Words that hit, hard |
+  | `flip` | Letters that turn, like a departures board |
+  | `wave` | Letters that bounce: children, parties, food |
+  | `scramble` | Decoded: data, security, games |
+
+- `emphasis` in a scene marks words of its title once they are in: `marker` (default), `underline`, `circle`, `color`. For the word that carries the message.
 - `theme.depth`: 0 keeps the screens flat and still, 1 turns them in 3D. Sober brands, tutorials and small text ask for little.
 
-Calm subjects: `fade`, `fade`, little depth. Urgent ones: `stamp`, `cut`. They should agree with each other and with the music.
+## From one scene to the next
+
+`theme.transition` for the whole video, and `leave` in the scene where the story turns. The two scenes are on screen together, and the cut stays on the beat.
+
+| `transition` | Says | Use it for |
+| --- | --- | --- |
+| `cut` | Nothing: go on | Most cuts, in fast videos nearly all |
+| `fade` | Time went by | Calm subjects, photos |
+| `blur` | A change of focus | Between two ideas of the same mood |
+| `push`, `slide` | Next | Steps, lists, a story that advances |
+| `whip` | Quick, look there | Sport, energy, two places at the same time |
+| `zoom` | Inside it | From the whole to a detail. It enters where the pointer is |
+| `wipe` | A page turns | Before and after, elegant |
+| `light` | A memory, a sunset | Travel, weddings, food. Once |
+| `morph` | One thing becomes another | The next colour spreads like a liquid from the point that matters: the reveal, a change of state |
+| `melt` | The same thing, another mood | The background turns from one colour into the other while the content changes. Keep the same layout on both sides |
+| `square`, `circle`, `bars`, `curtain` | Graphic, playful | Brands with flat shapes |
+
+One for the video and one more for its turning point is enough. Calm subjects: `fade` or `mask` for the titles, `melt` or `fade` between scenes, little depth. Urgent ones: `stamp`, `cut`. They should agree with each other and with the music.
+
+**A match between two scenes** is worth more than any of these: the circle that ends one animation is where the next one starts; the same thing in the same place, before and after. Draw the first moment of a scene over the last moment of the one before, and use `cut`.
+
+## Colour, scene by scene
+
+`background` takes a theme colour or any other. Let it follow the story, as light does in a film: dark before the solution, light after it; the brand's colour at the moment that matters; warm to cold. Then `melt` or `morph` makes the change part of the story. To stay in one direction: at most four colours in the video, from the same family or the brand's, and neighbouring scenes that differ.
 
 ## Writing an animation
 
