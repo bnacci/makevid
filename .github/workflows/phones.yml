@@ -50,6 +50,8 @@ jobs:
         with:
           runtime: node@22
           cache: true
+      - name: The newest Xcode here; idb needs 26, and the default is older
+        run: sudo xcode-select --switch "$(ls -d /Applications/Xcode_26*.app | sort -V | tail -1)" && xcodebuild -version
       - name: Install idb
         run: node src/cli.js setup idb --yes
       - name: Start a simulator

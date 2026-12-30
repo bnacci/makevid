@@ -158,7 +158,7 @@ Your choice is kept in the project, applies to the video that exists and to the 
 | Electron app | The program, or its source with dependencies installed | "Film the Electron app in this folder" |
 | Chrome, Electron or WebView2 (Tauri on Windows) already open | It started with `--remote-debugging-port=9222` | "Film the program on port 9222" |
 | Android app | An emulator or a phone with USB debugging on | "Film com.acme.app on my Android" |
-| iOS app | A Mac with Xcode and a simulator running. To tap by itself, [`idb`](https://fbidb.io) | "Film com.acme.App on the simulator" |
+| iOS app | A Mac with Xcode and a simulator running. To tap by itself, [`idb`](https://fbidb.io), which needs macOS 15 and Xcode 26 | "Film com.acme.App on the simulator" |
 | Any other desktop program | It open. See below for each system | "Film the Acme window" |
 | Physical iPhone, or anything else | A screen recording made with the device | "Use this recording: …" |
 

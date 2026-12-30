@@ -158,7 +158,7 @@ A sua escolha fica guardada no projeto, vale para o vídeo que já existe e para
 | App Electron | O programa, ou o código com as dependências instaladas | "Grave o app Electron desta pasta" |
 | Chrome, Electron ou WebView2 (Tauri no Windows) já aberto | Ele iniciado com `--remote-debugging-port=9222` | "Grave o programa da porta 9222" |
 | App Android | Um emulador, ou um celular com a depuração USB ligada | "Grave com.acme.app no meu Android" |
-| App iOS | Um Mac com Xcode e um simulador aberto. Para tocar sozinho, [`idb`](https://fbidb.io) | "Grave com.acme.App no simulador" |
+| App iOS | Um Mac com Xcode e um simulador aberto. Para tocar sozinho, [`idb`](https://fbidb.io), que precisa de macOS 15 e Xcode 26 | "Grave com.acme.App no simulador" |
 | Qualquer outro programa de computador | Ele aberto. Veja abaixo cada sistema | "Grave a janela do Acme" |
 | iPhone físico, ou qualquer outra coisa | Uma gravação de tela feita no aparelho | "Use esta gravação: …" |
 
