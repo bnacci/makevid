@@ -915,7 +915,18 @@
         document.documentElement.lang = v.language || "";
         document.body.style.cssText = `width:${Y.width}px;height:${Y.height}px;background:${T.dark}`;
         // Paths of the project are relative to its folder; the fonts of the engine are not.
-        const base = new URLSearchParams(location.search).get("engine");
+        const engineParam = new URLSearchParams(location.search).get("engine");
+        const base = (() => {
+          if (!engineParam) return ".";
+          try {
+            const u = new URL(engineParam, location.href);
+            if (u.origin !== location.origin) return ".";
+            if (!/^\/[a-zA-Z0-9._/-]*$/.test(u.pathname)) return ".";
+            return u.pathname.replace(/\/+$/, "") || "/";
+          } catch {
+            return ".";
+          }
+        })();
         const font = (name, url, weight) =>
           new FontFace(name, `url("${url}")`, {weight}).load().then(
             f => document.fonts.add(f),
