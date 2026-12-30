@@ -1,0 +1,7 @@
+packages: ["."]
+# What c8 uses to choose files. Drop them once test-exclude moves on.
+overrides:
+  # GHSA-g3hv-75wg-m249
+  minimatch: ^11.0.1
+  # GHSA-qxr8-q827-836c
+  test-exclude>glob: ^14.0.6

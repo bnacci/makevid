@@ -1,6 +1,7 @@
 // makevid with the real Claude Code, Codex, Gemini CLI and OpenCode, without an
-// account: installs the package from a tarball, connects them, asks each one
-// whether the server answers, and disconnects. Everything in a temporary home.
+// account: installs the package from a tarball, renders a short video with it,
+// connects them, asks each one whether the server answers, and disconnects.
+// Everything in a temporary home.
 //   node test/clients.mjs <folder with the clients in node_modules/.bin>
 import assert from "node:assert/strict";
 import {execFileSync} from "node:child_process";
@@ -19,6 +20,7 @@ import {delimiter, join, resolve} from "node:path";
 import {createInterface} from "node:readline";
 import {fileURLToPath} from "node:url";
 import spawn from "cross-spawn";
+import {ffmpegPath, probe} from "../src/tools.js";
 
 const root = fileURLToPath(new URL("..", import.meta.url));
 /** How many skills the plugin has: each agent must see all of them. */
@@ -59,7 +61,7 @@ env[path] = [
   resolve(process.argv[2], "node_modules", ".bin"),
   env[path],
 ].join(delimiter);
-const run = (program, ...args) =>
+const runWith = (env, program, ...args) =>
   new Promise((done, fail) => {
     const child = spawn(program, args, {
       cwd: project,
@@ -79,6 +81,7 @@ const run = (program, ...args) =>
     child.on("error", fail);
     child.on("close", code => done({code, text, out}));
   });
+const run = (...command) => runWith(env, ...command);
 /** Codex without a model: its server lists the MCP servers and their tools. */
 const codexTools = () =>
   new Promise((done, fail) => {
@@ -105,6 +108,38 @@ const codexTools = () =>
     send({id: 1, method: "initialize", params: {clientInfo: {name: "makevid-test", version: "1"}}});
   });
 const agents = ["claude", "codex", "gemini", "opencode"];
+/** A two-second video, from the terminal, with the installed package. */
+const render = async () => {
+  const dir = join(env.MAKEVID_HOME, "curto");
+  // The browser is looked for in the real home, where Playwright keeps it.
+  const real = {
+    ...process.env,
+    MAKEVID_HOME: env.MAKEVID_HOME,
+    MAKEVID_FFMPEG: await ffmpegPath(),
+    [path]: env[path],
+  };
+  mkdirSync(dir, {recursive: true});
+  writeFileSync(
+    join(dir, "video.json"),
+    JSON.stringify({
+      format: "horizontal",
+      music: {style: "bright"},
+      scenes: [
+        {type: "hook", seconds: 1, lines: ["Olá"]},
+        {type: "end", seconds: 1, title: "makevid"},
+      ],
+    }),
+  );
+  for (const command of ["check", "render"]) {
+    const r = await runWith(real, "makevid", command, "curto");
+    assert.equal(r.code, 0, r.text);
+  }
+  const made = await probe(join(dir, "out", "curto.mp4"));
+  assert.deepEqual(
+    [made.width, made.height, Math.round(made.seconds), made.audio],
+    [1920, 1080, 2, true],
+  );
+};
 const failures = [];
 const check = async (name, what) => {
   try {
@@ -134,6 +169,7 @@ try {
       projects: Object.fromEntries(trusted.map(p => [p, {hasTrustDialogAccepted: true}])),
     }),
   );
+  await check("the installed package renders a video", render);
   await check("makevid installs in the four", async () => {
     const r = await makevid("install", ...agents);
     assert.deepEqual(

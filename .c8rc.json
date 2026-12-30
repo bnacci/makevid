@@ -1,0 +1,9 @@
+{
+  "all": true,
+  "include": ["src/**"],
+  "reporter": ["text"],
+  "check-coverage": true,
+  "lines": 82,
+  "branches": 78,
+  "functions": 78
+}
