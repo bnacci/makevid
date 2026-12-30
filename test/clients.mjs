@@ -111,10 +111,9 @@ const agents = ["claude", "codex", "gemini", "opencode"];
 /** A two-second video, from the terminal, with the installed package. */
 const render = async () => {
   const dir = join(env.MAKEVID_HOME, "curto");
-  const ffmpeg = await ffmpegPath();
-  // Installed by `makevid setup` in the real home, which the package cannot see.
-  const tools = {MAKEVID_FFMPEG: ffmpeg, MAKEVID_CHROMIUM: chromium.executablePath()};
-  Object.assign(env, {...tools, ...env});
+  // `makevid setup` put them in the real home, which the package cannot see.
+  env.MAKEVID_FFMPEG = await ffmpegPath();
+  env.PLAYWRIGHT_BROWSERS_PATH ??= chromium.executablePath().match(/^.*ms-playwright/)?.[0];
   mkdirSync(dir, {recursive: true});
   writeFileSync(
     join(dir, "video.json"),
