@@ -1,12 +1,12 @@
-// The commands sent to a phone, with a stand-in for adb. The real one runs in
-// CI on an emulator (test/emulator.mjs).
+// The commands sent to a phone, with stand-ins for adb and xcrun. The real ones run in
+// CI on an emulator and a simulator (test/emulator.mjs).
 import assert from "node:assert/strict";
-import {mkdtempSync, readFileSync, rmSync} from "node:fs";
+import {mkdtempSync, readFileSync, rmSync, writeFileSync} from "node:fs";
 import {tmpdir} from "node:os";
-import {join} from "node:path";
+import {delimiter, join} from "node:path";
 import {after, test} from "node:test";
 import {fileURLToPath} from "node:url";
-import {openAndroid} from "../src/drivers/phone.js";
+import {IOS, openAndroid} from "../src/drivers/phone.js";
 import {Session} from "../src/recorder.js";
 
 const dir = mkdtempSync(join(tmpdir(), "makevid-android-"));
@@ -50,5 +50,40 @@ test(
       ],
     );
     await session.close();
+  },
+);
+
+test(
+  "a simulator that does not answer is asked once more",
+  {skip: process.platform === "win32"},
+  async t => {
+    const log = join(dir, "launches");
+    // Hangs the first time, or always; a program that is not there fails at once.
+    writeFileSync(
+      join(dir, "xcrun"),
+      `#!/bin/sh
+echo "$4" >> "${log}"
+[ "$4" = none ] && exit 4
+[ "$4" = slow ] && [ "$(grep -c slow "${log}")" -gt 1 ] && exit 0
+exec sleep 30
+`,
+      {mode: 0o755},
+    );
+    const path = process.env.PATH;
+    process.env.PATH = `${dir}${delimiter}${path}`;
+    t.after(() => {
+      process.env.PATH = path;
+    });
+    const phone = new IOS("one", null);
+    await phone.launch("slow", [500, 10000]);
+    await assert.rejects(phone.launch("stuck", [300, 300]), /did not open stuck/);
+    await assert.rejects(phone.launch("none", [10000, 10000]), /Command failed/);
+    assert.deepEqual(readFileSync(log, "utf8").trim().split("\n"), [
+      "slow",
+      "slow",
+      "stuck",
+      "stuck",
+      "none",
+    ]);
   },
 );

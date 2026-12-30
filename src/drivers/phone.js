@@ -354,9 +354,22 @@ export class IOS extends Phone {
   simctl(...args) {
     return run("xcrun", ["simctl", ...args], {timeout: 60000});
   }
-  /** The first program after a simulator starts can take minutes on a slow Mac. */
-  launch(app) {
-    return run("xcrun", ["simctl", "launch", this.udid, app], {timeout: 240000});
+  /**
+   * Opens a program. The first one after a simulator starts can take minutes on a slow Mac, and
+   * sometimes simctl never answers: then it is asked once more.
+   * @param {string} app Bundle id
+   * @param {number[]} [limits] Milliseconds of each attempt
+   */
+  async launch(app, limits = [150000, 240000]) {
+    for (const timeout of limits) {
+      try {
+        return await run("xcrun", ["simctl", "launch", this.udid, app], {timeout});
+      } catch (error) {
+        // Only what ran out of time is worth repeating: a wrong name would fail again.
+        if (!error.killed) throw error;
+      }
+    }
+    throw new Error(`The simulator did not open ${app}. Restart the simulator and try again`);
   }
   /** Through a file: with "-", some versions of simctl write nothing to a pipe. */
   async picture() {
