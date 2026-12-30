@@ -4,8 +4,11 @@ import {NextIntlClientProvider} from "next-intl";
 import {getTranslations} from "next-intl/server";
 import {ThemeProvider} from "next-themes";
 import type {ReactNode} from "react";
-import {Footer, Header} from "@/components/chrome";
+import {Footer} from "@/components/footer";
+import {Header} from "@/components/header";
+import {TooltipProvider} from "@/components/ui/tooltip";
 import {routing} from "@/i18n/routing";
+import {docPath, latest} from "@/lib/docs";
 import {localeOf} from "@/lib/locale";
 import "../globals.css";
 
@@ -23,8 +26,8 @@ const code = localFont({
 
 export const viewport: Viewport = {
   themeColor: [
-    {media: "(prefers-color-scheme: light)", color: "#ffffff"},
-    {media: "(prefers-color-scheme: dark)", color: "#0a0d18"},
+    {media: "(prefers-color-scheme: light)", color: "#f2f4f9"},
+    {media: "(prefers-color-scheme: dark)", color: "#0f1322"},
   ],
 };
 
@@ -49,12 +52,17 @@ export default async function Layout({
       <body>
         <NextIntlClientProvider>
           <ThemeProvider attribute="class" disableTransitionOnChange>
-            <a className="skip" href="#content">
-              {t("skip")}
-            </a>
-            <Header />
-            <main id="content">{children}</main>
-            <Footer />
+            <TooltipProvider>
+              <a
+                className="fixed -top-20 left-4 z-50 rounded-full bg-primary px-5 py-2.5 text-primary-foreground focus:top-4"
+                href="#content"
+              >
+                {t("skip")}
+              </a>
+              <Header docs={docPath(latest)} start={docPath(latest, "getting-started")} />
+              <main id="content">{children}</main>
+              <Footer />
+            </TooltipProvider>
           </ThemeProvider>
         </NextIntlClientProvider>
       </body>

@@ -8,7 +8,10 @@
     "changelog": "Versões",
     "theme": "Claro ou escuro",
     "language": "Idioma",
-    "skip": "Ir para o conteúdo"
+    "skip": "Ir para o conteúdo",
+    "start": "Começar",
+    "menu": "Menu",
+    "close": "Fechar"
   },
   "hero": {
     "title": "Seu agente faz o vídeo.",
@@ -22,7 +25,8 @@
     "sound": "Ligar o som",
     "mute": "Desligar o som",
     "seek": "Posição no vídeo",
-    "caption": "Feito com o makevid para o LocDev, um produto de verdade. Arraste pelas cenas."
+    "caption": "Feito com o makevid para o LocDev, um produto de verdade. Arraste pelas cenas.",
+    "news": "Veja o que mudou na {version}"
   },
   "steps": {
     "title": "De uma frase a um MP4",
@@ -122,15 +126,15 @@
     "open": "Buscar",
     "placeholder": "Buscar na documentação",
     "none": "Nada encontrado.",
-    "failed": "Não foi possível carregar a busca.",
-    "close": "Fechar"
+    "failed": "Não foi possível carregar a busca."
   },
   "changelog": {
     "title": "Versões",
     "text": "O que mudou em cada versão, com a documentação como era.",
     "docs": "Documentação",
     "code": "Código",
-    "versions": "Versões"
+    "versions": "Versões",
+    "latest": "Mais recente"
   },
   "missing": {
     "title": "Não há página aqui.",
@@ -138,6 +142,9 @@
   },
   "footer": {
     "license": "Licença Apache 2.0",
-    "by": "Desenvolvido pela"
+    "by": "Desenvolvido pela",
+    "product": "Produto",
+    "project": "Projeto",
+    "text": "Vídeos do seu app, feitos pelo agente que você já usa."
   }
 }

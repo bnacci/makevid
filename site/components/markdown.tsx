@@ -7,6 +7,8 @@ import {resolveLink} from "@/lib/docs";
 import {anchor} from "@/lib/translate.mjs";
 import {Code} from "./code";
 import {CopyButton} from "./controls";
+import {ScrollArea} from "./ui/scroll-area";
+import {Table, TableBody, TableCell, TableHead, TableHeader, TableRow} from "./ui/table";
 
 interface Node {
   type: string;
@@ -55,10 +57,24 @@ export function Markdown({text, version}: {text: string; version: string}) {
             );
           },
           table: ({children}) => (
-            // A region that scrolls must also be reachable with the keyboard.
-            <div className="table" tabIndex={0}>
-              <table>{children}</table>
+            <div className="overflow-hidden rounded-2xl bg-card ring-1 ring-foreground/8">
+              <Table className="text-[15px]">{children}</Table>
             </div>
+          ),
+          thead: ({children, node}) =>
+            // Some tables of the documentation have no titles.
+            node && textOf(node as Node).trim() ? (
+              <TableHeader className="bg-muted/60">{children}</TableHeader>
+            ) : null,
+          tbody: ({children}) => <TableBody>{children}</TableBody>,
+          tr: ({children}) => <TableRow>{children}</TableRow>,
+          th: ({children}) => (
+            <TableHead className="px-4 text-muted-foreground">{children}</TableHead>
+          ),
+          td: ({children}) => (
+            <TableCell className="min-w-32 px-4 py-3 align-top leading-relaxed whitespace-normal">
+              {children}
+            </TableCell>
           ),
           pre({node}) {
             const child = node?.children[0];
@@ -66,9 +82,16 @@ export function Markdown({text, version}: {text: string; version: string}) {
             const code = child.children.map(part => ("value" in part ? part.value : "")).join("");
             const [name = ""] = [child.properties.className].flat() as string[];
             return (
-              <div className="block">
-                <Code code={code} language={name.replace("language-", "")} />
-                <CopyButton text={code.trim()} label={t("copy")} done={t("copied")} />
+              <div className="relative rounded-2xl bg-card ring-1 ring-foreground/8">
+                <ScrollArea>
+                  <Code code={code} language={name.replace("language-", "")} />
+                </ScrollArea>
+                <CopyButton
+                  text={code.trim()}
+                  label={t("copy")}
+                  done={t("copied")}
+                  className="absolute top-2.5 right-2.5 bg-card"
+                />
               </div>
             );
           },
