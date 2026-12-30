@@ -20,7 +20,6 @@ import {delimiter, join, resolve} from "node:path";
 import {createInterface} from "node:readline";
 import {fileURLToPath} from "node:url";
 import spawn from "cross-spawn";
-import {chromium} from "playwright";
 import {ffmpegPath, probe} from "../src/tools.js";
 
 const root = fileURLToPath(new URL("..", import.meta.url));
@@ -62,7 +61,7 @@ env[path] = [
   resolve(process.argv[2], "node_modules", ".bin"),
   env[path],
 ].join(delimiter);
-const run = (program, ...args) =>
+const runWith = (env, program, ...args) =>
   new Promise((done, fail) => {
     const child = spawn(program, args, {
       cwd: project,
@@ -82,6 +81,7 @@ const run = (program, ...args) =>
     child.on("error", fail);
     child.on("close", code => done({code, text, out}));
   });
+const run = (...command) => runWith(env, ...command);
 /** Codex without a model: its server lists the MCP servers and their tools. */
 const codexTools = () =>
   new Promise((done, fail) => {
@@ -111,9 +111,13 @@ const agents = ["claude", "codex", "gemini", "opencode"];
 /** A two-second video, from the terminal, with the installed package. */
 const render = async () => {
   const dir = join(env.MAKEVID_HOME, "curto");
-  // `makevid setup` put them in the real home, which the package cannot see.
-  env.MAKEVID_FFMPEG = await ffmpegPath();
-  env.PLAYWRIGHT_BROWSERS_PATH ??= chromium.executablePath().match(/^.*ms-playwright/)?.[0];
+  // The browser is looked for in the real home, where Playwright keeps it.
+  const real = {
+    ...process.env,
+    MAKEVID_HOME: env.MAKEVID_HOME,
+    MAKEVID_FFMPEG: await ffmpegPath(),
+    [path]: env[path],
+  };
   mkdirSync(dir, {recursive: true});
   writeFileSync(
     join(dir, "video.json"),
@@ -127,7 +131,7 @@ const render = async () => {
     }),
   );
   for (const command of ["check", "render"]) {
-    const r = await run("makevid", command, "curto");
+    const r = await runWith(real, "makevid", command, "curto");
     assert.equal(r.code, 0, r.text);
   }
   const made = await probe(join(dir, "out", "curto.mp4"));
