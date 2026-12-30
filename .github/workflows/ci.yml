@@ -11,6 +11,23 @@ concurrency:
   group: ci-${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: true
 jobs:
+  site:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: site
+    steps:
+      - uses: actions/checkout@v7
+      - uses: pnpm/setup@fa36a5ef7dcdefc3a7cb25655c122e00cf6e636e # v3.1.2
+        with:
+          runtime: node@22
+          cache: true
+      - run: pnpm install --frozen-lockfile
+      - name: The documentation in the site is the one in docs/, and the types agree
+        run: pnpm check
+      - run: pnpm build
+
   test:
     name: ${{ matrix.os }}
     strategy:

@@ -1,0 +1,2 @@
+# Makes this folder a project of its own: the package of makevid does not install the site.
+packages: []

@@ -1,0 +1,138 @@
+"use client";
+
+import {type CSSProperties, type ReactNode, useEffect, useRef, useState} from "react";
+import {file} from "@/lib/site";
+import type {Words} from "@/lib/words";
+
+/** Where the pointer of the recording waits and where it clicks, in parts of the screen. */
+const POINTER = {from: [0.834, 0.6], to: [0.584, 0.347]};
+const LAYERS = ["bg", "screen", "title", "pointer"];
+
+/**
+ * How a video is made, in four scenes that the scroll moves. Each text is as tall as the
+ * window; `--q`, from 0 to 1, is how far the reader is in it, and the rest is in globals.css.
+ */
+export function Steps({
+  lang,
+  words,
+  script,
+}: {
+  lang: string;
+  words: Words["steps"];
+  script: ReactNode;
+}) {
+  const texts = useRef<HTMLOListElement>(null);
+  const stage = useRef<HTMLDivElement>(null);
+  const [step, setStep] = useState(0);
+  useEffect(() => {
+    let frame = 0;
+    const measure = () => {
+      frame = 0;
+      const items = [...texts.current!.children];
+      // On a phone the drawing covers the upper half, so each text counts as soon as it appears.
+      const middle = innerHeight * (innerWidth > 860 ? 0.6 : 0.95);
+      const now = Math.max(
+        0,
+        items.findLastIndex(item => item.getBoundingClientRect().top < middle),
+      );
+      items.forEach((item, i) => {
+        const {top, height} = item.getBoundingClientRect();
+        const q = Math.min(1, Math.max(0, (middle - top) / height));
+        (stage.current!.children[i] as HTMLElement).style.setProperty("--q", q.toFixed(4));
+      });
+      setStep(now);
+    };
+    const later = () => {
+      frame ||= requestAnimationFrame(measure);
+    };
+    measure();
+    addEventListener("scroll", later, {passive: true});
+    addEventListener("resize", later);
+    return () => {
+      cancelAnimationFrame(frame);
+      removeEventListener("scroll", later);
+      removeEventListener("resize", later);
+    };
+  }, []);
+
+  const ask = words.ask.split(" ");
+  const position = {
+    "--x0": POINTER.from[0],
+    "--y0": POINTER.from[1],
+    "--x1": POINTER.to[0],
+    "--y1": POINTER.to[1],
+  } as CSSProperties;
+  const on = (i: number) => ({"data-on": i === step || undefined});
+  return (
+    <section className="steps page">
+      <h2>{words.title}</h2>
+      <div className="steps-stage" ref={stage} aria-hidden>
+        <div className="ask" {...on(0)}>
+          <p style={{"--n": ask.length} as CSSProperties}>
+            {ask.map((word, i) => (
+              <span key={i} style={{"--i": i} as CSSProperties}>
+                {word}{" "}
+              </span>
+            ))}
+          </p>
+          <p>{words.answer}</p>
+        </div>
+        <div className="film" {...on(1)}>
+          <div style={position}>
+            <img
+              src={file("/demo/recording-0.webp")}
+              width={1000}
+              height={900}
+              alt=""
+              loading="lazy"
+            />
+            <img
+              src={file("/demo/recording-1.webp")}
+              width={1000}
+              height={900}
+              alt=""
+              loading="lazy"
+            />
+            <i />
+            <svg viewBox="0 0 24 24">
+              <path d="M4 2.5v17l4.6-4.3 3 6.6 3.2-1.4-3-6.5 6.4-.5z" />
+            </svg>
+          </div>
+        </div>
+        <div className="script" {...on(2)}>
+          {script}
+        </div>
+        <div className="draw" {...on(3)}>
+          <div>
+            {LAYERS.map((layer, i) => (
+              <div key={layer} style={{"--i": i} as CSSProperties}>
+                <img
+                  src={file(`/demo/${lang}/${layer}.webp`)}
+                  width={720}
+                  height={1280}
+                  alt=""
+                  loading="lazy"
+                />
+              </div>
+            ))}
+          </div>
+          <ul>
+            {words.layers.map((name, i) => (
+              <li key={name} style={{"--i": i} as CSSProperties}>
+                {name}
+              </li>
+            ))}
+          </ul>
+        </div>
+      </div>
+      <ol className="steps-texts" ref={texts}>
+        {words.items.map(({title, text}, i) => (
+          <li key={title} {...on(i)}>
+            <h3>{title}</h3>
+            <p>{text}</p>
+          </li>
+        ))}
+      </ol>
+    </section>
+  );
+}

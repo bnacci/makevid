@@ -14,3 +14,9 @@ examples/
 pnpm-lock.yaml
 dist/
 out/
+
+# Written by site/scripts, which compares every byte.
+site/content/
+site/pnpm-lock.yaml
+.next/
+next-env.d.ts
