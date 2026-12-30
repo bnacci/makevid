@@ -18,7 +18,7 @@ The video on paper, where changing it is cheap.
    | --- | --- | --- | --- | --- | --- | --- |
 
 4. Choose framing and movement with the [framing guide](references/framing.md). One subject per scene; if the title says "Search", the picture ends on the results.
-5. If there is a real doubt about the approach, offer two hooks, not two whole plans.
+5. Offer two or three directions, each with its opening, movement and sound, and let the user choose before the whole table.
 6. Ask for approval. With it, deliver the final table and, if the user will use makevid, a `video.json` in [its format](references/video-json.md).
 
 ## Before delivering

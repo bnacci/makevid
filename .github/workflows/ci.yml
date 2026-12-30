@@ -30,7 +30,7 @@ jobs:
           cache: true
       - run: node --version
       - if: runner.os == 'Linux'
-        run: sudo apt-get update -q && sudo apt-get install -yq xvfb xdotool imagemagick espeak-ng
+        run: sudo apt-get update -q && sudo apt-get install -yq xvfb xdotool imagemagick
       - run: node src/cli.js setup --yes
       - run: pnpm test
       - name: A real window, with the real mouse

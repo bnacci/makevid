@@ -33,10 +33,10 @@ test("the guide and the schema are enough to start", async () => {
   example.scenes = example.scenes.filter(s => !s.clip);
   write(example);
   copyFileSync(join(root, "test/fixtures/logo.svg"), join(dir, "assets/logo-1.svg"));
-  copyFileSync(join(root, "branding/makevid-icon-128.png"), join(dir, "assets/search.png"));
+  for (const file of ["desk.jpg", "search.png"]) copyFileSync(join(root, "branding/makevid-icon-128.png"), join(dir, "assets", file));
   const found = await check();
   assert.deepEqual([found.code, found.ok, found.problems], [0, true, []]);
-  assert.equal(found.scenes.length, 4);
+  assert.equal(found.scenes.length, 3);
   assert.ok(found.estimate.renderSeconds[0] < found.estimate.renderSeconds[1]);
 });
 

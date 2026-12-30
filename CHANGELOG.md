@@ -2,7 +2,14 @@
 
 ## 0.2.0
 
-"The agent checks, and gets it right", and more to tell a story with.
+Each video starts from its own idea, chosen with you, and the agent checks what it makes.
+
+- **Directions to choose from.** The agent proposes two or three ideas, with how each one opens, moves and sounds, before recording. The guide no longer has a standard script.
+- **Animations written for the video**: the `animation` tool keeps what the agent draws, as a scene or as a backdrop, and shows moments of it. The guide has a new topic, `motion`.
+- **Typing is no longer the default** of `hook`: it is `effect: "typed"`. The default backdrop is none.
+- **Ready-made movement**: ten new backdrops, five ways for titles to come in (`theme.motion`), transitions `fade`, `bars` and `curtain`, a transition and a backdrop per scene, and `theme.depth`.
+- **23 sound effects** to place in a scene, or files of yours, and other sounds for the cuts.
+- **`listen`**: samples of the music and of the effects, to choose by ear before rendering. The guide has a new topic, `sound`.
 
 - **`makevid check`**, with `--json`: every problem of a video says where it is, what to do and the exact edits. The tools of the MCP server answer the same way. A misspelled field gets "did you mean".
 - **JSON Schema** of `video.json`, in `schema/video.schema.json` and with `makevid schema`. The file can name it in `$schema`.
@@ -12,7 +19,7 @@
 - **An estimate before rendering**: frames, time and size. After the first render, it comes from that computer's own speed.
 - **Preferences** that go from one video to the next, in `~/makevid/preferences.md`: a file you can read and edit.
 - **Three new scenes**: `compare` (before and after, with pictures or numbers), `list` (items that enter one by one) and `quote` (somebody's words, with name and picture).
-- **Narration**: a voice file per scene. The scene lasts as long as the voice, the music goes down under it, and list items enter when they are said. `speak` makes the voice with the computer's own, and the guide says how the agent finds a better one.
+- **Narration**: a voice file per scene. The scene lasts as long as the voice, the music goes down under it, and list items enter when they are said. makevid does not generate voices: the agent looks for a tool that does, first among yours, and asks before using it.
 - **Captions** that follow the voice, only when you ask for them; exact with an `.srt` or `.vtt`.
 - **Music**: styles `lofi` and `piano`, and `energy` from 0 to 1 for all of them.
 - **Templates** for launches, before and after, tutorials, profiles, testimonials and tips: `makevid new` and the `template` tool.

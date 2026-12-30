@@ -23,7 +23,7 @@ The user wants to discuss or approve the plan before recording, or only wants th
 2. `open` the product and use it, without recording. Plan only what you saw working.
 3. Write goal, audience, place and total length in one line each.
 4. A table with one row per scene: number, type, seconds, what is on screen and the action to record, title and support line, where the camera ends, background.
-5. If there is a real doubt about the approach, give two hooks to choose from, not two whole plans.
+5. Before the table, propose two or three directions, each with its opening, movement and sound, and let the user choose.
 6. Ask for approval, and then go on with create-video. To show it moving first, `save_video` with `text` scenes in the place of the screens, and `preview`.
 
 ## Preferences

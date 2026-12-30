@@ -23,7 +23,7 @@ A new version is out or about to be, and the user wants to announce it.
 2. Find what is new: what the user said; then, in the project they are working on, the changelog, the release notes and the commits since the last tag. Read other places only if they ask.
 3. Keep 2 to 4 changes that a user notices and that can be seen. Leave out refactors, dependencies and internal fixes. If the choice is not obvious, say which ones you chose and go on.
 4. Run the new version: a public site may still have the old one. Record each change working.
-5. Script: `hook` with what was annoying before, `logo` with the version in `badge`, one `screen` per change, `end` with how to update.
+5. Script: an opening made for this version (the best change already working, what was annoying before, a number), `logo` with the version in `badge`, one `screen` per change, `end` with how to update.
 6. `preview`, `edit_video`, `render`.
 
 ## Preferences

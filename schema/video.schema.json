@@ -55,6 +55,11 @@
         }
       ]
     },
+    "direction": {
+      "description": "The idea the user agreed to, in a line or two: feeling, opening, movement, sound. Every other choice follows it",
+      "type": "string",
+      "maxLength": 400
+    },
     "safe": {
       "description": "reels: keeps texts and pictures away from the buttons and the caption that Reels, TikTok and Shorts put over a vertical video",
       "type": "string",
@@ -168,13 +173,9 @@
           "minLength": 1
         },
         "backdrop": {
-          "description": "code lights up `snippets` around the pointer on dark scenes",
+          "description": "What moves behind the scenes. Default none. Choose for the subject, or write one. code lights up `snippets` around the pointer on dark scenes",
           "type": "string",
-          "enum": [
-            "code",
-            "shapes",
-            "none"
-          ]
+          "pattern": "^(?:none|glow|grid|dots|waves|particles|rays|rings|streaks|grain|confetti|shapes|code|animations\\/[\\w-]{1,60}\\.js)$"
         },
         "snippets": {
           "description": "Real commands or phrases of the product",
@@ -186,13 +187,34 @@
           }
         },
         "transition": {
+          "description": "Between scenes. Default square",
           "type": "string",
           "enum": [
+            "cut",
+            "fade",
             "square",
             "circle",
             "slide",
-            "cut"
+            "bars",
+            "curtain"
           ]
+        },
+        "motion": {
+          "description": "How titles come in. rise: letters from below. fade: calm. slide: words from the side. stamp: words that hit. wave: playful letters. Default rise",
+          "type": "string",
+          "enum": [
+            "rise",
+            "fade",
+            "slide",
+            "stamp",
+            "wave"
+          ]
+        },
+        "depth": {
+          "description": "How much the screens turn in 3D: 0 flat and still, 1 (default) a lot",
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
         }
       },
       "additionalProperties": false
@@ -231,8 +253,20 @@
           "minLength": 1
         },
         "effects": {
-          "description": "Typing, clicks and whooshes. Default true",
+          "description": "The automatic sounds: clicks, cuts, entrances. Default true. Those in a scene's `sounds` are always heard",
           "type": "boolean"
+        },
+        "cuts": {
+          "description": "Sound of the change of scene. Default whoosh",
+          "type": "string",
+          "enum": [
+            "whoosh",
+            "swish",
+            "pop",
+            "hit",
+            "tick",
+            "none"
+          ]
         }
       },
       "additionalProperties": false
@@ -249,6 +283,18 @@
               "type": {
                 "type": "string",
                 "const": "hook"
+              },
+              "effect": {
+                "description": "How the lines come in. Default: theme.motion. typed is a cursor writing, with key sounds: only when writing is part of the subject",
+                "type": "string",
+                "enum": [
+                  "rise",
+                  "fade",
+                  "slide",
+                  "stamp",
+                  "wave",
+                  "typed"
+                ]
               },
               "seconds": {
                 "description": "Length. Rounded to the beat; left out, it follows the content",
@@ -282,6 +328,82 @@
                 ],
                 "additionalProperties": false
               },
+              "backdrop": {
+                "description": "What moves behind this scene, instead of theme.backdrop",
+                "type": "string",
+                "pattern": "^(?:none|glow|grid|dots|waves|particles|rays|rings|streaks|grain|confetti|shapes|code|animations\\/[\\w-]{1,60}\\.js)$"
+              },
+              "leave": {
+                "description": "How this scene gives way to the next, instead of theme.transition",
+                "type": "string",
+                "enum": [
+                  "cut",
+                  "fade",
+                  "square",
+                  "circle",
+                  "slide",
+                  "bars",
+                  "curtain"
+                ]
+              },
+              "sounds": {
+                "description": "Sound effects where something happens. See the guide, topic sound",
+                "maxItems": 20,
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "at": {
+                      "type": "number",
+                      "minimum": 0,
+                      "description": "Second in the scene"
+                    },
+                    "sound": {
+                      "type": "string",
+                      "enum": [
+                        "whoosh",
+                        "swish",
+                        "pop",
+                        "bubble",
+                        "click",
+                        "tick",
+                        "typing",
+                        "hit",
+                        "boom",
+                        "riser",
+                        "swell",
+                        "drop",
+                        "ding",
+                        "chime",
+                        "sparkle",
+                        "coin",
+                        "notify",
+                        "success",
+                        "error",
+                        "shutter",
+                        "page",
+                        "glitch",
+                        "heartbeat"
+                      ]
+                    },
+                    "file": {
+                      "description": "Or a sound of the project that the user may use",
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    "volume": {
+                      "description": "Default 0.6",
+                      "type": "number",
+                      "minimum": 0,
+                      "maximum": 1
+                    }
+                  },
+                  "required": [
+                    "at"
+                  ],
+                  "additionalProperties": false
+                }
+              },
               "background": {
                 "description": "accent, dark, light, alert (theme colours) or any colour. Alternate them between scenes",
                 "type": "string",
@@ -301,7 +423,7 @@
                   "minLength": 1,
                   "maxLength": 40
                 },
-                "description": "Typed on screen, one short line each. The viewer's problem or question; not the product's name"
+                "description": "One short line each. The viewer's problem, question or a surprise; not the product's name"
               },
               "highlight": {
                 "description": "Line (from 0) shown in the alert colour, with an error sound",
@@ -315,7 +437,7 @@
               "lines"
             ],
             "additionalProperties": false,
-            "description": "Opening: text typed by a cursor. If a logo scene follows, the cursor becomes the logo"
+            "description": "An opening made of words. One way to start, not the only one: a screen, a picture, a number, a quote or an animation can open too"
           },
           {
             "type": "object",
@@ -355,6 +477,82 @@
                   "file"
                 ],
                 "additionalProperties": false
+              },
+              "backdrop": {
+                "description": "What moves behind this scene, instead of theme.backdrop",
+                "type": "string",
+                "pattern": "^(?:none|glow|grid|dots|waves|particles|rays|rings|streaks|grain|confetti|shapes|code|animations\\/[\\w-]{1,60}\\.js)$"
+              },
+              "leave": {
+                "description": "How this scene gives way to the next, instead of theme.transition",
+                "type": "string",
+                "enum": [
+                  "cut",
+                  "fade",
+                  "square",
+                  "circle",
+                  "slide",
+                  "bars",
+                  "curtain"
+                ]
+              },
+              "sounds": {
+                "description": "Sound effects where something happens. See the guide, topic sound",
+                "maxItems": 20,
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "at": {
+                      "type": "number",
+                      "minimum": 0,
+                      "description": "Second in the scene"
+                    },
+                    "sound": {
+                      "type": "string",
+                      "enum": [
+                        "whoosh",
+                        "swish",
+                        "pop",
+                        "bubble",
+                        "click",
+                        "tick",
+                        "typing",
+                        "hit",
+                        "boom",
+                        "riser",
+                        "swell",
+                        "drop",
+                        "ding",
+                        "chime",
+                        "sparkle",
+                        "coin",
+                        "notify",
+                        "success",
+                        "error",
+                        "shutter",
+                        "page",
+                        "glitch",
+                        "heartbeat"
+                      ]
+                    },
+                    "file": {
+                      "description": "Or a sound of the project that the user may use",
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    "volume": {
+                      "description": "Default 0.6",
+                      "type": "number",
+                      "minimum": 0,
+                      "maximum": 1
+                    }
+                  },
+                  "required": [
+                    "at"
+                  ],
+                  "additionalProperties": false
+                }
               },
               "background": {
                 "description": "accent, dark, light, alert (theme colours) or any colour. Alternate them between scenes",
@@ -424,6 +622,82 @@
                   "file"
                 ],
                 "additionalProperties": false
+              },
+              "backdrop": {
+                "description": "What moves behind this scene, instead of theme.backdrop",
+                "type": "string",
+                "pattern": "^(?:none|glow|grid|dots|waves|particles|rays|rings|streaks|grain|confetti|shapes|code|animations\\/[\\w-]{1,60}\\.js)$"
+              },
+              "leave": {
+                "description": "How this scene gives way to the next, instead of theme.transition",
+                "type": "string",
+                "enum": [
+                  "cut",
+                  "fade",
+                  "square",
+                  "circle",
+                  "slide",
+                  "bars",
+                  "curtain"
+                ]
+              },
+              "sounds": {
+                "description": "Sound effects where something happens. See the guide, topic sound",
+                "maxItems": 20,
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "at": {
+                      "type": "number",
+                      "minimum": 0,
+                      "description": "Second in the scene"
+                    },
+                    "sound": {
+                      "type": "string",
+                      "enum": [
+                        "whoosh",
+                        "swish",
+                        "pop",
+                        "bubble",
+                        "click",
+                        "tick",
+                        "typing",
+                        "hit",
+                        "boom",
+                        "riser",
+                        "swell",
+                        "drop",
+                        "ding",
+                        "chime",
+                        "sparkle",
+                        "coin",
+                        "notify",
+                        "success",
+                        "error",
+                        "shutter",
+                        "page",
+                        "glitch",
+                        "heartbeat"
+                      ]
+                    },
+                    "file": {
+                      "description": "Or a sound of the project that the user may use",
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    "volume": {
+                      "description": "Default 0.6",
+                      "type": "number",
+                      "minimum": 0,
+                      "maximum": 1
+                    }
+                  },
+                  "required": [
+                    "at"
+                  ],
+                  "additionalProperties": false
+                }
               },
               "background": {
                 "description": "accent, dark, light, alert (theme colours) or any colour. Alternate them between scenes",
@@ -625,6 +899,82 @@
                 ],
                 "additionalProperties": false
               },
+              "backdrop": {
+                "description": "What moves behind this scene, instead of theme.backdrop",
+                "type": "string",
+                "pattern": "^(?:none|glow|grid|dots|waves|particles|rays|rings|streaks|grain|confetti|shapes|code|animations\\/[\\w-]{1,60}\\.js)$"
+              },
+              "leave": {
+                "description": "How this scene gives way to the next, instead of theme.transition",
+                "type": "string",
+                "enum": [
+                  "cut",
+                  "fade",
+                  "square",
+                  "circle",
+                  "slide",
+                  "bars",
+                  "curtain"
+                ]
+              },
+              "sounds": {
+                "description": "Sound effects where something happens. See the guide, topic sound",
+                "maxItems": 20,
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "at": {
+                      "type": "number",
+                      "minimum": 0,
+                      "description": "Second in the scene"
+                    },
+                    "sound": {
+                      "type": "string",
+                      "enum": [
+                        "whoosh",
+                        "swish",
+                        "pop",
+                        "bubble",
+                        "click",
+                        "tick",
+                        "typing",
+                        "hit",
+                        "boom",
+                        "riser",
+                        "swell",
+                        "drop",
+                        "ding",
+                        "chime",
+                        "sparkle",
+                        "coin",
+                        "notify",
+                        "success",
+                        "error",
+                        "shutter",
+                        "page",
+                        "glitch",
+                        "heartbeat"
+                      ]
+                    },
+                    "file": {
+                      "description": "Or a sound of the project that the user may use",
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    "volume": {
+                      "description": "Default 0.6",
+                      "type": "number",
+                      "minimum": 0,
+                      "maximum": 1
+                    }
+                  },
+                  "required": [
+                    "at"
+                  ],
+                  "additionalProperties": false
+                }
+              },
               "background": {
                 "description": "accent, dark, light, alert (theme colours) or any colour. Alternate them between scenes",
                 "type": "string",
@@ -694,6 +1044,82 @@
                 ],
                 "additionalProperties": false
               },
+              "backdrop": {
+                "description": "What moves behind this scene, instead of theme.backdrop",
+                "type": "string",
+                "pattern": "^(?:none|glow|grid|dots|waves|particles|rays|rings|streaks|grain|confetti|shapes|code|animations\\/[\\w-]{1,60}\\.js)$"
+              },
+              "leave": {
+                "description": "How this scene gives way to the next, instead of theme.transition",
+                "type": "string",
+                "enum": [
+                  "cut",
+                  "fade",
+                  "square",
+                  "circle",
+                  "slide",
+                  "bars",
+                  "curtain"
+                ]
+              },
+              "sounds": {
+                "description": "Sound effects where something happens. See the guide, topic sound",
+                "maxItems": 20,
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "at": {
+                      "type": "number",
+                      "minimum": 0,
+                      "description": "Second in the scene"
+                    },
+                    "sound": {
+                      "type": "string",
+                      "enum": [
+                        "whoosh",
+                        "swish",
+                        "pop",
+                        "bubble",
+                        "click",
+                        "tick",
+                        "typing",
+                        "hit",
+                        "boom",
+                        "riser",
+                        "swell",
+                        "drop",
+                        "ding",
+                        "chime",
+                        "sparkle",
+                        "coin",
+                        "notify",
+                        "success",
+                        "error",
+                        "shutter",
+                        "page",
+                        "glitch",
+                        "heartbeat"
+                      ]
+                    },
+                    "file": {
+                      "description": "Or a sound of the project that the user may use",
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    "volume": {
+                      "description": "Default 0.6",
+                      "type": "number",
+                      "minimum": 0,
+                      "maximum": 1
+                    }
+                  },
+                  "required": [
+                    "at"
+                  ],
+                  "additionalProperties": false
+                }
+              },
               "background": {
                 "description": "accent, dark, light, alert (theme colours) or any colour. Alternate them between scenes",
                 "type": "string",
@@ -759,6 +1185,82 @@
                 ],
                 "additionalProperties": false
               },
+              "leave": {
+                "description": "How this scene gives way to the next, instead of theme.transition",
+                "type": "string",
+                "enum": [
+                  "cut",
+                  "fade",
+                  "square",
+                  "circle",
+                  "slide",
+                  "bars",
+                  "curtain"
+                ]
+              },
+              "sounds": {
+                "description": "Sound effects where something happens. See the guide, topic sound",
+                "maxItems": 20,
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "at": {
+                      "type": "number",
+                      "minimum": 0,
+                      "description": "Second in the scene"
+                    },
+                    "sound": {
+                      "type": "string",
+                      "enum": [
+                        "whoosh",
+                        "swish",
+                        "pop",
+                        "bubble",
+                        "click",
+                        "tick",
+                        "typing",
+                        "hit",
+                        "boom",
+                        "riser",
+                        "swell",
+                        "drop",
+                        "ding",
+                        "chime",
+                        "sparkle",
+                        "coin",
+                        "notify",
+                        "success",
+                        "error",
+                        "shutter",
+                        "page",
+                        "glitch",
+                        "heartbeat"
+                      ]
+                    },
+                    "file": {
+                      "description": "Or a sound of the project that the user may use",
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    "volume": {
+                      "description": "Default 0.6",
+                      "type": "number",
+                      "minimum": 0,
+                      "maximum": 1
+                    }
+                  },
+                  "required": [
+                    "at"
+                  ],
+                  "additionalProperties": false
+                }
+              },
+              "backdrop": {
+                "description": "What moves behind this scene, instead of theme.backdrop",
+                "type": "string",
+                "pattern": "^(?:none|glow|grid|dots|waves|particles|rays|rings|streaks|grain|confetti|shapes|code|animations\\/[\\w-]{1,60}\\.js)$"
+              },
               "backgrounds": {
                 "description": "Colours the words take turns with",
                 "minItems": 1,
@@ -787,6 +1289,168 @@
             ],
             "additionalProperties": false,
             "description": "Quick words, one hit each. Good right before the end"
+          },
+          {
+            "type": "object",
+            "properties": {
+              "type": {
+                "type": "string",
+                "const": "animation"
+              },
+              "seconds": {
+                "description": "Length. Rounded to the beat; left out, it follows the content",
+                "type": "number",
+                "minimum": 0.5,
+                "maximum": 60
+              },
+              "voice": {
+                "description": "Narration of the scene. The music goes down under it, and without seconds the scene lasts as long as the voice",
+                "type": "object",
+                "properties": {
+                  "file": {
+                    "type": "string",
+                    "minLength": 1,
+                    "description": "An audio file: a recording of a person, or a synthetic voice the user has the right to use"
+                  },
+                  "text": {
+                    "description": "Exactly what the file says. Captions, if the user asked for them, come from here",
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 600
+                  },
+                  "captions": {
+                    "description": "Or an .srt or .vtt of that file, for exact times",
+                    "type": "string",
+                    "minLength": 1
+                  }
+                },
+                "required": [
+                  "file"
+                ],
+                "additionalProperties": false
+              },
+              "backdrop": {
+                "description": "What moves behind this scene, instead of theme.backdrop",
+                "type": "string",
+                "pattern": "^(?:none|glow|grid|dots|waves|particles|rays|rings|streaks|grain|confetti|shapes|code|animations\\/[\\w-]{1,60}\\.js)$"
+              },
+              "leave": {
+                "description": "How this scene gives way to the next, instead of theme.transition",
+                "type": "string",
+                "enum": [
+                  "cut",
+                  "fade",
+                  "square",
+                  "circle",
+                  "slide",
+                  "bars",
+                  "curtain"
+                ]
+              },
+              "sounds": {
+                "description": "Sound effects where something happens. See the guide, topic sound",
+                "maxItems": 20,
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "at": {
+                      "type": "number",
+                      "minimum": 0,
+                      "description": "Second in the scene"
+                    },
+                    "sound": {
+                      "type": "string",
+                      "enum": [
+                        "whoosh",
+                        "swish",
+                        "pop",
+                        "bubble",
+                        "click",
+                        "tick",
+                        "typing",
+                        "hit",
+                        "boom",
+                        "riser",
+                        "swell",
+                        "drop",
+                        "ding",
+                        "chime",
+                        "sparkle",
+                        "coin",
+                        "notify",
+                        "success",
+                        "error",
+                        "shutter",
+                        "page",
+                        "glitch",
+                        "heartbeat"
+                      ]
+                    },
+                    "file": {
+                      "description": "Or a sound of the project that the user may use",
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    "volume": {
+                      "description": "Default 0.6",
+                      "type": "number",
+                      "minimum": 0,
+                      "maximum": 1
+                    }
+                  },
+                  "required": [
+                    "at"
+                  ],
+                  "additionalProperties": false
+                }
+              },
+              "background": {
+                "description": "accent, dark, light, alert (theme colours) or any colour. Alternate them between scenes",
+                "type": "string",
+                "pattern": "^(?:accent|dark|light|alert|#(?:[0-9a-fA-F]{3}|[0-9a-fA-F]{6})|(?:rgb|hsl)\\(\\s*[\\d.]+(?:%|deg)?\\s*[, ]\\s*[\\d.]+(?:%|deg)?\\s*[, ]\\s*[\\d.]+(?:%|deg)?\\s*\\))$"
+              },
+              "color": {
+                "description": "Colour of the text, when the automatic one is not what the user wants",
+                "type": "string",
+                "pattern": "^(?:#(?:[0-9a-fA-F]{3}|[0-9a-fA-F]{6})|(?:rgb|hsl)\\(\\s*[\\d.]+(?:%|deg)?\\s*[, ]\\s*[\\d.]+(?:%|deg)?\\s*[, ]\\s*[\\d.]+(?:%|deg)?\\s*\\))$"
+              },
+              "title": {
+                "type": "string",
+                "maxLength": 40
+              },
+              "text": {
+                "type": "string",
+                "maxLength": 90
+              },
+              "file": {
+                "type": "string",
+                "pattern": "^animations\\/[\\w-]{1,60}\\.js$"
+              },
+              "data": {
+                "description": "What the animation reads as s.data: words, numbers",
+                "type": "object",
+                "propertyNames": {
+                  "type": "string"
+                },
+                "additionalProperties": {}
+              },
+              "images": {
+                "description": "Pictures it reads as s.images",
+                "maxItems": 12,
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              }
+            },
+            "required": [
+              "type",
+              "file"
+            ],
+            "additionalProperties": false,
+            "description": "An animation that you wrote for this video. See the guide, topic motion"
           },
           {
             "type": "object",
@@ -826,6 +1490,82 @@
                   "file"
                 ],
                 "additionalProperties": false
+              },
+              "backdrop": {
+                "description": "What moves behind this scene, instead of theme.backdrop",
+                "type": "string",
+                "pattern": "^(?:none|glow|grid|dots|waves|particles|rays|rings|streaks|grain|confetti|shapes|code|animations\\/[\\w-]{1,60}\\.js)$"
+              },
+              "leave": {
+                "description": "How this scene gives way to the next, instead of theme.transition",
+                "type": "string",
+                "enum": [
+                  "cut",
+                  "fade",
+                  "square",
+                  "circle",
+                  "slide",
+                  "bars",
+                  "curtain"
+                ]
+              },
+              "sounds": {
+                "description": "Sound effects where something happens. See the guide, topic sound",
+                "maxItems": 20,
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "at": {
+                      "type": "number",
+                      "minimum": 0,
+                      "description": "Second in the scene"
+                    },
+                    "sound": {
+                      "type": "string",
+                      "enum": [
+                        "whoosh",
+                        "swish",
+                        "pop",
+                        "bubble",
+                        "click",
+                        "tick",
+                        "typing",
+                        "hit",
+                        "boom",
+                        "riser",
+                        "swell",
+                        "drop",
+                        "ding",
+                        "chime",
+                        "sparkle",
+                        "coin",
+                        "notify",
+                        "success",
+                        "error",
+                        "shutter",
+                        "page",
+                        "glitch",
+                        "heartbeat"
+                      ]
+                    },
+                    "file": {
+                      "description": "Or a sound of the project that the user may use",
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    "volume": {
+                      "description": "Default 0.6",
+                      "type": "number",
+                      "minimum": 0,
+                      "maximum": 1
+                    }
+                  },
+                  "required": [
+                    "at"
+                  ],
+                  "additionalProperties": false
+                }
               },
               "background": {
                 "description": "accent, dark, light, alert (theme colours) or any colour. Alternate them between scenes",
@@ -935,6 +1675,82 @@
                 ],
                 "additionalProperties": false
               },
+              "backdrop": {
+                "description": "What moves behind this scene, instead of theme.backdrop",
+                "type": "string",
+                "pattern": "^(?:none|glow|grid|dots|waves|particles|rays|rings|streaks|grain|confetti|shapes|code|animations\\/[\\w-]{1,60}\\.js)$"
+              },
+              "leave": {
+                "description": "How this scene gives way to the next, instead of theme.transition",
+                "type": "string",
+                "enum": [
+                  "cut",
+                  "fade",
+                  "square",
+                  "circle",
+                  "slide",
+                  "bars",
+                  "curtain"
+                ]
+              },
+              "sounds": {
+                "description": "Sound effects where something happens. See the guide, topic sound",
+                "maxItems": 20,
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "at": {
+                      "type": "number",
+                      "minimum": 0,
+                      "description": "Second in the scene"
+                    },
+                    "sound": {
+                      "type": "string",
+                      "enum": [
+                        "whoosh",
+                        "swish",
+                        "pop",
+                        "bubble",
+                        "click",
+                        "tick",
+                        "typing",
+                        "hit",
+                        "boom",
+                        "riser",
+                        "swell",
+                        "drop",
+                        "ding",
+                        "chime",
+                        "sparkle",
+                        "coin",
+                        "notify",
+                        "success",
+                        "error",
+                        "shutter",
+                        "page",
+                        "glitch",
+                        "heartbeat"
+                      ]
+                    },
+                    "file": {
+                      "description": "Or a sound of the project that the user may use",
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    "volume": {
+                      "description": "Default 0.6",
+                      "type": "number",
+                      "minimum": 0,
+                      "maximum": 1
+                    }
+                  },
+                  "required": [
+                    "at"
+                  ],
+                  "additionalProperties": false
+                }
+              },
               "background": {
                 "description": "accent, dark, light, alert (theme colours) or any colour. Alternate them between scenes",
                 "type": "string",
@@ -1017,6 +1833,82 @@
                 ],
                 "additionalProperties": false
               },
+              "backdrop": {
+                "description": "What moves behind this scene, instead of theme.backdrop",
+                "type": "string",
+                "pattern": "^(?:none|glow|grid|dots|waves|particles|rays|rings|streaks|grain|confetti|shapes|code|animations\\/[\\w-]{1,60}\\.js)$"
+              },
+              "leave": {
+                "description": "How this scene gives way to the next, instead of theme.transition",
+                "type": "string",
+                "enum": [
+                  "cut",
+                  "fade",
+                  "square",
+                  "circle",
+                  "slide",
+                  "bars",
+                  "curtain"
+                ]
+              },
+              "sounds": {
+                "description": "Sound effects where something happens. See the guide, topic sound",
+                "maxItems": 20,
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "at": {
+                      "type": "number",
+                      "minimum": 0,
+                      "description": "Second in the scene"
+                    },
+                    "sound": {
+                      "type": "string",
+                      "enum": [
+                        "whoosh",
+                        "swish",
+                        "pop",
+                        "bubble",
+                        "click",
+                        "tick",
+                        "typing",
+                        "hit",
+                        "boom",
+                        "riser",
+                        "swell",
+                        "drop",
+                        "ding",
+                        "chime",
+                        "sparkle",
+                        "coin",
+                        "notify",
+                        "success",
+                        "error",
+                        "shutter",
+                        "page",
+                        "glitch",
+                        "heartbeat"
+                      ]
+                    },
+                    "file": {
+                      "description": "Or a sound of the project that the user may use",
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    "volume": {
+                      "description": "Default 0.6",
+                      "type": "number",
+                      "minimum": 0,
+                      "maximum": 1
+                    }
+                  },
+                  "required": [
+                    "at"
+                  ],
+                  "additionalProperties": false
+                }
+              },
               "background": {
                 "description": "accent, dark, light, alert (theme colours) or any colour. Alternate them between scenes",
                 "type": "string",
@@ -1096,6 +1988,82 @@
                   "file"
                 ],
                 "additionalProperties": false
+              },
+              "backdrop": {
+                "description": "What moves behind this scene, instead of theme.backdrop",
+                "type": "string",
+                "pattern": "^(?:none|glow|grid|dots|waves|particles|rays|rings|streaks|grain|confetti|shapes|code|animations\\/[\\w-]{1,60}\\.js)$"
+              },
+              "leave": {
+                "description": "How this scene gives way to the next, instead of theme.transition",
+                "type": "string",
+                "enum": [
+                  "cut",
+                  "fade",
+                  "square",
+                  "circle",
+                  "slide",
+                  "bars",
+                  "curtain"
+                ]
+              },
+              "sounds": {
+                "description": "Sound effects where something happens. See the guide, topic sound",
+                "maxItems": 20,
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "at": {
+                      "type": "number",
+                      "minimum": 0,
+                      "description": "Second in the scene"
+                    },
+                    "sound": {
+                      "type": "string",
+                      "enum": [
+                        "whoosh",
+                        "swish",
+                        "pop",
+                        "bubble",
+                        "click",
+                        "tick",
+                        "typing",
+                        "hit",
+                        "boom",
+                        "riser",
+                        "swell",
+                        "drop",
+                        "ding",
+                        "chime",
+                        "sparkle",
+                        "coin",
+                        "notify",
+                        "success",
+                        "error",
+                        "shutter",
+                        "page",
+                        "glitch",
+                        "heartbeat"
+                      ]
+                    },
+                    "file": {
+                      "description": "Or a sound of the project that the user may use",
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    "volume": {
+                      "description": "Default 0.6",
+                      "type": "number",
+                      "minimum": 0,
+                      "maximum": 1
+                    }
+                  },
+                  "required": [
+                    "at"
+                  ],
+                  "additionalProperties": false
+                }
               },
               "background": {
                 "description": "accent, dark, light, alert (theme colours) or any colour. Alternate them between scenes",

@@ -2,6 +2,7 @@
 // music, so there is nothing to license. Beats and effects land on the cuts,
 // clicks and keys of the video.
 import {writeFileSync} from "node:fs";
+import {effects as kit} from "./sounds.js";
 
 const RATE = 48000, TAU = 2 * Math.PI;
 const hz = note => 440 * 2 ** ((note - 69) / 12);
@@ -70,7 +71,7 @@ const MAJOR = [
 const BODY = ["screen", "text", "image", "compare", "list", "quote"];
 const ARPS = [[0, 2, 1, 3, 0, 2, 3, 1], [0, 1, 2, 3, 2, 1, 2, 3], [3, 1, 2, 0, 3, 2, 1, 2], [0, 3, 1, 3, 2, 3, 1, 2]];
 
-export function synthesize(timeline, {style = "drive", seed = 0, effects = true, energy} = {}) {
+export function synthesize(timeline, {style = "drive", seed = 0, effects = true, energy, samples = {}} = {}) {
   const {seconds, beat, scenes, events} = timeline;
   const size = Math.ceil((seconds + 6) * RATE);
   const fx = [new Float32Array(size), new Float32Array(size)], music = [new Float32Array(size), new Float32Array(size)];
@@ -241,11 +242,20 @@ export function synthesize(timeline, {style = "drive", seed = 0, effects = true,
     }
   }
 
-  if (effects) for (const {at, type} of events) {
+  const play = kit({make, noise, lowpass, pluck, key});
+  // What the script asked for, on its second.
+  for (const {at, type, name, file, volume} of events) if (type === "sound") {
+    if (name) put(at, play(name), volume);
+    else samples[file]?.forEach((ch, c) => { const start = Math.round(at * RATE); for (let i = 0; i < ch.length && start + i < size; i++) fx[c][start + i] += ch[i] * volume; });
+  }
+  if (effects) for (const {at, type, name, effect} of events) {
     if (type === "key") put(at, key, 0.5 + 0.2 * next(), next() * 0.6 - 0.3);
     else if (type === "item") put(at, pluck(79 + up, 0.3), 0.2, 0.15);
     else if (type === "reveal") { whoosh(at, 0.5, quiet ? 0.14 : 0.3); [74, 81].forEach((n, i) => put(at + i * 0.08, pluck(n + up, 0.6), 0.24)); }
     else if (type === "tap") put(at, key, 0.7);
+    else if (type === "cut" && name === "none") continue;
+    else if (type === "cut" && name && name !== "whoosh") put(at, play(name), quiet ? 0.25 : 0.4);
+    else if (type === "line") put(at, play({stamp: "hit", slide: "swish"}[effect] ?? "tick"), {stamp: 0.6, slide: 0.35}[effect] ?? 0.12);
     else if (type === "cut") whoosh(at, 0.4, quiet ? 0.16 : 0.42);
     else if (type === "error") buzz(at, 0.26);
     else if (type === "success") { put(at, pluck(86 + up, 0.35), 0.28); put(at + 0.07, pluck(93 + up, 0.5), 0.24); }

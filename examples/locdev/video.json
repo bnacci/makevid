@@ -2,15 +2,17 @@
   "$schema": "../../schema/video.schema.json",
   "title": "LocDev 0.23",
   "language": "pt-BR",
+  "direction": "Um terminal que ganha vida: digitação e código, cortes rápidos e música intensa",
   "format": "vertical",
   "theme": {
     "accent": "#FF7427", "dark": "#14110F", "light": "#F6EFE9", "alert": "#C2123E",
     "logo": "assets/logo.png",
+    "backdrop": "code", "motion": "rise", "transition": "square",
     "snippets": ["locdev setup", "locdev webhook", "https://acme-shop.test", "locdev storage", "locdev subdomain setup", "admin.shop.test → /admin", "locdev deps add zod", "locdev mobile", "locdev mcp", "locdev git worktree add --copy-db", "https://blog.test", "locdev update"]
   },
   "music": { "style": "drive", "seed": 0 },
   "scenes": [
-    { "type": "hook", "seconds": 3, "lines": ["O webhook", "falhou.", "E agora?"], "highlight": 1 },
+    { "type": "hook", "effect": "typed", "seconds": 3, "lines": ["O webhook", "falhou.", "E agora?"], "highlight": 1 },
     { "type": "logo", "seconds": 3, "name": "LocDev", "badge": "0.23", "text": "A nova versão já está no ar" },
     { "type": "screen", "seconds": 3.5, "recording": "webhooks", "title": "Webhooks", "text": "Veja o que chegou, corrija e reenvie", "background": "accent", "result": "success", "focus": [505, 270, 420, 420] },
     { "type": "screen", "seconds": 3, "recording": "storage", "title": "S3 local", "text": "Uploads e links assinados, sem conta", "background": "dark", "result": "success" },

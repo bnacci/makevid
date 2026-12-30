@@ -13,9 +13,10 @@ Everything someone needs to film and edit the video, decided and written down.
 1. Find out what the product does, for whom, and where the video will be posted. Take it from the request, and from pages, files and pictures the user shares. Ask only what is missing and would change the video, in one message.
 2. Write the message in one sentence: what the viewer should know or do afterwards. A scene that does not serve it goes out.
 3. Choose format and length: vertical, 15 to 30 s, for Reels, TikTok, Shorts and Stories; square or vertical, 15 to 30 s, for a feed; horizontal, 30 to 60 s, for YouTube, a site or a pitch.
-4. Write the scenes: a hook with the viewer's problem in 2 to 4 short lines (2.5 to 3.5 s), the name and what it is (2.5 to 3 s), 3 to 6 proofs on the real screen (2.5 to 4 s each), and a closing with one action and the address (4 to 6 s).
-5. For each proof, say what to film: where the screen starts, the one to four actions, what changes, and where the picture ends.
-6. Deliver in the form that serves the user:
+4. Propose two or three directions that differ in idea, each with its opening, its movement and its sound, recommend one, and let the user choose. Skip this if they gave the direction or asked you to decide.
+5. Write the scenes for that direction: an opening that only this subject could have (2 to 4 s), the name and what it is (2.5 to 3 s), 3 to 6 proofs on the real screen (2.5 to 4 s each), and a closing with one action and the address (4 to 6 s).
+6. For each proof, say what to film: where the screen starts, the one to four actions, what changes, and where the picture ends.
+7. Deliver in the form that serves the user:
    - someone will edit it: an [editing spec](references/editing-spec.md);
    - it will be made with makevid: a `video.json`, following [its format](references/video-json.md);
    - it has speech, or is watched without sound: [captions](references/captions.md).
@@ -31,7 +32,7 @@ Everything someone needs to film and edit the video, decided and written down.
 - The lengths add up to the total promised.
 - Every scene can be filmed with what exists today; what you could not check is marked "to confirm".
 - Footage that is missing is listed, with its file name.
-- The hook would not fit any other product.
+- The opening would not fit any other product.
 
 ## Recording and rendering
 

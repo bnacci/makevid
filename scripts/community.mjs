@@ -8,7 +8,7 @@ import {fileURLToPath} from "node:url";
 import {crc32} from "node:zlib";
 import spawn from "cross-spawn";
 import * as z from "zod/v4";
-import {Video} from "../src/spec.js";
+import {BACKDROPS, Video} from "../src/spec.js";
 
 const root = fileURLToPath(new URL("..", import.meta.url));
 export const FOLDER = "plugins/makevid-community", MAX_TEXT = 500 * 1024, MAX_FILE = 256 * 1024;
@@ -42,18 +42,18 @@ export const cleanPng = data => Buffer.concat([PNG, ...[...chunks(data)].filter(
 /** The format of video.json for who writes it by hand, from the schema that validates it. */
 export function reference() {
   // Only make sense after a recording, or are filled in by the server.
-  const skip = new Set(["recording", "camera", "shots", "clicks", "focus", "font", "mono", "$schema"]), common = ["seconds", "voice", "background", "color"], schema = z.toJSONSchema(Video, {io: "input"});
+  const skip = new Set(["recording", "camera", "shots", "clicks", "focus", "font", "mono", "$schema"]), common = ["seconds", "voice", "leave", "sounds", "backdrop", "background", "color"], schema = z.toJSONSchema(Video, {io: "input"});
   const kind = p => {
     if (p.anyOf) return p.anyOf.every(o => o.const !== undefined) ? p.anyOf.map(o => o.const).join(", ") : kind(p.anyOf[0]);
     if (p.enum) return p.enum.join(", ");
     if (p.type === "object") return `object: ${Object.entries(p.properties).map(([k, v]) => `\`${k}\` (${kind(v)}${v.description ? `; ${v.description[0].toLowerCase()}${v.description.slice(1)}` : ""})`).join(", ")}`;
     if (p.type === "array") return `list of ${p.minItems ?? 0} to ${p.maxItems}: ${kind(p.items)}`;
-    if (p.type === "string") return p.pattern ? "colour" : p.maxLength ? `text, up to ${p.maxLength} characters` : "file in the project";
+    if (p.type === "string") return p.pattern?.includes("animations") ? BACKDROPS.join(", ") : p.pattern ? "colour" : p.maxLength ? `text, up to ${p.maxLength} characters` : "file in the project";
     if (p.minimum > -1e9 && p.maximum < 1e9) return `${p.minimum} to ${p.maximum}`;
     return {integer: "whole number", number: "number", boolean: "true or false"}[p.type];
   };
   const table = o => ["| Field | Value | What it is |", "| --- | --- | --- |", ...Object.entries(o.properties).filter(([k]) => !skip.has(k) && !["type", "theme", "music", "scenes"].includes(k) && !(o.properties.type && common.includes(k)))
-    .map(([k, p]) => `| \`${k}\`${o.required?.includes(k) ? " (required)" : ""} | ${p.pattern?.includes("accent") ? "accent, dark, light, alert or a colour" : kind(p)}${p.default !== undefined ? `. Default ${p.default}` : ""} | ${p.description ?? ""} |`)].join("\n");
+    .map(([k, p]) => `| \`${k}\`${o.required?.includes(k) ? " (required)" : ""} | ${p.pattern?.startsWith("^(?:accent") ? "accent, dark, light, alert or a colour" : kind(p)}${p.default !== undefined ? `. Default ${p.default}` : ""} | ${p.description ?? ""} |`)].join("\n");
   const {theme, music, scenes} = schema.properties;
   return `<!-- Generated from src/spec.js by scripts/sync.mjs. -->
 # video.json
@@ -74,11 +74,11 @@ ${table(music)}
 
 ## scenes
 
-A list of ${scenes.minItems} to ${scenes.maxItems}. Each one has a \`type\`, and can have these (\`words\`, only the first two):
+A list of ${scenes.minItems} to ${scenes.maxItems}. Each one has a \`type\`, and can have these (\`words\`, only the first four):
 
 ${table({properties: Object.fromEntries(common.map(k => [k, scenes.items.oneOf[0].properties[k]]))})}
 
-${scenes.items.oneOf.map(s => `### ${s.properties.type.const}\n\n${s.description}.\n\n${table(s)}`).join("\n\n")}
+${scenes.items.oneOf.filter(s => s.properties.type.const !== "animation").map(s => `### ${s.properties.type.const}\n\n${s.description}.\n\n${table(s)}`).join("\n\n")}
 
 ## Example
 

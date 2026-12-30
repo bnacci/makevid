@@ -50,7 +50,8 @@ makevid agents --json
 | `makevid guide [topic]` | How to make a video with only a terminal, for agents without the MCP server |
 | `makevid schema` | The JSON Schema of `video.json` |
 | `makevid new <project> [template]` | Starts a video from a template. Without one, says which there are |
-| `makevid speak <project> [scene "text"]` | Narrates a scene with a voice of your computer. Without a scene, lists the voices. `--voice` chooses one |
+| `makevid animation <project> <name> [backdrop]` | Moments of `animations/<name>.js`, on one image; with `backdrop`, behind a title |
+| `makevid listen <project> <what…>` | Samples to hear, in `out/`: styles, as `lofi` or `drive:0.8` (energy) or `drive:0.8:5` (seed), and effects, as `pop` |
 | `makevid brand <project> <address>` | Colours, fonts and logo of a website, as JSON with a `theme` ready to use |
 | `makevid check <project> [--json]` | What is wrong, how to fix it, and how long the render takes |
 | `makevid preferences [add "…"\|remove <number>]` | What you want in every video |

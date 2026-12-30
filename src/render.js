@@ -3,7 +3,7 @@ import {copyFileSync, existsSync, mkdirSync, mkdtempSync, readFileSync, readdirS
 import {availableParallelism, tmpdir} from "node:os";
 import {basename, dirname, join} from "node:path";
 import {fileURLToPath, pathToFileURL} from "node:url";
-import {load, recordings, Theme} from "./spec.js";
+import {load, recordings, Theme, Video} from "./spec.js";
 import {learn} from "./estimate.js";
 import {chosen, family} from "./style.js";
 import {subtitles} from "./captions.js";
@@ -15,18 +15,24 @@ import {ffmpeg, launchBrowser, probe} from "./tools.js";
 export const ENGINE = fileURLToPath(new URL("../engine", import.meta.url));
 
 /** The timeline of a project, with every file it names checked. */
-export async function plan(dir) {
-  const video = load(dir), clips = {}, picked = chosen(dir), changed = [];
+export async function plan(dir, video = load(dir)) {
+  const clips = {}, picked = chosen(dir), changed = [];
   for (const key of ["font", "mono"]) if (video.theme[key]) {
     try { video.theme[key] = await family(dir, video.theme[key]); } catch (error) { throw new Error(`theme.${key}: ${error.message}`); }
   }
   for (const [key, value] of Object.entries(picked)) if (video.theme[key] !== undefined && JSON.stringify(video.theme[key]).toLowerCase() !== JSON.stringify(value).toLowerCase()) changed.push([key, value]);
   // What the user chose fills in what the script leaves out.
   video.theme = Theme.parse({...picked, ...video.theme});
-  for (const [i, s] of video.scenes.entries()) for (const file of [s.image, s.clip, s.before?.image, s.after?.image].filter(Boolean)) {
+  for (const [i, s] of video.scenes.entries()) for (const file of [s.image, s.clip, s.before?.image, s.after?.image, ...(s.images ?? [])].filter(Boolean)) {
     if (!existsSync(join(dir, file))) throw new Error(`scenes[${i}] (${s.type}): ${file} does not exist in the project`);
     clips[file] ??= await size(join(dir, file));
   }
+  const animations = {};
+  for (const file of [video.theme.backdrop, ...video.scenes.flatMap(s => [s.backdrop, s.file])].filter(f => /^animations\//.test(f ?? ""))) {
+    if (!existsSync(join(dir, file))) throw new Error(`${file} does not exist in the project. Write it with the animation tool, or by hand: makevid guide motion`);
+    animations[file] ??= readFileSync(join(dir, file), "utf8");
+  }
+  for (const [i, s] of video.scenes.entries()) for (const x of s.sounds ?? []) if (x.file && !existsSync(join(dir, x.file))) throw new Error(`scenes[${i}] (${s.type}): ${x.file} does not exist in the project`);
   const voices = {};
   await Promise.all(video.scenes.map(async ({voice}, i) => {
     if (!voice) return;
@@ -41,7 +47,7 @@ export async function plan(dir) {
   }));
   for (const key of ["logo", "font", "mono", "pointer"]) for (const file of [video.theme[key] ?? []].flat().map(f => f.file ?? f)) if (!existsSync(join(dir, file))) throw new Error(`theme.${key}: ${file} does not exist in the project`);
   if (video.music.file && !existsSync(join(dir, video.music.file))) throw new Error(`music.file: ${video.music.file} does not exist in the project`);
-  const timeline = build(video, recordings(dir), clips, voices);
+  const timeline = {...build(video, recordings(dir), clips, voices), animations};
   for (const s of timeline.scenes) for (const image of s.source?.images ?? []) if (!existsSync(join(dir, image))) throw new Error(`${image} is missing: record "${s.recording}" again`);
   for (const [key, value] of changed) timeline.problems.push({severity: "warning", code: "not-the-users", path: `theme.${key}`, message: `theme.${key} is not what the user chose (${JSON.stringify(value)})`, suggestion: "Leave it out to use theirs; if they changed their mind, use set_style", edits: [{path: `theme.${key}`}]});
   return {video, timeline};
@@ -57,6 +63,9 @@ async function size(file) {
   return found;
 }
 
+// Pages that draw may run code that came with a project: they never reach the network.
+const OFFLINE = ["--host-resolver-rules=MAP * ~NOTFOUND", "--no-proxy-server"];
+
 async function draw(dir, timeline, times, work, {progress = () => {}, signal, quality = 95} = {}) {
   for (const s of timeline.scenes) if (s.clip) {
     // Only the part that will be seen becomes images.
@@ -70,7 +79,7 @@ async function draw(dir, timeline, times, work, {progress = () => {}, signal, qu
   // The page lives in the engine; <base> makes the project's paths work in it.
   const url = pathToFileURL(existsSync(custom) ? custom : join(ENGINE, "stage.html"));
   url.search = new URLSearchParams({engine: pathToFileURL(ENGINE).href, frames: pathToFileURL(work).href}).toString();
-  const browser = await launchBrowser({args: ["--allow-file-access-from-files"]});
+  const browser = await launchBrowser({args: ["--allow-file-access-from-files", ...OFFLINE]});
   const stop = () => browser.close().catch(() => {});
   signal?.addEventListener("abort", stop, {once: true});
   try {
@@ -110,11 +119,11 @@ async function inWorkFolder(job) {
 }
 
 /** One image with several moments, left to right, top to bottom. */
-export const sheet = (dir, times, file = join(dir, "out", "preview.jpg")) => inWorkFolder(async work => {
-  const {timeline} = await plan(dir);
+export const sheet = (dir, times, file = join(dir, "out", "preview.jpg"), video, signal) => inWorkFolder(async work => {
+  const {timeline} = await plan(dir, video);
   times = (times?.length ? times : moments(timeline)).filter(t => t >= 0 && t <= timeline.seconds).slice(0, 24);
   if (!times.length) throw new Error(`The video goes from 0 to ${timeline.seconds} s`);
-  await draw(dir, timeline, times, work, {quality: 90});
+  await draw(dir, timeline, times, work, {quality: 90, signal});
   const wide = timeline.format === "horizontal", most = wide ? 3 : timeline.format === "square" ? 4 : 6;
   const columns = Math.min(most, times.length);
   mkdirSync(dirname(file), {recursive: true});
@@ -135,13 +144,35 @@ export const still = (dir, time, file) => inWorkFolder(async work => {
 export async function soundtrack(dir, timeline, music) {
   const {seconds} = timeline, said = timeline.scenes.filter(s => s.voice);
   const [own, ...sounds] = await Promise.all([music.file && decode(join(dir, music.file), {seconds, loop: true}), ...said.map(s => decode(join(dir, s.voice.file)))]);
+  const samples = Object.fromEntries(await Promise.all([...new Set(timeline.events.map(e => e.file).filter(Boolean))].map(async f => [f, await decode(join(dir, f), {seconds: 30})])));
   let bed;
   if (own) {
-    const effects = music.effects !== false && synthesize(timeline, {...music, style: "none"}), length = Math.round(seconds * RATE);
+    const effects = (music.effects !== false || timeline.events.some(e => e.type === "sound")) && synthesize(timeline, {...music, style: "none", samples}), length = Math.round(seconds * RATE);
     if (!own[0].length) throw new Error(`music.file: ${music.file} has no sound`);
     bed = own.map((ch, c) => Float32Array.from({length}, (_, i) => Math.max(-0.9, Math.min(0.9, (ch[i] ?? 0) * (effects ? 0.8 : 1) + (effects ? effects[c][i] * 0.5 : 0))) * Math.min(1, (length - i) / RATE)));
-  } else bed = synthesize(timeline, music);
+  } else bed = synthesize(timeline, {...music, samples});
   return said.length ? narrate(bed, said.map((s, i) => ({...s.voice, sound: sounds[i]}))) : bed;
+}
+
+/** Samples of the soundtrack, one file per version, to choose by ear. */
+export const hear = (dir, versions) => inWorkFolder(async work => {
+  const files = [], script = versions.length && load(dir);
+  for (const [i, version] of versions.entries()) {
+    const video = Video.parse({...structuredClone(script), music: {...script.music, file: undefined, ...version}}), {timeline} = await plan(dir, video);
+    files.push(await audio(await soundtrack(dir, timeline, video.music), join(work, "a.wav"), join(dir, "out", `music-${i + 1}-${video.music.style ?? "drive"}.m4a`)));
+  }
+  return files;
+});
+/** Effects one after the other, every 1.8 s. */
+export const hearSounds = (dir, names) => inWorkFolder(async work => {
+  const seconds = names.length * 1.8 + 0.5, events = names.map((name, i) => ({at: i * 1.8 + 0.05, type: "sound", name, volume: 0.6}));
+  return audio(synthesize({seconds, beat: 0.5, scenes: [], events}, {style: "none"}), join(work, "a.wav"), join(dir, "out", "sounds.m4a"));
+});
+async function audio(samples, wav, file) {
+  mkdirSync(dirname(file), {recursive: true});
+  writeWav(wav, samples);
+  await ffmpeg(["-loglevel", "error", "-i", wav, "-c:a", "aac", "-b:a", "160k", file]);
+  return file;
 }
 
 export const render = (dir, {file, progress = () => {}, signal} = {}) => inWorkFolder(async work => {

@@ -2,20 +2,24 @@
 
 You open the user's real product, record it, write a short script (`video.json`) and render an MP4. makevid does the camera, the pointer, the timing, the animation and the music. You do the thinking: what to show, in what order, in which words.
 
-`guide` has two more topics: `direction`, on choosing what to show and how, before recording; and `review`, on checking the preview. If you have a makevid skill that fits the request, follow it too.
+There is no standard video. The opening, the animations, the transitions and the soundtrack are decided for this subject and this request, with the user. If your plan would fit another product by changing the name, it is not ready.
+
+`guide` has more topics. Read `direction` before recording; `motion` and `sound` before writing the script; `review` before rendering. If you have a makevid skill that fits the request, follow it too.
 
 Talk to the user, and write the video, in the user's language unless they ask for another.
 
 ## The steps
 
-1. **Understand the request.** "Make a video of my site" is enough to start. Do not ask a list of questions: open the product, look, and choose. Ask only what you cannot find out, such as which address, or a login. Defaults: vertical, about 25 to 30 s.
-2. **`open`** the product. If a program is missing, makevid asks the user before installing it. When the answer you get contains that question, pass it on in their language, wait, and only after a yes call `setup` with `user_agreed: true`. Never install these programs in another way.
+1. **Understand the request.** What it is for, for whom, where it goes and how it should feel. Much of it is in what the user said and in the product. "Make a video of my site" is enough to start: open it, look, and bring ideas instead of a questionnaire. Ask first only what stops you, such as the address or a login.
+2. **`open`** the product, if there is one to film. If a program is missing, makevid asks the user before installing it. When the answer you get contains that question, pass it on in their language, wait, and only after a yes call `setup` with `user_agreed: true`. Never install these programs in another way.
 3. **Explore** with `look`, `act` and, for sites, `brand`. If the user gave colours, fonts or a logo, `set_style` first: theirs win over the site's. Read the headings, visit the main pages, try the main feature. Find out what it does, for whom, and what changes on screen when it works.
-4. **Write the script** in your head: hook, 3 to 6 screens, closing (see below).
-5. **Record** each screen scene with `record` start, a few `act`, `record` stop. Look at the states it returns.
-6. **`save_video`**, then **`preview`**. A warning brings its fix, ready for `edit_video`; apply it, or keep what is on purpose. Fix what is wrong with `edit_video` and preview again until nothing on the list below is wrong.
-7. **`render`**. `preview` said about how long it takes: tell the user before starting. Then `render_status` until it is done. Tell the user where the file is, what each scene shows, and that you cannot hear the music, so they should listen before posting. Offer changes.
-8. **`preferences`**, only if the user said something that holds for every video ("I never want typing"): `remember` it, and tell them. What is only about this product stays in the project.
+4. **Agree on a direction.** Propose two or three that are really different, in a few lines each, say which one you would follow and why, and wait. `direction` says how. The user can mix them, or say "you choose". Skip it only if they already gave the direction, or asked you to decide everything.
+5. **Write the script** in your head, from that direction (see below).
+6. **Record** each screen scene with `record` start, a few `act`, `record` stop. Look at the states it returns. Write with `animation` what cannot be filmed.
+7. **`save_video`**, with the idea in `direction`, then **`preview`**. A warning brings its fix, ready for `edit_video`; apply it, or keep what is on purpose. Fix what is wrong with `edit_video` and preview again until nothing on the list below is wrong.
+8. **Show it and let them choose the sound.** Give them the preview and two or three samples from `listen`, with your suggestion. One message, one wait.
+9. **`render`**. `preview` said about how long it takes: tell the user before starting. Then `render_status` until it is done. Tell the user where the file is, what each scene shows, and that you cannot hear it, so they should listen before posting. Offer changes.
+10. **`preferences`**, only if the user said something that holds for every video ("I never want typing"): `remember` it, and tell them. What is only about this product stays in the project.
 
 When the user asks for a change ("shorter", "our blue and Poppins",  "start with the price", "horizontal", "calmer music"), use `get_video` if you need it, `edit_video`, `preview`, `render`. Record again only if the screens must change.
 
@@ -54,24 +58,30 @@ If the project's source is at hand, starting it on `localhost` with sample data 
 
 ## The script
 
-| Part | Scene | Seconds | What it does |
-| --- | --- | --- | --- |
-| Hook | `hook` | 2.5 to 3.5 | The viewer's problem or question, in 2 to 4 short lines. Not the product's name. `highlight` a line that hurts |
-| Reveal | `logo` | 2.5 to 3 | Name, and one line that says what it is. `badge` for a version |
-| Proof | 3 to 6 `screen` | 2.5 to 4 each | One idea each: a title of one or two words and one line of support |
-| Contrast | `compare` | 3 to 5 | Two pictures of the same screen, or two true numbers. The strongest proof when something improved |
-| Points | `list` | 3 to 6 | Two to six short items that enter one by one: steps, what is included. Not a replacement for showing it |
-| Trust | `quote` | 4 to 6 | Real words of a real person, that the user gave or that are public on the site. Never written by you |
-| Rhythm | `words` | 0.5 per word | Three short words that sum it up. Optional |
-| Closing | `end` | 4 to 6 | What to do now, and the address, still long enough to read |
+Start from the direction, and take from here the parts that serve it. None is mandatory, and there is no fixed order.
 
-- Let one screen answer the hook. "The webhook failed. Now what?" is answered by the scene where it is sent again.
+| Scene | Good for | Seconds |
+| --- | --- | --- |
+| `animation` | What a camera cannot show: a process, a feeling, a number, a metaphor. You draw it: topic `motion` | 2.5 to 6 |
+| `screen` | One idea on the real product: a title of one or two words and one line of support | 2.5 to 4 |
+| `image` | A photo of the place, the product, the people | 2 to 4 |
+| `hook` | Two to four short lines: a question, a problem, a surprise. `highlight` one of them | 2 to 3.5 |
+| `text` | One statement. Something that cannot be shown | 2 to 3 |
+| `logo` | The name, and one line that says what it is. `badge` for a version | 2.5 to 3 |
+| `compare` | Two pictures of the same place, or two true numbers. The strongest proof when something improved | 3 to 5 |
+| `list` | Two to six short items that enter one by one: steps, what is included | 3 to 6 |
+| `quote` | Real words of a real person, that the user gave or that are public on the site. Never written by you | 4 to 6 |
+| `words` | Short words, one at a time | 0.5 per word |
+| `end` | What to do now, and the address, still long enough to read | 4 to 6 |
+
+Ways to open, among others: the result already on screen, and then how it was done; an animation of the subject; a photo and silence; a number; a client's sentence; the product in the middle of an action; a question. Choose the one that only this video could have.
+
+- What the opening promises, a later scene delivers.
 - Titles are verbs or things: "Search", "Share", "On your phone". The support line says the benefit and must be true of what is on screen.
 - `template` has a structure for launches, before and after, tutorials, profiles, testimonials and tips. Use it when the request is one of these, and change what does not suit the product.
 - For Reels, TikTok or Shorts, `safe: "reels"`: nothing falls under their buttons and caption.
 - No superlatives, invented numbers or testimonials. No store badge, "available now" or price unless you saw that it is so.
-- `text` scenes are for something that cannot be shown. One at most, usually.
-- This is a starting point. If the user wants something else (a tutorial, only screens, no hook, a 10 s teaser, a 16:9 video for a site), change the parts.
+- Without other instructions: vertical, 25 to 30 s.
 
 ## Look
 
@@ -80,26 +90,15 @@ If the project's source is at hand, starting it on `localhost` with sample data 
 - **Fonts.** Without a choice from the user, the product's own font is a good idea if `brand` shows one that Google Fonts has: `set_style` with its name. A brand's paid font needs the user's file. Preview after a change: a wide font breaks lines elsewhere.
 - `theme.logo`: the candidate that reads well on the `dark` background. Prefer SVG. Without one, leave it out: the name alone works.
 - `background` alternates between scenes; the cut opens in the colour of the next one, so neighbours should differ. If the app is dark, a light or accent background makes it stand out, and the reverse.
-- `backdrop: "code"` with real `snippets` suits developer tools; `shapes` suits everything else.
+- `backdrop`, `motion`, `transition` and `depth` come from the direction: topic `motion`. An animation of yours can be the backdrop.
 - `pointer` can be the product's mascot instead of the arrow.
-- `music.style`: `drive` for tools and technology, `bright` for consumer products, `calm` for health, finance or luxury, `lofi` for tutorials and everyday content, `piano` for people and stories. `energy`, from 0 to 1, is how much happens: "more excitement" is a higher one. `seed` changes the tune. Music by others only if the user has the right to it.
+- `music` and `sounds` are chosen with the user, by ear: topic `sound`.
 
 ## Voice and captions
 
 Both are the user's choice. **Never add either without being asked.** You may suggest them once, in one sentence, when you show the first preview, with your honest opinion on whether they would help this video: "It works in silence. A voice would help to explain the second step; do you want narration, captions, both or neither?" If they do not answer that, go on without.
 
-If they want a voice, you take care of it:
-
-1. Write what it says, scene by scene: one short sentence each, in the words of who speaks, not a reading of the titles. About 2.5 words per second. Show it to the user if they care about the words.
-2. Make the audio, in this order:
-   - a recording of the user, if they offer one;
-   - a text-to-speech tool that you already have, or a service the user already uses: make the files, then `add_file`;
-   - `speak`, with the computer's own voices: free and private, but simple, and on Linux robotic. Say so;
-   - if none is good enough, look for one, and propose it: name, price, what it installs and that the text goes to it. Wait for a yes before installing, creating an account or paying. Never imitate a real person's voice without their permission.
-3. One file per scene, in `voice: {"file", "text"}`, with `text` exactly as it is said. `speak` does this by itself. Leave `seconds` out: the scene lasts as long as the voice. The music goes down while it speaks.
-4. You cannot hear it. Ask the user to listen to it, names and numbers above all, before posting.
-
-If they want captions, set `captions: "highlight"`, which marks the word being said, or `"plain"`. They follow the pauses of the voice, so they are close but not exact to the millisecond; with an `.srt` in `voice.captions` they are. Captions need a voice: without one, the titles already say it.
+**makevid does not generate voices.** If they want one, look for it in what you and the user already have (your own tools, MCP servers, connectors, plugins), and if there is none, look for an MCP server or plugin that does it. Tell the user which, what it costs and that it receives the text, and use it only after a yes. The topic `sound` has the steps.
 
 ## video.json
 
@@ -110,18 +109,19 @@ If they want captions, set `captions: "highlight"`, which marks the word being s
   "title": "Acme Notes",
   "language": "en",
   "format": "vertical",
-  "theme": { "accent": "#2F6BFF", "dark": "#0E1220", "light": "#F4F6FB", "logo": "assets/logo-1.svg" },
-  "music": { "style": "bright", "seed": 3 },
+  "direction": "A messy desk that puts itself in order. Starts scattered and quiet, ends aligned. Warm, no hurry",
+  "theme": { "accent": "#2F6BFF", "dark": "#0E1220", "light": "#F4F6FB", "logo": "assets/logo-1.svg", "backdrop": "none", "motion": "fade", "transition": "slide", "depth": 0.4 },
+  "music": { "style": "lofi", "energy": 0.4, "seed": 3, "cuts": "page" },
   "scenes": [
-    { "type": "hook", "seconds": 3, "lines": ["Where did", "I write", "that down?"] },
-    { "type": "logo", "seconds": 3, "name": "Acme Notes", "text": "Every note, one search away" },
+    { "type": "animation", "file": "animations/papers.js", "seconds": 4, "data": { "notes": ["dentist", "gift for Ana", "rent"] }, "sounds": [{ "at": 2.5, "sound": "page", "volume": 0.4 }] },
     { "type": "screen", "recording": "search", "title": "Search", "text": "Finds words inside pictures too", "background": "accent", "result": "success" },
     { "type": "screen", "recording": "share", "title": "Share", "text": "A link, and it is done", "background": "light" },
-    { "type": "words", "words": ["Write.", "Find.", "Share."] },
     { "type": "end", "seconds": 5, "title": "Try it free", "text": "Works in your browser", "button": "acme.example" }
   ]
 }
 ```
+
+It is an example of the format, not a video to copy.
 
 Lengths are rounded to the beat, so cuts and music meet. Camera and clicks come from the recording. To correct them, in this order:
 
@@ -138,10 +138,11 @@ Lengths are rounded to the beat, so cuts and music meet. Camera and clicks come 
 - Is there anything private, an unfinished load, a cookie banner?
 - Is any text cut, or too close to the edge? Instagram covers about 250 px at the top and 340 px at the bottom of a vertical video: titles are placed to avoid that, the closing should too.
 - Do neighbouring scenes have different backgrounds?
+- Does it look like the direction that was agreed, or like any other video?
 - Would someone who has never seen the product understand it without sound?
 
 `preview` with one or a few `times` shows a doubtful moment in detail.
 
 ## Going further
 
-With access to the files, `makevid eject <project>` copies the page that draws the video to the project as `stage.html`; from then on that copy is used. `window.setup(timeline)` prepares it and `window.render(t)` draws second `t`. It must depend on `t` alone: frames are drawn out of order by several pages, so no timers, CSS transitions, `Date` or `Math.random`.
+`animation` is enough for almost everything. For more, with access to the files, `makevid eject <project>` copies the page that draws the video to the project as `stage.html`; from then on that copy is used. `window.setup(timeline)` prepares it and `window.render(t)` draws second `t`. It must depend on `t` alone: frames are drawn out of order by several pages, so no timers, CSS transitions, `Date` or `Math.random`.

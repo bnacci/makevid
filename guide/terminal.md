@@ -2,21 +2,24 @@
 
 For agents that run commands and do not have makevid's MCP tools. With the MCP server (`makevid install` connects it), you can also open the product, click and record it; from the terminal you use pictures and clips that you or the user already have.
 
-`makevid guide video` explains the script and what makes it good; its tool names are the MCP ones. `makevid guide direction` helps to choose what to show, and `makevid guide review` to check it.
+`makevid guide video` explains the script and what makes it good; its tool names are the MCP ones. `makevid guide direction` helps to choose what to show and to agree on it with the user, `makevid guide motion` to make the animations, `makevid guide sound` with music, effects and voice, and `makevid guide review` to check it.
 
 ## The steps
 
 1. **Folder.** `~/makevid/acme/`, with a `video.json` and an `assets/` folder. Commands take `acme`, or the path of a folder that has a `video.json`.
 2. **Identity.** `makevid brand acme acme.example` prints JSON: `theme` is ready to copy, and the logo candidates are saved in `assets/`. Look at `logosImage` before choosing one. It suggests only what is clear on the page; `fonts` has the names it uses.
 3. **Pictures.** Put real screenshots or screen recordings of the product in `assets/`. Never draw a fake interface, and let nothing private appear.
-4. **Script.** `makevid new acme tutorial` starts one for a purpose; `makevid new` says which there are. Or write `video.json` yourself. `makevid schema` prints every field; unknown ones are refused.
-5. **`makevid check acme --json`.** See below. Repeat until `problems` is empty, or what is left is on purpose.
-6. **`makevid preview acme`** draws the important moments on one image, in seconds, without rendering. It prints the path: open the image and look. Is all text readable, whole and not covered? `makevid preview acme 4.5` shows one moment, larger.
-7. **`makevid render acme`.** `check` said about how long it takes: tell the user first. It prints the path of the MP4. You cannot hear the music, so ask them to listen before posting.
+4. **Direction.** Propose two or three different ideas to the user, with how each one opens, moves and sounds, and wait for the choice.
+5. **Animations.** Write the ones that the idea asks for, in `animations/<name>.js`, and look at each with `makevid animation acme <name>`.
+6. **Script.** `makevid new acme tutorial` starts one for a purpose; `makevid new` says which there are. Or write `video.json` yourself. `makevid schema` prints every field; unknown ones are refused.
+7. **`makevid check acme --json`.** See below. Repeat until `problems` is empty, or what is left is on purpose.
+8. **`makevid preview acme`** draws the important moments on one image, in seconds, without rendering. It prints the path: open the image and look. Is all text readable, whole and not covered? `makevid preview acme 4.5` shows one moment, larger.
+9. **Sound.** `makevid listen acme lofi:0.4 piano` makes samples of the soundtrack; give the user the paths, with your suggestion, and let them choose.
+10. **`makevid render acme`.** `check` said about how long it takes: tell the user first. It prints the path of the MP4. You cannot hear the music, so ask them to listen before posting.
 
 If a program is missing, ask the user before running `makevid setup --yes`: it downloads it.
 
-Voice and captions are only for a user who asks for them; you may suggest them once. "Voice and captions", in `makevid guide video`, says how to get a voice. With the computer's own, `makevid speak acme 2 "What scene 2 says"` makes the file and puts it in the scene.
+Voice and captions are only for a user who asks for them; you may suggest them once. makevid does not generate voices: `makevid guide sound` says how to find a tool that does, and to ask before using it.
 
 ## A script
 
@@ -25,11 +28,11 @@ Voice and captions are only for a user who asks for them; you may suggest them o
   "$schema": "https://raw.githubusercontent.com/bnacci/makevid/main/schema/video.schema.json",
   "language": "en",
   "format": "vertical",
-  "theme": { "accent": "#2F6BFF", "dark": "#0E1220", "light": "#F4F6FB", "font": "Montserrat", "logo": "assets/logo-1.svg" },
+  "direction": "A messy desk that puts itself in order. Warm, no hurry",
+  "theme": { "accent": "#2F6BFF", "dark": "#0E1220", "light": "#F4F6FB", "font": "Montserrat", "logo": "assets/logo-1.svg", "backdrop": "none", "motion": "fade", "transition": "slide" },
   "music": { "style": "bright", "seed": 3 },
   "scenes": [
-    { "type": "hook", "lines": ["Where did", "I write", "that down?"] },
-    { "type": "logo", "name": "Acme Notes", "text": "Every note, one search away" },
+    { "type": "image", "image": "assets/desk.jpg", "title": "Monday" },
     { "type": "screen", "image": "assets/search.png", "title": "Search", "text": "Finds words inside pictures too", "background": "accent" },
     { "type": "screen", "clip": "assets/share.mp4", "from": 2, "title": "Share", "text": "A link, and it is done", "background": "light" },
     { "type": "end", "seconds": 5, "title": "Try it free", "button": "acme.example" }
@@ -38,6 +41,7 @@ Voice and captions are only for a user who asks for them; you may suggest them o
 ```
 
 - `font` and `mono` take the name of a Google Fonts family, downloaded once and kept in `assets/`, or a file such as `assets/Acme.woff2`.
+- It is an example of the format, not a video to copy.
 - `seconds` is optional: without it, a scene lasts what its content needs. Lengths are rounded to the beat of the music.
 
 ## What `check` answers

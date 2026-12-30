@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import {existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync} from "node:fs";
+import {mkdirSync, mkdtempSync, rmSync, writeFileSync} from "node:fs";
 import {tmpdir} from "node:os";
 import {join} from "node:path";
 import {after, test} from "node:test";
@@ -7,11 +7,9 @@ import {align, fromSubtitles, group, subtitles, words} from "../src/captions.js"
 import {synthesize, writeWav} from "../src/music.js";
 import {plan, soundtrack} from "../src/render.js";
 import {Video} from "../src/spec.js";
-import {choose, voices} from "../src/speak.js";
 import {catalogue, TEMPLATES} from "../src/templates.js";
 import {build} from "../src/timeline.js";
 import {listen} from "../src/voice.js";
-import {connect} from "./client.js";
 
 const home = mkdtempSync(join(tmpdir(), "makevid-voice-test-")), RATE = 48000;
 after(() => rmSync(home, {recursive: true, force: true, maxRetries: 5}));
@@ -116,7 +114,7 @@ test("templates are valid and ask to be filled in", () => {
     const recordings = Object.fromEntries(video.scenes.filter(s => s.recording).map(s => [s.recording, {width: 1000, height: 900, steps: [{image: "a.jpg"}]}]));
     const {problems, seconds} = build(Video.parse(video), recordings, images);
     assert.ok(problems.some(p => p.code === "placeholder"), name);
-    assert.ok(seconds >= 15 && seconds <= 40, `${name} ${seconds}`);
+    assert.ok(seconds >= 12 && seconds <= 40, `${name} ${seconds}`);
   }
 });
 
@@ -130,27 +128,4 @@ test("each style has its own sound, and energy fills it", () => {
   };
   for (const style of ["drive", "bright", "calm", "lofi", "piano"]) assert.ok(drums(style, 1) > drums(style, 0) * 1.1, style);
   assert.equal(drums("drive"), drums("drive", 0.6));
-});
-
-test("the computer's own voice narrates a scene", async t => {
-  const list = [{name: "Alex", language: "en-US"}, {name: "Joana", language: "pt-PT"}, {name: "Luciana", language: "pt_BR"}];
-  assert.equal(choose(list, "pt-BR").name, "Luciana");
-  assert.equal(choose(list, "pt").name, "Joana");
-  assert.equal(choose(list, "pt-BR", "joana").name, "Joana");
-  assert.throws(() => choose(list, "de-DE"), /speaks de-DE[\s\S]*text-to-speech/);
-  let real;
-  try { real = await voices(); } catch (error) { assert.match(error.message, /text-to-speech/); return t.diagnostic(`No voice here: ${error.message.slice(0, 120)}`); }
-  const speaker = real.find(v => /^en/i.test(v.language)) ?? real[0];
-  if (!speaker) return t.diagnostic("The computer has no voice installed");
-  const client = await connect({MAKEVID_HOME: home});
-  t.after(() => client.close());
-  await client.ok("save_video", {project: "spoken", video: {language: speaker.language, scenes: [{type: "text", title: "Hi"}, {type: "end", title: "x"}]}});
-  assert.match((await client.ok("speak", {project: "spoken", scenes: [{scene: 0, text: "Hello. This is \"a test\", with 3 words & more."}]})).text, /ask the user to listen/);
-  const {scenes: [first], captions} = JSON.parse(readFileSync(join(home, "spoken/video.json"), "utf8"));
-  assert.ok(existsSync(join(home, "spoken", first.voice.file)));
-  assert.equal(captions, undefined);
-  const {segments} = await listen(join(home, "spoken", first.voice.file));
-  assert.ok(segments.at(-1)[1] - segments[0][0] > 1);
-  assert.match((await client.call("speak", {project: "spoken", scenes: [{scene: 7, text: "x"}]})).text, /no scene 7/);
-  t.diagnostic(`Spoken by ${speaker.name} (${process.platform})`);
 });

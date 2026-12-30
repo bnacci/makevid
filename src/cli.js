@@ -24,9 +24,9 @@ const HELP = `makevid: promo videos of your website or app, made by your AI agen
   makevid brand <project> <address>  colours, fonts and logo of a website, as JSON
   makevid new <project> [template]   starts a video.json; without a template, says
                                      which ones there are
-  makevid speak <project> [scene "text"] [--voice name]
-                                     narrates a scene with a voice of this
-                                     computer; without a scene, lists the voices
+  makevid animation <project> <name> shows moments of animations/<name>.js
+  makevid listen <project> <what…>   samples to hear: styles, as lofi or
+                                     drive:0.8, and effects, as pop
   makevid preferences [add|remove]   what you want in every video
   makevid check <project> [--json]   what is wrong and how to fix it, and how long
                                      the render takes
@@ -67,7 +67,7 @@ try {
     console.log(`ffmpeg:  ${report.ffmpeg ?? report.ffmpegProblem ?? "missing"}\nbrowser: ${report.browser ?? report.browserProblem ?? "missing"}`);
     if (!report.ffmpeg || !report.browser) process.exitCode = 1;
   } else if (command === "guide") {
-    const files = {terminal: "guide/terminal.md", video: "guide.md", direction: "guide/direction.md", review: "guide/review.md"}, topic = name ?? "terminal";
+    const files = {terminal: "guide/terminal.md", video: "guide.md", direction: "guide/direction.md", motion: "guide/motion.md", sound: "guide/sound.md", review: "guide/review.md"}, topic = name ?? "terminal";
     if (!Object.hasOwn(files, topic)) throw new Error(`guide knows ${Object.keys(files).join(", ")}; not ${topic}`);
     console.log(readFileSync(new URL(`../${files[topic]}`, import.meta.url), "utf8").trimEnd() + (await import("./preferences.js")).reminder());
   } else if (command === "schema") console.log(JSON.stringify((await import("./spec.js")).jsonSchema(), null, 2));
@@ -87,21 +87,19 @@ try {
       save(dir, TEMPLATES[value].video);
       console.log(`${path}\n\n${brief(value)}`);
     }
-  } else if (command === "speak") {
-    const {speak, voices} = await import("./speak.js"), {load, projectDir, save} = await import("./spec.js"), rest = process.argv.slice(3), v = rest.indexOf("--voice"), [voice] = v < 0 ? [] : rest.splice(v, 2).slice(1);
-    const [project, scene, ...said] = rest;
-    if (!project) throw new Error('Use: makevid speak <project> <scene> "What to say"');
-    const dir = existsSync(join(resolve(project), "video.json")) ? resolve(project) : projectDir(project), {language = "en"} = load(dir);
-    if (scene === undefined) for (const x of await voices()) console.log(`${x.language}\t${x.name}`);
-    else {
-      const video = JSON.parse(readFileSync(join(dir, "video.json"), "utf8")), words = said.join(" ").trim();
-      if (!/^\d+$/.test(scene) || !video.scenes[scene]) throw new Error(`There is no scene ${scene}; they go from 0 to ${video.scenes.length - 1}`);
-      if (!words) throw new Error("Say what the voice should read");
-      const file = `assets/voice-${scene}-${Date.now().toString(36)}.wav`, used = await speak(words, join(dir, file), {language, voice});
-      video.scenes[scene].voice = {file, text: words};
-      save(dir, video);
-      console.log(`${join(dir, file)}\nVoice: ${used.name} (${used.language}), now in scene ${scene}. Listen to it; for a better one, put the file of another program in voice.file`);
-    }
+  } else if (command === "animation") {
+    if (!name || !value) throw new Error("Use: makevid animation <project> <name>, for the file animations/<name>.js; add backdrop to see it behind a title");
+    const {inspect, sketch} = await import("./animation.js"), {projectDir} = await import("./spec.js"), dir = /[\\/]/.test(name) || existsSync(join(resolve(name), "video.json")) ? resolve(name) : projectDir(name), file = `animations/${value.replace(/^animations[\\/]|\.js$/g, "")}.js`;
+    if (!existsSync(join(dir, file))) throw new Error(`${join(dir, file)} does not exist: write it first. makevid guide motion says how`);
+    inspect(readFileSync(join(dir, file), "utf8"));
+    const {data, images, background} = existsSync(join(dir, "video.json")) ? JSON.parse(readFileSync(join(dir, "video.json"), "utf8")).scenes?.find(s => s.file === file) ?? {} : {};
+    console.log((await sketch(dir, file, {as: process.argv[5] === "backdrop" ? "backdrop" : "scene", data, images, background})).file);
+  } else if (command === "listen") {
+    const {hear, hearSounds} = await import("./render.js"), {projectDir, SOUNDS} = await import("./spec.js"), wanted = process.argv.slice(4);
+    if (!name || !wanted.length) throw new Error(`Use: makevid listen <project> lofi drive:0.8, or names of effects: ${SOUNDS.join(", ")}`);
+    const dir = existsSync(join(resolve(name), "video.json")) ? resolve(name) : projectDir(name), sounds = wanted.filter(w => SOUNDS.includes(w)), styles = wanted.filter(w => !SOUNDS.includes(w)).map(w => { const [style, energy, seed] = w.split(":"); return {style, ...(energy && {energy: Number(energy)}), ...(seed && {seed: Number(seed)})}; });
+    for (const f of await hear(dir, styles)) console.log(f);
+    if (sounds.length) console.log(await hearSounds(dir, sounds));
   } else if (command === "brand") {
     if (!name || !value) throw new Error("Use: makevid brand <project> <address>");
     const {projectDir} = await import("./spec.js"), {openWeb} = await import("./drivers/web.js");

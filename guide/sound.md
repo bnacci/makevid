@@ -1,0 +1,70 @@
+# Sound: music, effects and voice
+
+You cannot hear. So you propose with reasons, and the user chooses by ear: `listen` makes samples in seconds, without rendering. Do it once the script stands, and before the render.
+
+## Choosing the music with the user
+
+1. Take the feeling from the direction that was agreed, not from habit.
+2. Offer two or three that are really different, in words that anyone understands: "warm and slow, like a late afternoon" or "tight and electronic, with weight". Not "lofi, 0.3".
+3. `listen` with those `versions`, give the paths, say which one you would use and why, and wait for the answer. From a terminal: `makevid listen <project> lofi:0.3 drive:0.8`.
+
+If they said "you choose", choose, and say what you chose.
+
+| `style` | Feels | Suits |
+| --- | --- | --- |
+| `drive` | Electronic, tense, forward | Technology, launches, sport |
+| `bright` | Light, plucked, optimistic | Shops, food, consumer apps, education |
+| `calm` | Wide, slow | Health, finance, luxury, architecture |
+| `lofi` | Warm, dusty, close | Tutorials, routine, study, small businesses |
+| `piano` | Human, spacious | People, stories, causes, memories |
+| `none` | Only the effects, or silence | When a voice or a real sound carries it |
+
+- `energy`, from 0 to 1, is how much happens. `bpm` is how fast, and also how fast the cuts can be. `seed` is another tune.
+- A song of the user goes in `music.file`, only if they have the right to it. Set `bpm` to the song's, so that the cuts fall on it. The apps' own libraries of songs are added there, when posting: in that case, suggest `style: "none"`.
+- Do not repeat the style and seed of the last video.
+
+## Effects
+
+The automatic ones follow what is seen: clicks, keys, cuts, entrances, `result`. `music.cuts` changes the sound of the cuts: `whoosh`, `swish`, `pop`, `hit`, `tick` or `none`. `effects: false` turns them off.
+
+The rest you place, in the `sounds` of a scene: `{"at": 1.2, "sound": "ding", "volume": 0.6}`. `at` counts from the start of the scene.
+
+| Kind | `sound` | For |
+| --- | --- | --- |
+| Movement | `whoosh`, `swish`, `page`, `drop` | Something crosses, turns, falls |
+| Contact | `pop`, `bubble`, `click`, `tick`, `typing`, `shutter` | Something appears, is touched, is counted, is photographed |
+| Weight | `hit`, `boom`, `heartbeat` | The word that matters; a pause full of tension |
+| Expectation | `riser`, `swell` | The 1.5 s before a reveal. Place it so that it ends there |
+| Answer | `ding`, `chime`, `sparkle`, `coin`, `notify`, `success`, `error` | It worked, it arrived, it was paid, it went wrong |
+| Texture | `glitch` | Something breaks, or is digital on purpose |
+
+A real sound of the subject is better than all of these: the shop's door, the coffee machine, the engine. Ask if they have it, and use `file` instead of `sound`.
+
+- Every effect belongs to something that is seen at that moment. If you cannot say what, remove it.
+- One or two per scene, most scenes none. One strong moment in the video: `riser` before, `boom` or `chime` on it.
+- Calm videos ask for `tick`, `page`, `swell` and volumes under 0.4. Serious subjects do without `coin`, `sparkle` and `pop`.
+- `listen` with `sounds` lets the user hear them one by one. Offer it when effects matter to them.
+
+## Voice
+
+**makevid does not generate voices.** It takes audio files and does the rest: the scene lasts as long as the voice, the music goes down under it, and list items enter when they are said.
+
+Voice is the user's choice. **Never add it without being asked.** You may suggest it once, when you show the first preview, with your honest opinion on whether it would help this video. No answer means no.
+
+If they want it:
+
+1. **Write what it says**, scene by scene: one short sentence each, about 2.5 words per second, in the words of who speaks, not a reading of the titles. Show it to them.
+2. **Find who speaks**, in this order:
+   - the user's own recording, if they offer one;
+   - what you can already do: a voice tool of your own, and the MCP servers, connectors, plugins and skills that the user has. Look through all of them, by what they do and not only by name;
+   - if there is none, look for an MCP server or plugin that does it, in the official registries and in the makers' own pages.
+3. **Ask before using it**, in one message: which tool, whose it is, what it costs, that it will receive the text, which voice you suggest, and what would have to be installed. This holds too for one they already have, because it may spend their credits. Use, install, sign up or pay only after a clear yes. If they say no, go on without a voice, or offer that they record it: a phone in a quiet room is enough.
+4. **Make one short sample first**, a single scene, for them to approve the voice. Then the others, one file per scene.
+5. `add_file` each one, and `voice: {"file", "text"}` in its scene, with `text` exactly as it is said. Leave `seconds` out.
+6. Ask them to listen to it, names and numbers above all.
+
+Do not use the computer's built-in voices as a way out: they sound robotic. Never imitate a real person's voice without their permission.
+
+## Captions
+
+Also the user's choice, and also **never without being asked**. `captions: "highlight"` marks the word being said; `"plain"` does not. They follow the pauses of the voice, so they are close but not exact to the millisecond; with an `.srt` in `voice.captions`, which many voice tools give, they are. They need a voice: without one, the titles already say it.

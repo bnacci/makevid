@@ -23,7 +23,7 @@ makevid is a local server over stdio:
 
 | Tool | What it does |
 | --- | --- |
-| `guide` | How to make a good video. Topics: `video`, `direction`, `review` |
+| `guide` | How to make a good video. Topics: `video`, `direction`, `motion`, `sound`, `review` |
 | `setup` | Checks the programs, and installs what the user allows |
 | `open`, `look`, `act`, `close` | Open the product and use it |
 | `record` | Keeps states, clicks and scrolls of what `act` does |
@@ -31,7 +31,8 @@ makevid is a local server over stdio:
 | `save_video`, `edit_video`, `get_video` | The script |
 | `preview` | Moments of the video on one image, what could be better with the edits for it, and how long the render takes |
 | `template` | Structures for common videos, to fill in |
-| `speak` | Narration with a voice of the computer, only if the user wants it |
+| `animation` | Keeps an animation that the agent wrote, and shows moments of it |
+| `listen` | Samples of the soundtrack and of effects, for the user to choose |
 | `preferences` | What the user wants in every video |
 | `render`, `render_status`, `render_cancel` | The MP4 |
 

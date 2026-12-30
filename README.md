@@ -18,9 +18,9 @@ Then, in Claude Code, Codex, Cursor, Gemini CLI or [another agent](#connect-your
 
 > Create a promotional video of my website, acme.example.
 
-makevid is an [MCP](https://modelcontextprotocol.io) server. Through it, the agent you already use (Claude, Codex, Cursor and others) opens your real product, uses it, records the screens, writes a script and renders a video with moving camera, 3D frames, titles and original music, cut on the beat. Then you ask for changes in your own words.
+makevid is an [MCP](https://modelcontextprotocol.io) server. Through it, the agent you already use (Claude, Codex, Cursor and others) opens your real product, uses it, records the screens, writes a script and renders a video with moving camera, animations made for the subject, titles and original music, cut on the beat. Then you ask for changes in your own words.
 
-![Moments of a video made with makevid: a typed question, the logo, product screens and the closing](https://raw.githubusercontent.com/bnacci/makevid/main/examples/locdev/preview.jpg)
+![Moments of a video made with makevid for a developer tool](https://raw.githubusercontent.com/bnacci/makevid/main/examples/locdev/preview.jpg)
 
 - **Your real screens.** Websites, web apps, `localhost`, Electron, Android, iOS simulator and desktop windows, or a recording you already have.
 - **No editing.** Camera, pointer, timing and sound effects are worked out from what was recorded.
@@ -30,7 +30,7 @@ makevid is an [MCP](https://modelcontextprotocol.io) server. Through it, the age
 
 ## Contents
 
-[Install](#install) · [Connect your agent](#connect-your-agent) · [Your first video](#your-first-video) · [What you can ask](#what-you-can-ask) · [Your colours, fonts and logo](#your-colours-fonts-and-logo) · [What can be filmed](#what-can-be-filmed) · [Logins and privacy](#logins-and-privacy) · [Where things are](#where-things-are) · [video.json](#videojson) · [Commands](#commands) · [Tools](#tools) · [Settings](#settings) · [Problems](#problems)
+[Install](#install) · [Connect your agent](#connect-your-agent) · [Your first video](#your-first-video) · [What you can ask](#what-you-can-ask) · [Your colours, fonts and logo](#your-colours-fonts-and-logo) · [Each video, its own idea](#each-video-its-own-idea) · [Voice and captions](#voice-and-captions) · [What can be filmed](#what-can-be-filmed) · [Logins and privacy](#logins-and-privacy) · [Where things are](#where-things-are) · [video.json](#videojson) · [Commands](#commands) · [Tools](#tools) · [Settings](#settings) · [Problems](#problems)
 
 ## Install
 
@@ -130,6 +130,8 @@ Changes, after the first version:
 - "The text of the second scene is too small, get closer."
 - "Change the last line to *Free until March*."
 - "Now a horizontal one for YouTube, and one in Spanish."
+- "Show me three ideas before you start." "I like the second, but opening like the first."
+- "Make an animation of coffee being poured for the opening." "Let me hear two kinds of music."
 - "Another tune." "Lofi music, with less energy." "No music, only the sounds."
 
 And other kinds of video. There is a [skill](docs/skills.md) for each, which the agent picks by itself:
@@ -160,15 +162,22 @@ Your choice is kept in the project, applies to the video that exists and to the 
 
 **For every video**, not only this one, say so: "from now on, calm music and no typing". The agent keeps it in `~/makevid/preferences.md` and reads it before the next video. The file is yours to read and edit.
 
+## Each video, its own idea
+
+There is no standard makevid video. The agent looks at the subject, proposes two or three directions (how each one opens, moves and sounds), and you choose, mix or ask for something else. If you would rather not, say "you choose".
+
+- **Animations** are written for your video: deliveries drawing their routes, a circle that breathes, receipts that sort themselves. Ask for what you imagine: "steam rising behind the titles". There are also ready-made backdrops, title entrances and transitions, for what is not the centre of attention.
+- **Sound** is chosen by you, by ear: the agent makes samples before rendering. There are five styles of music, with more or less energy, and 23 effects to place where something happens. Or use files of yours.
+
 ## Voice and captions
 
 A video has music and sounds. Voice and captions are only added **if you ask**; the agent may suggest them once.
 
-- "Add a narration": the agent writes it and gets the voice. It can use a text-to-speech tool that it has, propose one, or use your computer's own voices, which are free and private but simple. On Linux that needs `espeak-ng`, and sounds robotic.
+- "Add a narration": makevid does not generate voices. The agent looks for a tool that does, first among the MCP servers, connectors and plugins that you have, and asks you before using or installing it. It writes the text, and makevid puts the voice in the video.
 - "Use my voice: ~/voice/1.m4a, 2.m4a and 3.m4a": one file per scene.
 - "Add captions": they follow the pauses of the voice. For exact ones, give an `.srt`.
 
-The scene lasts as long as the voice, and the music goes down while it speaks. A service outside your computer receives the text it reads, and the agent must ask you before using a new one.
+The scene lasts as long as the voice, and the music goes down while it speaks. The tool that makes the voice receives the text it reads.
 
 ## What can be filmed
 
@@ -243,16 +252,21 @@ You do not need to touch this file: the agent writes it. But it is plain JSON, a
 | `bpm`, `fps` | 70 to 160, default 120 (84 for `lofi`, 92 for `piano`) · 24, 25, 30 (default) or 60. Scenes are rounded to the beat |
 | `theme.accent`, `dark`, `light`, `alert` | Colours, as `#2F6BFF`, `#26f`, `rgb(…)` or `hsl(…)` |
 | `theme.logo`, `font`, `mono`, `pointer` | Files in the project. `font` and `mono` also take the name of a Google Fonts family, such as `"Montserrat"`, downloaded once, or one file per weight: `[{ "file": "assets/a.woff2", "weight": 700 }]`. `pointer` replaces the arrow, for instance with a mascot |
-| `theme.backdrop` | `code` (shows `theme.snippets`), `shapes` or `none` |
-| `theme.transition` | `square`, `circle`, `slide` or `cut` |
+| `direction` | The idea of the video, in a line or two |
+| `theme.backdrop` | `none`, `glow`, `grid`, `dots`, `waves`, `particles`, `rays`, `rings`, `streaks`, `grain`, `confetti`, `shapes`, `code` (shows `theme.snippets`), or an animation such as `animations/steam.js` |
+| `theme.motion` | How titles come in: `rise`, `fade`, `slide`, `stamp` or `wave` |
+| `theme.transition` | `cut`, `fade`, `square`, `circle`, `slide`, `bars` or `curtain` |
+| `theme.depth` | From 0, flat screens, to 1, turning in 3D |
 | `music.style` | `drive`, `bright`, `calm`, `lofi`, `piano` or `none` |
 | `music.energy` | From 0, almost no drums, to 1, everything |
 | `music.seed` | Any whole number: another tune in the same style |
-| `music.file`, `effects` | Your own audio file (you must have the right to use it) · `false` turns the sound effects off |
+| `music.cuts` | Sound of the change of scene: `whoosh`, `swish`, `pop`, `hit`, `tick` or `none` |
+| `music.file`, `effects` | Your own audio file (you must have the right to use it) · `false` turns the automatic sound effects off |
 
 | Scene | What it is | Fields |
 | --- | --- | --- |
-| `hook` | Text typed by a cursor | `lines`, `highlight` |
+| `animation` | An animation written for this video | `file`, `data`, `images`, `title`, `text` |
+| `hook` | Short lines that come in one by one | `lines`, `highlight`, `effect` (`typed` is a cursor writing) |
 | `logo` | The logo and the name | `name`, `badge`, `text` |
 | `screen` | A recording, picture or clip in a frame | `title`, `text`, one of `recording`, `image`, `clip`; `device`, `result`, `focus`, `zoom`, `from`, `speed`, `camera`, `shots`, `clicks` |
 | `image` | A full-screen picture | `image`, `title`, `text` |
@@ -263,7 +277,7 @@ You do not need to touch this file: the agent writes it. But it is plain JSON, a
 | `words` | One word per beat | `words`, `backgrounds` |
 | `end` | Call to action and address | `title`, `text`, `button` |
 
-Every scene takes `seconds` and `voice` (`{"file": "assets/voice.wav", "text": "What it says"}`), and all but `words` take `background`: `accent`, `dark`, `light`, `alert` or any colour, and `color` for the text. [`guide.md`](guide.md), which the agent reads, explains how to use them well. [`examples/locdev`](examples/locdev) is a complete project.
+Every scene takes `seconds`, `voice` (`{"file": "assets/voice.wav", "text": "What it says"}`), `sounds` (`[{"at": 1.2, "sound": "ding"}]`, or with a `file`) and `leave`, its own transition. All but `words` take `backdrop` and `background`: `accent`, `dark`, `light`, `alert` or any colour, and `color` for the text. [`guide.md`](guide.md), which the agent reads, explains how to use them well. [`examples/locdev`](examples/locdev) is a complete project.
 
 **To change the animation itself**, `makevid eject <project>` copies the page that draws the video to the project as `stage.html`. That video then uses your copy.
 
@@ -280,7 +294,8 @@ Every scene takes `seconds` and `voice` (`{"file": "assets/voice.wav", "text": "
 | `makevid guide [topic]` | How to make a video with only a terminal, for agents without the MCP server |
 | `makevid schema` | The JSON Schema of `video.json` |
 | `makevid new <project> [template]` | Starts a video from a template. Without one, says which there are |
-| `makevid speak <project> [scene "text"]` | Narrates a scene with a voice of your computer. Without a scene, lists the voices. `--voice` chooses one |
+| `makevid animation <project> <name>` | Moments of `animations/<name>.js`, on one image |
+| `makevid listen <project> <what…>` | Samples to hear: styles, as `lofi` or `drive:0.8`, and effects, as `pop` |
 | `makevid brand <project> <address>` | Colours, fonts and logo of a website, as JSON with a `theme` ready to use |
 | `makevid check <project> [--json]` | What is wrong, how to fix it, and how long the render takes |
 | `makevid preferences [add "…"\|remove <number>]` | What you want in every video |
@@ -301,7 +316,7 @@ makevid render makevid/examples/locdev
 
 ## Tools
 
-What the agent gets: `guide` (how to make a good video), `setup`, `open`, `look`, `act`, `record`, `close`, `brand` (name, colours, fonts and logo of a site), `set_style`, `add_file`, `template`, `save_video`, `edit_video`, `speak` (narration), `get_video`, `preview`, `render`, `render_status`, `preferences` and `render_cancel`. There is also a `make-video` prompt, for clients that list prompts.
+What the agent gets: `guide` (how to make a good video), `setup`, `open`, `look`, `act`, `record`, `close`, `brand` (name, colours, fonts and logo of a site), `set_style`, `add_file`, `template`, `animation` (keeps one that the agent wrote, and shows it), `listen` (samples of music and effects), `save_video`, `edit_video`, `get_video`, `preview`, `render`, `render_status`, `preferences` and `render_cancel`. There is also a `make-video` prompt, for clients that list prompts.
 
 ## Settings
 

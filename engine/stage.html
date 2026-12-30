@@ -32,7 +32,7 @@ body{overflow:hidden;position:relative;font-family:Text,"Text fallback",system-u
 #caption span{border-radius:.22em;padding:.02em .14em .06em;margin:0 -.08em}
 #dot{width:96px;height:96px;border-radius:50%;border:5px solid #fff}
 </style><body>
-<div id="bg" class="fill"></div><div id="photo" class="fill"><img alt=""><div id="shade" class="fill"></div></div><div id="code" class="fill mono"></div><div id="shapes" class="fill"></div>
+<div id="bg" class="fill"></div><canvas id="paint" class="abs"></canvas><div id="photo" class="fill"><img alt=""><div id="shade" class="fill"></div></div><div id="code" class="fill mono"></div><div id="shapes" class="fill"></div>
 <div id="stage3d" class="fill"><div id="device" class="abs"><canvas></canvas></div></div>
 <div id="heads"></div><div id="bodies"></div>
 <div id="mid" class="abs"><div id="hook" class="abs mono"></div><img id="logo" class="abs" alt=""><div id="texts"></div><div id="cursor" class="abs"></div></div>
@@ -49,6 +49,12 @@ const spring=(t,f=2.6,d=7)=>t<=0?0:1-Math.exp(-d*t)*Math.cos(2*Math.PI*f*t*.55);
 const rnd=i=>{const x=Math.sin(i*127.1+3.7)*43758.5453;return x-Math.floor(x)};
 const at=(list,u)=>{let i=0;while(i<list.length-1&&list[i+1][0]<=u)i++;return i};
 const letters=s=>esc(s).split(" ").map(w=>`<span class="w">${[...w.matchAll(/&\w+;|./gu)].map(c=>`<span class="clip"><span class="ch">${c[0]}</span></span>`).join("")}</span>`).join(" ");
+const enter=(el,t,step=.035,how=T.motion)=>{
+  if(how==="fade"){const k=out(cl(t/.7));el.querySelectorAll(".w").forEach((w,i)=>{const q=out(cl((t-i*.07)/.6));w.style.opacity=q;w.style.filter=q<1?`blur(${(1-q)*18}px)`:""});return k}
+  if(how==="slide")return el.querySelectorAll(".w").forEach((w,i)=>{const q=out(cl((t-i*.07)/.45));w.style.transform=`translateX(${(1-q)*-140}px)`;w.style.opacity=cl((t-i*.07)/.15)});
+  if(how==="stamp")return el.querySelectorAll(".w").forEach((w,i)=>{const v=t-i*.09;w.style.transform=`scale(${mix(1.9,1,out(cl(v/.18)))})`;w.style.opacity=v>=0?1:0});
+  if(how==="wave")return el.querySelectorAll(".ch").forEach((c,i)=>{const v=t-i*step;c.parentElement.style.overflow="visible";c.style.opacity=v>0?1:0;c.style.transform=`translateY(${(1-spring(v,2.6,7))*70+Math.sin(t*3+i*.6)*3}px) rotate(${(1-spring(v,2.2,7))*-24}deg)`});
+  rise(el,t,step)};
 const rise=(el,t,step=.035)=>el.querySelectorAll(".ch").forEach((c,i)=>{c.style.transform=`translateY(${(1-out(cl((t-i*step)/.42)))*130}%) rotate(${(1-out(cl((t-i*step)/.5)))*14}deg)`});
 const show=(el,on)=>{el.style.display=on?"":"none";return on};
 /** The largest size at which el fits, at most `size`; at half of it, it may wrap. */
@@ -96,6 +102,21 @@ async function quote(s){const[x,y,W,H]=area(s),colour=accentOn(s),g=body(s);
   let z=V.format==="horizontal"?92:104;for(;z>36;z-=3){q.style.fontSize=z+"px";if(all.offsetHeight<=H&&Math.max(...[...q.children].map(c=>c.offsetWidth))<=W)break}
   all.style.top=y+(H-all.offsetHeight)/2+"px";s.parts=[...all.children]}
 
+const apart=(a,b)=>{const[x,y]=[luma(a),luma(b)].sort((p,q)=>q-p);return(x+.05)/(y+.05)>1.6};
+// An animation written for the video. What would make a frame depend on the clock is not there.
+const steady=Object.create(Math,{random:{value(){throw new Error("Math.random changes from frame to frame: use s.random(number)")}}}),gone=n=>()=>{throw new Error(`${n} does not work here: use s.t or s.u`)};
+const DRAW=new Map();
+function animation(path){if(!DRAW.has(path)){const code=V.animations?.[path];if(code===undefined)throw new Error(`${path} was not read`);
+  try{DRAW.set(path,new Function("Math","Date","performance","setTimeout","setInterval","requestAnimationFrame",`${code}\n;return draw`)(steady,gone("Date"),{now:gone("performance.now")},gone("setTimeout"),gone("setInterval"),gone("requestAnimationFrame")))}catch(e){throw new Error(`${path}: ${e.message}`)}
+  if(typeof DRAW.get(path)!=="function")throw new Error(`${path} needs a function called draw(ctx, s)`)}return DRAW.get(path)}
+function paint(s,t,u,pointer){const c=$("#paint"),custom=/^animations\//.test(s.backdrop||""),ready=window.BACKDROPS[s.backdrop],own=s.type==="animation";
+  if(!show(c,custom||!!ready&&!["words","image"].includes(s.type)||own))return;
+  if(c.width!==Y.width){c.width=Y.width;c.height=Y.height}const g=c.getContext("2d");g.reset();
+  const[x,y,w,h]=area(s),bg=s.bg||T.dark,info={t,u,k:u/s.length,length:s.length,left:s.length-u,width:Y.width,height:Y.height,beat:B,fps:V.fps,area:{x,y,w,h},darkness:luma(bg)<.25,
+    colours:{bg,ink:s.ink||T.light,mark:apart(T.accent,bg)?T.accent:s.ink||T.light,accent:T.accent,dark:T.dark,light:T.light,alert:T.alert},data:s.data||{},images:s.pictures||[],pointer,random:i=>rnd(i),clamp:cl,mix,seg,ease:{in:inn,out,inOut:io},spring,fonts:{text:'Text, "Text fallback"',mono:'Mono, "Mono fallback"'}};
+  const run=(f,name)=>{g.save();try{const r=f(g,info);if(r?.then)throw new Error("draw cannot be async")}catch(e){throw new Error(`${name} at ${u.toFixed(2)} s of scenes[${s.index}]: ${e.message}`)}g.restore();g.globalAlpha=1};
+  if(custom)run(animation(s.backdrop),s.backdrop);else if(ready)run(ready,s.backdrop);if(own)run(animation(s.file),s.file)}
+
 window.setup=async v=>{V=v;T=v.theme;Y=v.layout;B=v.beat;S=v.scenes;DIAG=Math.hypot(Y.width,Y.height);
   document.documentElement.lang=v.language||"";
   document.body.style.cssText=`width:${Y.width}px;height:${Y.height}px;background:${T.dark}`;$("#mid").style.transform=`translateX(${Y.shift||0}px) scale(${Y.mid})`;
@@ -106,6 +127,7 @@ window.setup=async v=>{V=v;T=v.theme;Y=v.layout;B=v.beat;S=v.scenes;DIAG=Math.hy
     return list.map((x,i)=>font(name,encodeURI(x.file),`${i?Math.floor((list[i-1].weight+x.weight)/2)+1:1} ${list[i+1]?Math.floor((x.weight+list[i+1].weight)/2):1000}`))};
   await Promise.all([...(T.font?own("Text",T.font):[font("Text",base+"/fonts/instrument-sans.woff2","400 700")]),font("Text fallback",base+"/fonts/instrument-sans.woff2","400 700"),
     ...(T.mono?own("Mono",T.mono):[font("Mono",base+"/fonts/jetbrains-mono.woff2","100 800")]),font("Mono fallback",base+"/fonts/jetbrains-mono.woff2","100 800")]);
+  await new Promise((ok,no)=>{const e=document.createElement("script");e.src=base+"/backdrops.js";e.onload=ok;e.onerror=()=>no(new Error("backdrops.js is missing"));document.head.append(e)});
   if(T.logo){$("#logo").src=T.logo;await $("#logo").decode()}
   if(T.pointer){const p=make(`<img alt="" style="width:170px;transform:translate(-50%,-50%)">`,$("#pointer"));p.src=T.pointer;await p.decode()}
   else $("#pointer").innerHTML=`<svg width="100" height="100" viewBox="0 0 24 24"><path d="M2 1.5v18.2l5-4.6 3.1 7.1 3.6-1.6-3.1-7h6.9z" fill="#fff" stroke="#111" stroke-width="1.5" stroke-linejoin="round"/></svg>`;
@@ -114,13 +136,14 @@ window.setup=async v=>{V=v;T=v.theme;Y=v.layout;B=v.beat;S=v.scenes;DIAG=Math.hy
   $("#code").style.color=T.accent;
   $("#shapes").innerHTML=Array.from({length:16},()=>`<div class="abs"></div>`).join("");
   for(const s of S){
-    if(["screen","text","image","compare","list"].includes(s.type)&&(s.title||s.text)){const solo=s.type==="text",[hx,hy,hw]=Y.head;
+    if(["screen","text","image","compare","list","animation"].includes(s.type)&&(s.title||s.text)){const solo=s.type==="text",[hx,hy,hw]=Y.head;
       const h=s.head=make(`<div class="abs head" style="color:${s.type==="image"?"#fff":s.ink}"><h1>${s.title?letters(s.title):""}</h1>${s.text?`<p>${esc(s.text)}</p>`:""}</div>`,$("#heads"));
       const side=V.format==="horizontal"&&!solo&&s.type!=="image",w=side?hw:Y.width-hx-(solo&&!Y.shift?hx:Y.right);h.style.width=w+"px";
       if(s.title)fit(h.children[0],w,Y.title*(solo?1.05:1),solo?4:2);if(s.text)h.querySelector("p").style.fontSize=Y.text*(solo?1.15:1)+"px";
       h.style.left=hx+"px";h.style.top=(solo||side?(Y.height-h.offsetHeight)/2:hy||80)+"px";s.bottom=h.offsetTop+h.offsetHeight}
     if(s.type==="screen"){s.bottom??=0;s.place=place(s);await Promise.all(s.source.images.map(picture))}
     if(s.type==="image")await picture(s.image);
+    if(s.images)s.pictures=await Promise.all(s.images.map(picture));
     if(s.type==="compare")await compare(s);if(s.type==="list")list(s);if(s.type==="quote")await quote(s);
     if(s.type==="logo"||s.type==="end"){const g=s.group=make(`<div class="fill" style="color:${s.ink}"></div>`,$("#texts")),end=s.type==="end";
       const has=!!T.logo;let y=has?(end?800:950):700;const name=end?s.title:s.name;
@@ -129,7 +152,9 @@ window.setup=async v=>{V=v;T=v.theme;Y=v.layout;B=v.beat;S=v.scenes;DIAG=Math.hy
       if(s.text){const e=s.text_=make(`<div class="abs c" style="left:80px;width:920px;font-size:56px;line-height:1.22;font-weight:540;letter-spacing:-.02em;top:${y}px">${esc(s.text)}</div>`,g);y+=e.offsetHeight+64}
       if(s.button){const fill=s.bg===T.accent?s.ink:T.accent,ink=luma(fill)>.45?"#111111":"#ffffff";const e=s.button_=make(`<div class="abs c" style="top:${y}px;display:grid;place-items:center"><div id="button" class="mono" style="background:${fill};color:${ink};font-size:84px">${esc(s.button)}</div></div>`,g);
         const b=e.firstElementChild;for(let z=84;b.offsetWidth>940&&z>26;z-=2)b.style.fontSize=z+"px"}}
-    if(s.type==="hook"){const longest=Math.max(...s.lines.map(l=>[...l].length));s.size=Math.min(158,920/(longest*.55));s.top=960-s.lines.length*s.size*.62}
+    if(s.type==="hook"&&s.effect!=="typed"){const g=s.group=make(`<div class="fill" style="color:${s.ink}"></div>`,$("#texts"));s.rows_=s.lines.map((l,i)=>make(`<div class="abs" style="left:80px;white-space:nowrap;line-height:1.08;letter-spacing:-.05em;transform-origin:0 50%${i===s.highlight?`;color:${luma(s.bg)<.25?"#FF5A4F":T.alert}`:""}">${letters(l)}</div>`,g));
+      let z=200;for(;z>50;z-=4){s.rows_.forEach(r=>r.style.fontSize=z+"px");if(s.rows_.every(r=>r.offsetWidth<=920))break}s.rows_.forEach((r,i)=>r.style.top=960-s.lines.length*z*.57+i*z*1.14+"px")}
+    else if(s.type==="hook"){const longest=Math.max(...s.lines.map(l=>[...l].length));s.size=Math.min(158,920/(longest*.55));s.top=960-s.lines.length*s.size*.62}
     if(s.type==="words")s.sizes=s.words.map(w=>{const e=make(`<div class="abs" style="letter-spacing:-.06em;line-height:.95;text-align:center;visibility:hidden">${w.split(" ").map(x=>`<span class="w">${esc(x)}</span>`).join("<br>")}</div>`,document.body);
       const most=Math.min(300,Y.height*.24);let z=most;do{e.style.fontSize=z+"px";z-=4}while(z>30&&e.offsetWidth>Y.width*(Y.shift?.7:.84));e.remove();return z+4});
   }};
@@ -142,14 +167,16 @@ window.render=async t=>{
   $("#bg").style.background=colour;const screen=s.type==="screen",[px,py]=origin(s,u);
 
   // Backdrop: code lit around the pointer on dark scenes, drifting squares on the others
-  const dark=luma(colour)<.25,quiet=["words","image"].includes(s.type),coded=T.backdrop==="code"&&dark&&!quiet&&s.type!=="hook",c=$("#code");
+  const dark=luma(colour)<.25,quiet=["words","image"].includes(s.type),coded=s.backdrop==="code"&&dark&&!quiet&&s.type!=="hook",c=$("#code");
   if(show(c,coded)){const r=screen?470:mix(0,820,out(seg(u,0,.7)));c.style.opacity=.55;c.style.webkitMaskImage=`radial-gradient(circle ${Math.max(r,1)}px at ${px}px ${screen?py:Y.height*.45}px,#000 0,#0008 45%,transparent)`}
-  if(show($("#shapes"),T.backdrop!=="none"&&!coded&&!quiet&&s.type!=="hook"))[...$("#shapes").children].forEach((e,i)=>{const z=30+rnd(i)*110,sp=60+rnd(i+20)*150,H=Y.height+180;
+  if(show($("#shapes"),["code","shapes"].includes(s.backdrop)&&!coded&&!quiet&&s.type!=="hook"))[...$("#shapes").children].forEach((e,i)=>{const z=30+rnd(i)*110,sp=60+rnd(i+20)*150,H=Y.height+180;
     e.style.cssText=`width:${z}px;height:${z}px;left:${rnd(i+40)*Y.width-z/2}px;top:${(rnd(i+60)*H-t*sp%H+H)%H-120}px;background:${dark?T.accent:s.ink};opacity:${dark?.16:.08};transform:rotate(${t*20*(rnd(i)-.5)}deg)`});
   if(show($("#photo"),s.type==="image")){const i=$("#photo img");if(i.dataset.path!==s.image){i.src=s.image;i.dataset.path=s.image;await i.decode()}i.style.transform=`scale(${mix(1.02,1.14,u/s.length)})`;show($("#shade"),!!s.head)}
 
+  paint(s,t,u,[px,py]);
+
   // Hook: typed; then its cursor turns into the logo
-  const h=$("#hook"),cur=$("#cursor"),hook=s.type==="hook",morph=hook&&next?.type==="logo";show(h,hook);show(cur,hook);
+  const h=$("#hook"),cur=$("#cursor"),hook=s.type==="hook"&&s.effect==="typed",morph=hook&&next?.type==="logo";show(h,hook);show(cur,hook);
   if(hook){const text=s.lines.join("\n"),n=s.keys.filter(k=>k<=t+1e-6).length,left=s.length-u,off=inn(1-seg(left,.02,.38)),shown=[...text].slice(0,n).join("").split("\n"),z=s.size;
     const hit=s.highlight===undefined?-1:s.keys[[...s.lines.slice(0,s.highlight+1).join("\n")].length-1]-s.a;
     h.style.cssText=`font-size:${z}px;line-height:${z*1.24}px;top:${s.top}px;color:${s.ink}`;
@@ -162,12 +189,12 @@ window.render=async t=>{
   if(show(L,titled&&!!T.logo)){const k=spring(v,1.7,5),big=end?330:470,y=(end?590:690)+Math.sin(t*2)*8,ratio=L.naturalWidth/(L.naturalHeight||1)||1,w=Math.min(820,big*Math.max(1,Math.sqrt(ratio))),hh=Math.min(big,w/ratio);
     L.style.width=w+"px";L.style.height=hh+"px";L.style.transform=`translate(${540-w/2}px,${y-hh/2}px) scale(${Math.max(.001,mix(.25,1,k))}) rotate(${(1-k)*-90+Math.sin(t*1.6)*(ratio>2?0:2)}deg)`;L.style.opacity=cl(v/.08);
     L.style.filter=dark?`drop-shadow(0 0 ${70+20*Math.sin(t*Math.PI*2)}px ${T.accent}80)`:""}
-  for(const g of S)if(g.group&&show(g.group,g===s)){const lead=end?.35:.5;if(s.name_)rise(s.name_,u-lead,.045);
+  for(const g of S)if(g.group&&show(g.group,g===s)){const lead=end?.35:.5;if(s.rows_)s.rows_.forEach((r,i)=>{const v=u-s.enters[i];r.style.opacity=v>=0?1:0;enter(r,v,.03,s.effect);if(i===s.highlight&&v>.2&&v<.5)r.style.transform=`translateX(${Math.sin(v*90)*9}px)`;else r.style.transform=""});if(s.name_)enter(s.name_,u-lead,.045);
     if(s.badge_){const k=spring(u-lead-.5,2,6);s.badge_.style.transform=`scale(${Math.max(k,.001)}) rotate(${(1-k)*-14}deg)`}
     if(s.text_){const k=out(seg(u,lead+.6,lead+1));s.text_.style.opacity=k;s.text_.style.transform=`translateY(${(1-k)*50}px)`}
     if(s.button_){const k=spring(u-lead-.95,2,6),beat=u>2.5?Math.exp(-(u/B/2%1)*5)*.025:0;s.button_.style.transform=`translateY(${(1-k)*1300}px) scale(${1+beat})`}}
 
-  for(const g of S)if(g.head&&show(g.head,g===s)){rise(g.head,u-.06);const p=g.head.querySelector("p"),k=out(seg(u,.3,.7));if(p){p.style.opacity=k;p.style.transform=`translateX(${(1-k)*-70}px)`}}
+  for(const g of S)if(g.head&&show(g.head,g===s)){enter(g.head,u-.06);const p=g.head.querySelector("p"),k=out(seg(u,.3,.7));if(p){p.style.opacity=k;p.style.transform=`translateX(${(1-k)*-70}px)`}}
 
   // Before and after, lists and quotes
   for(const g of S)if(g.body)show(g.body,g===s);
@@ -185,7 +212,7 @@ window.render=async t=>{
   if(screen){const p=s.place,cv=D.firstElementChild,W=Math.round(p.iw*2),H=Math.round(p.ih*2),g=cv.getContext("2d");
     if(cv.width!==W||cv.height!==H){cv.width=W;cv.height=H}
     const k=spring(u,2.1,6),beat=Math.exp(-(u/B%1)*6)*.01;
-    D.style.cssText=`left:${p.x}px;top:${p.y}px;width:${p.w}px;height:${p.h}px;padding:${p.gap-4}px;border-radius:${p.radius}px;transform:translateY(${(1-k)*(Y.height-p.y+80)}px) rotateX(${(1-k)*-38+Math.sin(u*1.3)*1.8}deg) rotateY(${(1-k)*30+Math.sin(u*1.1+s.a)*5}deg) rotateZ(${(1-k)*-12+Math.sin(u*.9+s.a)*1.3}deg) scale(${1+beat})`;
+    D.style.cssText=`left:${p.x}px;top:${p.y}px;width:${p.w}px;height:${p.h}px;padding:${p.gap-4}px;border-radius:${p.radius}px;transform:translateY(${(1-k)*(Y.height-p.y+80)}px) rotateX(${((1-k)*-38+Math.sin(u*1.3)*1.8)*T.depth}deg) rotateY(${((1-k)*30+Math.sin(u*1.1+s.a)*5)*T.depth}deg) rotateZ(${((1-k)*-12+Math.sin(u*.9+s.a)*1.3)*T.depth}deg) scale(${1+beat})`;
     cv.style.cssText=`width:${p.iw}px;height:${p.ih}px;border-radius:${p.radius-p.gap}px`;
     const[cx,cy,cw]=camera(s,u),z=W/cw,bar=p.bar*2;g.imageSmoothingQuality="high";g.globalAlpha=1;g.fillStyle="#0b0b0d";g.fillRect(0,0,W,H);
     const draw=(i,a)=>{g.globalAlpha=a;g.save();g.beginPath();g.rect(0,bar,W,H-bar);g.clip();g.drawImage(i,-cx*z,bar-cy*z,s.source.width*z,s.source.height*z);g.restore();if(bar)g.drawImage(i,0,0,i.naturalWidth,1,0,0,W,bar+1);g.globalAlpha=1};
@@ -215,8 +242,11 @@ window.render=async t=>{
 
   // Transition into the next scene
   const w=$("#wipe"),d=s.type==="words"?.14:.24,k=seg(t,s.b-d,s.b),to=next&&(next.colours?.[0].bg||next.bg);
-  if(show(w,!!next&&k>0&&!morph&&T.transition!=="cut")){const r=DIAG*inn(k)*1.45;
-    if(T.transition==="slide")w.style.cssText=`width:${Y.width}px;height:${Y.height}px;background:${to};transform:translateY(${(1-io(k))*Y.height}px)`;
-    else w.style.cssText=`width:${r*2}px;height:${r*2}px;background:${to};border-radius:${T.transition==="circle"?"50%":0};transform:translate(${px-r}px,${py-r}px) rotate(${k*50}deg)`}
+  if(show(w,!!next&&k>0&&!morph&&s.leave!=="cut")){w.innerHTML="";const r=DIAG*inn(k)*1.45;
+    if(s.leave==="fade")w.style.cssText=`width:${Y.width}px;height:${Y.height}px;background:${to};opacity:${io(k)}`;
+    else if(s.leave==="bars"||s.leave==="curtain"){w.style.cssText=`width:${Y.width}px;height:${Y.height}px`;const n=s.leave==="bars"?6:2;
+      w.innerHTML=Array.from({length:n},(_,i)=>{const q=io(cl(k*1.6-(n>2?i*.1:0)));return n>2?`<div class="abs" style="background:${to};left:${i*Y.width/n-1}px;width:${Y.width/n+2}px;height:${q*100}%;${i%2?"top:auto;bottom:0":""}"></div>`:`<div class="abs" style="background:${to};width:${q*50.2}%;height:100%;${i?"left:auto;right:0":""}"></div>`}).join("")}
+    else if(s.leave==="slide")w.style.cssText=`width:${Y.width}px;height:${Y.height}px;background:${to};transform:translateY(${(1-io(k))*Y.height}px)`;
+    else w.style.cssText=`width:${r*2}px;height:${r*2}px;background:${to};border-radius:${s.leave==="circle"?"50%":0};transform:translate(${px-r}px,${py-r}px) rotate(${k*50}deg)`}
 };
 </script></body></html>

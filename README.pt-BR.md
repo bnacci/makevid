@@ -18,9 +18,9 @@ Depois, no Claude Code, Codex, Cursor, Gemini CLI ou [em outro agente](#conectar
 
 > Crie um vídeo promocional do meu site, acme.example.
 
-O makevid é um servidor [MCP](https://modelcontextprotocol.io). Com ele, o agente que você já usa (Claude, Codex, Cursor e outros) abre o seu produto de verdade, navega, grava as telas, escreve o roteiro e monta um vídeo com câmera em movimento, molduras 3D, títulos e música original, com cortes na batida. Depois você pede alterações com as suas palavras.
+O makevid é um servidor [MCP](https://modelcontextprotocol.io). Com ele, o agente que você já usa (Claude, Codex, Cursor e outros) abre o seu produto de verdade, navega, grava as telas, escreve o roteiro e monta um vídeo com câmera em movimento, animações feitas para o assunto, títulos e música original, com cortes na batida. Depois você pede alterações com as suas palavras.
 
-![Momentos de um vídeo feito com o makevid: uma pergunta digitada, o logo, telas do produto e o final](https://raw.githubusercontent.com/bnacci/makevid/main/examples/locdev/preview.jpg)
+![Momentos de um vídeo feito com o makevid para uma ferramenta de desenvolvedor](https://raw.githubusercontent.com/bnacci/makevid/main/examples/locdev/preview.jpg)
 
 - **As suas telas de verdade.** Sites, apps web, `localhost`, Electron, Android, simulador de iOS e janelas do computador, ou uma gravação que você já tem.
 - **Sem editar nada.** Câmera, ponteiro, tempos e efeitos sonoros saem do que foi gravado.
@@ -30,7 +30,7 @@ O makevid é um servidor [MCP](https://modelcontextprotocol.io). Com ele, o agen
 
 ## Conteúdo
 
-[Instalar](#instalar) · [Conectar o agente](#conectar-o-agente) · [Seu primeiro vídeo](#seu-primeiro-vídeo) · [O que dá para pedir](#o-que-dá-para-pedir) · [Suas cores, fontes e logo](#suas-cores-fontes-e-logo) · [O que dá para gravar](#o-que-dá-para-gravar) · [Login e privacidade](#login-e-privacidade) · [Onde fica cada coisa](#onde-fica-cada-coisa) · [video.json](#videojson) · [Comandos](#comandos) · [Ferramentas](#ferramentas) · [Configurações](#configurações) · [Problemas](#problemas)
+[Instalar](#instalar) · [Conectar o agente](#conectar-o-agente) · [Seu primeiro vídeo](#seu-primeiro-vídeo) · [O que dá para pedir](#o-que-dá-para-pedir) · [Suas cores, fontes e logo](#suas-cores-fontes-e-logo) · [Cada vídeo, uma ideia própria](#cada-vídeo-uma-ideia-própria) · [Voz e legendas](#voz-e-legendas) · [O que dá para gravar](#o-que-dá-para-gravar) · [Login e privacidade](#login-e-privacidade) · [Onde fica cada coisa](#onde-fica-cada-coisa) · [video.json](#videojson) · [Comandos](#comandos) · [Ferramentas](#ferramentas) · [Configurações](#configurações) · [Problemas](#problemas)
 
 ## Instalar
 
@@ -130,6 +130,8 @@ Alterações, depois da primeira versão:
 - "O texto da segunda cena está pequeno, chegue mais perto."
 - "Troque a última frase por *Grátis até março*."
 - "Agora um horizontal para o YouTube, e um em espanhol."
+- "Me mostre três ideias antes de começar." "Gostei da segunda, mas com a abertura da primeira."
+- "Faça uma animação de café sendo servido para a abertura." "Quero ouvir dois tipos de música."
 - "Outra música." "Sem música, só os sons."
 
 E outros tipos de vídeo. Há uma [skill](docs/skills.md) para cada um, que o agente escolhe sozinho:
@@ -158,15 +160,22 @@ A sua escolha fica guardada no projeto, vale para o vídeo que já existe e para
 
 **Para todos os vídeos**, não só este, diga assim: "daqui pra frente, música calma e nada de digitação". O agente guarda isso em `~/makevid/preferences.md` e lê antes do próximo vídeo. O arquivo é seu: leia e edite quando quiser.
 
+## Cada vídeo, uma ideia própria
+
+Não existe um vídeo padrão do makevid. O agente olha o assunto, propõe duas ou três direções (como cada uma abre, se move e soa), e você escolhe, mistura ou pede outra coisa. Se preferir não escolher, diga "você decide".
+
+- **As animações** são escritas para o seu vídeo: entregas desenhando as rotas, um círculo que respira, recibos que se organizam. Peça o que imaginar: "vapor subindo atrás dos títulos". Há também fundos, entradas de título e transições prontas, para o que não é o centro da atenção.
+- **O som** você escolhe ouvindo: o agente faz amostras antes de montar o vídeo. São cinco estilos de música, com mais ou menos energia, e 23 efeitos para colocar onde algo acontece. Ou use arquivos seus.
+
 ## Voz e legendas
 
 Todo vídeo tem música e sons. Voz e legenda só entram **se você pedir**; o agente pode sugerir uma vez.
 
-- "Coloque uma narração": o agente escreve e providencia a voz. Ele pode usar uma ferramenta de texto para fala que já tenha, propor uma, ou usar as vozes do seu computador, que são gratuitas e privadas, mas simples. No Linux isso precisa do `espeak-ng`, e soa robótico.
+- "Coloque uma narração": o makevid não gera voz. O agente procura uma ferramenta que gere, primeiro entre os MCPs, conectores e plugins que você já tem, e pergunta antes de usar ou instalar. Ele escreve o texto, e o makevid coloca a voz no vídeo.
 - "Use a minha voz: ~/voz/1.m4a, 2.m4a e 3.m4a": um arquivo por cena.
 - "Coloque legendas": elas seguem as pausas da voz. Para ficarem exatas, dê um `.srt`.
 
-A cena dura o tempo da voz, e a música abaixa enquanto ela fala. Um serviço fora do seu computador recebe o texto que vai ler, e o agente precisa perguntar antes de usar um novo.
+A cena dura o tempo da voz, e a música abaixa enquanto ela fala. A ferramenta que faz a voz recebe o texto que vai ler.
 
 ## O que dá para gravar
 
@@ -241,16 +250,21 @@ Você não precisa mexer neste arquivo: o agente escreve. Mas é um JSON comum, 
 | `bpm`, `fps` | 70 a 160, padrão 120 (84 no `lofi`, 92 no `piano`) · 24, 25, 30 (padrão) ou 60. As cenas são arredondadas para a batida |
 | `theme.accent`, `dark`, `light`, `alert` | Cores de destaque, escura, clara e de alerta, como `#2F6BFF`, `#26f`, `rgb(…)` ou `hsl(…)` |
 | `theme.logo`, `font`, `mono`, `pointer` | Arquivos do projeto. `font` e `mono` também aceitam o nome de uma família do Google Fonts, como `"Montserrat"`, baixada uma vez só, ou um arquivo por peso: `[{ "file": "assets/a.woff2", "weight": 700 }]`. `pointer` troca a seta, por exemplo por um mascote |
-| `theme.backdrop` | `code` (mostra os `theme.snippets`), `shapes` (formas) ou `none` |
-| `theme.transition` | `square`, `circle`, `slide` ou `cut` |
+| `direction` | A ideia do vídeo, em uma ou duas linhas |
+| `theme.backdrop` | O fundo: `none`, `glow`, `grid`, `dots`, `waves`, `particles`, `rays`, `rings`, `streaks`, `grain`, `confetti`, `shapes`, `code` (mostra os `theme.snippets`), ou uma animação, como `animations/vapor.js` |
+| `theme.motion` | Como os títulos entram: `rise`, `fade`, `slide`, `stamp` ou `wave` |
+| `theme.transition` | `cut`, `fade`, `square`, `circle`, `slide`, `bars` ou `curtain` |
+| `theme.depth` | De 0, telas planas, a 1, girando em 3D |
 | `music.style` | `drive` (intensa), `bright` (alegre), `calm` (calma), `lofi`, `piano` ou `none` |
 | `music.energy` | De 0, quase sem bateria, a 1, tudo |
 | `music.seed` | Qualquer número inteiro: outra música no mesmo estilo |
-| `music.file`, `effects` | Um áudio seu (você precisa ter o direito de usar) · `false` desliga os efeitos sonoros |
+| `music.cuts` | Som da troca de cena: `whoosh`, `swish`, `pop`, `hit`, `tick` ou `none` |
+| `music.file`, `effects` | Um áudio seu (você precisa ter o direito de usar) · `false` desliga os efeitos sonoros automáticos |
 
 | Cena | O que é | Campos |
 | --- | --- | --- |
-| `hook` | Texto digitado por um cursor | `lines`, `highlight` |
+| `animation` | Uma animação escrita para este vídeo | `file`, `data`, `images`, `title`, `text` |
+| `hook` | Linhas curtas que entram uma a uma | `lines`, `highlight`, `effect` (`typed` é um cursor digitando) |
 | `logo` | O logo e o nome | `name`, `badge`, `text` |
 | `screen` | Uma gravação, imagem ou vídeo numa moldura | `title`, `text`, um entre `recording`, `image` e `clip`; `device`, `result`, `focus`, `zoom`, `from`, `speed`, `camera`, `shots`, `clicks` |
 | `image` | Uma imagem em tela cheia | `image`, `title`, `text` |
@@ -261,7 +275,7 @@ Você não precisa mexer neste arquivo: o agente escreve. Mas é um JSON comum, 
 | `words` | Uma palavra por batida | `words`, `backgrounds` |
 | `end` | Chamada e endereço | `title`, `text`, `button` |
 
-Toda cena aceita `seconds` e `voice` (`{"file": "assets/voz.wav", "text": "O que ela diz"}`), e todas menos `words` aceitam `background`: `accent`, `dark`, `light`, `alert` ou qualquer cor, e `color` para o texto. O [`guide.md`](guide.md), que o agente lê, explica em inglês como usar bem cada uma. [`examples/locdev`](examples/locdev) é um projeto completo.
+Toda cena aceita `seconds`, `voice` (`{"file": "assets/voz.wav", "text": "O que ela diz"}`), `sounds` (`[{"at": 1.2, "sound": "ding"}]`, ou com um `file`) e `leave`, a transição dela. Todas menos `words` aceitam `backdrop` e `background`: `accent`, `dark`, `light`, `alert` ou qualquer cor, e `color` para o texto. O [`guide.md`](guide.md), que o agente lê, explica em inglês como usar bem cada uma. [`examples/locdev`](examples/locdev) é um projeto completo.
 
 **Para mudar a própria animação**, `makevid eject <projeto>` copia a página que desenha o vídeo para o projeto, como `stage.html`. Esse vídeo passa a usar a sua cópia.
 
@@ -278,7 +292,8 @@ Toda cena aceita `seconds` e `voice` (`{"file": "assets/voz.wav", "text": "O que
 | `makevid guide [tema]` | Como fazer um vídeo só pelo terminal, para agentes sem o servidor MCP (em inglês) |
 | `makevid schema` | O JSON Schema do `video.json` |
 | `makevid new <projeto> [modelo]` | Começa um vídeo por um modelo. Sem modelo, diz quais existem |
-| `makevid speak <projeto> [cena "texto"]` | Narra uma cena com uma voz do seu computador. Sem cena, lista as vozes. `--voice` escolhe uma |
+| `makevid animation <projeto> <nome>` | Momentos de `animations/<nome>.js`, em uma imagem |
+| `makevid listen <projeto> <o quê…>` | Amostras para ouvir: estilos, como `lofi` ou `drive:0.8`, e efeitos, como `pop` |
 | `makevid brand <projeto> <endereço>` | Cores, fontes e logo de um site, em JSON, com um `theme` pronto para usar |
 | `makevid check <projeto> [--json]` | O que está errado, como corrigir e quanto demora para montar o vídeo |
 | `makevid preferences [add "…"\|remove <número>]` | O que você quer em todo vídeo |
@@ -299,7 +314,7 @@ makevid render makevid/examples/locdev
 
 ## Ferramentas
 
-O que o agente recebe: `guide` (como fazer um bom vídeo), `setup`, `open`, `look`, `act`, `record`, `close`, `brand` (nome, cores, fontes e logo de um site), `set_style`, `add_file`, `template` (modelos), `save_video`, `edit_video`, `speak` (narração), `get_video`, `preview`, `render`, `render_status`, `preferences` e `render_cancel`. Há também o prompt `make-video`, para clientes que listam prompts.
+O que o agente recebe: `guide` (como fazer um bom vídeo), `setup`, `open`, `look`, `act`, `record`, `close`, `brand` (nome, cores, fontes e logo de um site), `set_style`, `add_file`, `template` (modelos), `animation` (guarda uma que o agente escreveu, e mostra), `listen` (amostras de música e efeitos), `save_video`, `edit_video`, `get_video`, `preview`, `render`, `render_status`, `preferences` e `render_cancel`. Há também o prompt `make-video`, para clientes que listam prompts.
 
 ## Configurações
 

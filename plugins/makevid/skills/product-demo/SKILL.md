@@ -29,7 +29,7 @@ The user wants to show how the product works to somebody who may buy or adopt it
 ## Preferences
 
 - `horizontal` with a window of 1280×1040 for a site, a meeting or YouTube; `vertical` for social networks.
-- 30 to 60 s. A `hook` with the problem; a plain `text` or `logo` opening for a sales meeting.
+- 30 to 60 s. Opens on the problem or on the result; a plain `text` or `logo` opening for a sales meeting.
 
 ## If something fails
 

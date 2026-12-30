@@ -15,9 +15,33 @@ Answer in one line each. What the user said comes first; the product answers the
 
 | Goes to | `format` | Length that works |
 | --- | --- | --- |
-| Reels, TikTok, Shorts, Stories | `vertical`, with `safe: "reels"` | 15 to 30 s; the hook has to work in the first 2 |
+| Reels, TikTok, Shorts, Stories | `vertical`, with `safe: "reels"` | 15 to 30 s; the first 2 have to make people stay |
 | Feed, WhatsApp | `square` or `vertical` | 15 to 30 s |
 | YouTube, a site, a pitch | `horizontal` | 30 to 60 s |
+
+## Propose, and let the user choose
+
+After looking at the product and before recording, write to the user with two or three directions. Each one, in three or four lines that anyone understands:
+
+- **The idea**, in one sentence: what the video is, not what it has.
+- **How it opens**: what is seen and heard in the first two seconds.
+- **How it moves**: the animation you would make for it, and the pace.
+- **How it sounds**: the feeling of the music, and whether effects matter.
+
+Then say which one you would follow, and why, and ask: one of these, a mixture, or something else? Wait for the answer.
+
+> 1. **From the oven to the door.** Opens on steam rising in the dark, and a bell. The route of the delivery draws itself while the time goes down. Warm, slow, piano.
+> 2. **Saturday, 8 a.m.** Opens with the orders arriving, one pop each, faster and faster. Cuts on the beat, large words. Light and quick.
+>
+> I would go with the first: your photos are beautiful, and nobody else in your street can say it. Which one, or what would you change?
+
+- They must differ in idea, not in colour. Two of them should not open in the same way.
+- At least one is not obvious. None has typing on screen unless the subject is writing.
+- The user's words win: "simple", "no nonsense" or a video they like as a reference already discard some. A reference gives pace and feeling; do not copy it.
+- Do not ask about each detail. Directions before recording, sound with the preview, and changes after. Those are the moments to stop.
+- If they said "you choose" or cannot answer, follow the one you recommended, and say so in one line.
+
+The chosen one goes in `direction`, in `save_video`. When in doubt later, it decides.
 
 ## Choose what to show
 
@@ -30,7 +54,6 @@ Answer in one line each. What the user said comes first; the product answers the
 - One subject per scene. If the title says "Search", the camera ends on the results, not on the page.
 - The automatic camera goes to where the action was. Leave it alone unless `preview` shows it wrong; then `focus` first.
 - Movement needs a reason: to follow a click or to make something legible. If most scenes already move in, let one or two rest with `zoom: false`.
-- One `transition` for the whole video. Variety comes from the content and from backgrounds that alternate.
 
 ## Words
 
@@ -38,18 +61,18 @@ Answer in one line each. What the user said comes first; the product answers the
 - Say the benefit in the product's own vocabulary. "Paid in one tap" beats "Seamless payment experience".
 - Read all the titles in a row: they should tell the story without the pictures.
 
-## Rhythm and sound
+## Rhythm
 
 - Cuts already fall on the beat. Vary the lengths: short proof, short proof, then the one that matters a little longer.
-- `drive`, `bright`, `calm`, `lofi` or `piano` follows the product's mood, not yours. Typing, clicks, `result` and cuts make their own sounds; one `result: "success"` at the right moment is worth more than five.
+- Movement and sound are chosen for the direction: topics `motion` and `sound`.
 
 ## Beginning and end
 
-- The first frame must say something with the sound off. A question the viewer has, or the problem on screen.
+- The first frame must say something with the sound off, and be of this subject and no other.
 - The end holds still, says one thing to do and shows the address long enough to be read twice.
 
 ## Signs of a template
 
-Change it if you see: a hook that would fit any product; the same length in every scene; "powerful", "seamless", "next level"; a colour that is not the brand's; a feature list where a result could be shown; a tour of the menu.
+Change it if you see: an opening that would fit any product; typing without a reason; a backdrop, transition or tune that nobody chose; the same length in every scene; "powerful", "seamless", "next level"; a colour that is not the brand's; a feature list where a result could be shown; a tour of the menu.
 
-If you already made a video in this conversation, do not repeat its hook, order or tune.
+If you already made a video in this conversation, do not repeat its opening, animation, order or tune.
