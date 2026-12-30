@@ -31,6 +31,7 @@ Each video starts from its own idea, chosen with you, and the agent checks what 
 - **Margins for Reels.** Ask for a Reel, and texts and pictures stay away from the buttons and the caption of the app: `safe: "reels"`. The other videos have no such margins.
 - **A phone is always whole in the picture.** Before, a vertical video cut its lower part.
 - Without ffmpeg, makevid says so, instead of saying that a picture is broken.
+- A typed opening is in the middle, with its cursor after the last letter, in any font and writing. Before, it was off with Japanese, for example.
 - A length rounded to the beat is no longer a warning, only a note in `makevid check`.
 
 ## 0.1.1

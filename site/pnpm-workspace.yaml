@@ -1,2 +1,6 @@
 # Makes this folder a project of its own: the package of makevid does not install the site.
 packages: []
+# Dependencies of next-intl. They come compiled for each system, and work without their scripts.
+allowBuilds:
+  "@parcel/watcher": false
+  "@swc/core": false

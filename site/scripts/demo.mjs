@@ -1,9 +1,10 @@
 // Makes the example of the landing page: renders examples/locdev in each language and takes
 // from it the frames, the layers of one frame, the times of the scenes and the sound wave.
 //
-//   node site/scripts/demo.mjs        needs what makevid itself needs: a browser and ffmpeg
+//   node site/scripts/demo.mjs [language…]     without a language, all of them. It needs what
+//                                             makevid itself needs: a browser and ffmpeg
 import {execFileSync} from "node:child_process";
-import {mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync} from "node:fs";
+import {existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync} from "node:fs";
 import {tmpdir} from "node:os";
 import {join} from "node:path";
 import {fileURLToPath, pathToFileURL} from "node:url";
@@ -14,18 +15,43 @@ import {save} from "../../src/spec.js";
 const site = fileURLToPath(new URL("..", import.meta.url));
 const example = fileURLToPath(new URL("../../examples/locdev", import.meta.url));
 
-/** The texts of each scene in English, in order. The example itself is in Portuguese. */
-const ENGLISH = [
-  {lines: ["The webhook", "failed.", "Now what?"]},
-  {text: "The new version is out"},
-  {title: "Webhooks", text: "See what arrived, fix it, resend it"},
-  {title: "Local S3", text: "Uploads and signed links, no account"},
-  {title: "Subdomains", text: "In Next.js, Django, Express and more"},
-  {title: "Packages", text: "Reported malware stays out"},
-  {title: "On mobile", text: "LocDev Mobile, soon on Google Play"},
-  {words: ["Free.", "Open source.", "Local."]},
-  {text: "Download for Linux, macOS and Windows"},
-];
+/** The texts of each scene in each language, in order. The example itself is in Portuguese. */
+const TEXTS = {
+  en: [
+    {lines: ["The webhook", "failed.", "Now what?"]},
+    {text: "The new version is out"},
+    {title: "Webhooks", text: "See what arrived, fix it, resend it"},
+    {title: "Local S3", text: "Uploads and signed links, no account"},
+    {title: "Subdomains", text: "In Next.js, Django, Express and more"},
+    {title: "Packages", text: "Reported malware stays out"},
+    {title: "On mobile", text: "LocDev Mobile, soon on Google Play"},
+    {words: ["Free.", "Open source.", "Local."]},
+    {text: "Download for Linux, macOS and Windows"},
+  ],
+  "pt-BR": [],
+  es: [
+    {lines: ["El webhook", "falló.", "¿Y ahora?"]},
+    {text: "Ya salió la nueva versión"},
+    {title: "Webhooks", text: "Mira qué llegó, corrige y reenvía"},
+    {title: "S3 local", text: "Subidas y enlaces firmados, sin cuenta"},
+    {title: "Subdominios", text: "En Next.js, Django, Express y más"},
+    {title: "Paquetes", text: "El malware reportado no entra"},
+    {title: "En el móvil", text: "LocDev Mobile, pronto en Google Play"},
+    {words: ["Gratis.", "Código abierto.", "Local."]},
+    {text: "Descárgalo para Linux, macOS y Windows"},
+  ],
+  ja: [
+    {lines: ["Webhook が", "失敗した。", "どうする？"]},
+    {text: "新バージョン公開"},
+    {title: "Webhook", text: "届いた内容を見て、直して、再送"},
+    {title: "ローカル S3", text: "アップロードも署名付きURLも登録不要"},
+    {title: "サブドメイン", text: "Next.js、Django、Express などで"},
+    {title: "パッケージ", text: "報告済みのマルウェアを防ぐ"},
+    {title: "モバイルでも", text: "LocDev Mobile、近日 Google Play に"},
+    {words: ["無料。", "オープンソース。", "ローカル。"]},
+    {text: "Linux、macOS、Windows でダウンロード"},
+  ],
+};
 
 /** Scene whose frame is taken apart in layers, and how long before its end. */
 const APART = {scene: 2, before: 0.7};
@@ -87,16 +113,20 @@ for (const i of [0, 1])
     join(site, `public/demo/recording-${i}.webp`),
   ]);
 
+const chosen = process.argv.slice(2);
+const unknown = chosen.filter(lang => !(lang in TEXTS));
+if (unknown.length) throw new Error(`No texts for ${unknown.join(", ")} in TEXTS`);
+
 const work = mkdtempSync(join(tmpdir(), "makevid-demo-"));
-const data = {};
+const file = join(site, "content/demo.json");
+const data = existsSync(file) ? JSON.parse(readFileSync(file, "utf8")) : {};
 const browser = await launchBrowser({args: ["--allow-file-access-from-files"]});
 try {
-  for (const lang of ["en", "pt-BR"]) {
+  for (const [lang, texts] of Object.entries(TEXTS)) {
+    if (chosen.length && !chosen.includes(lang)) continue;
     const video = JSON.parse(readFileSync(join(example, "video.json"), "utf8"));
-    if (lang === "en") {
-      video.language = "en";
-      video.scenes.forEach((scene, i) => Object.assign(scene, ENGLISH[i]));
-    }
+    video.language = lang;
+    texts.forEach((text, i) => Object.assign(video.scenes[i], text));
     const dir = join(work, lang);
     execFileSync("cp", ["-r", example, dir]);
     save(dir, video);
@@ -173,4 +203,4 @@ try {
   await browser.close();
   rmSync(work, {recursive: true, force: true});
 }
-writeFileSync(join(site, "content/demo.json"), JSON.stringify(data) + "\n");
+writeFileSync(file, JSON.stringify(data) + "\n");

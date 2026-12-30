@@ -17,6 +17,9 @@ out/
 
 # Written by site/scripts, which compares every byte.
 site/content/
+site/translations/
+site/.named-routes/
+site/lib/routes.generated.ts
 site/pnpm-lock.yaml
 .next/
 next-env.d.ts

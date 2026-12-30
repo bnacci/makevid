@@ -59,6 +59,15 @@
     -webkit-font-smoothing: antialiased;
     overflow-x: clip;
   }
+  /* Japanese has no spaces: the browser breaks the lines between phrases, where it can. */
+  body:lang(ja) {
+    line-break: strict;
+    word-break: auto-phrase;
+    overflow-wrap: anywhere;
+    font-family:
+      var(--font-text), "Hiragino Sans", "Noto Sans JP", "Noto Sans CJK JP", "Yu Gothic", Meiryo,
+      sans-serif;
+  }
   img,
   video {
     display: block;
@@ -94,6 +103,10 @@
     letter-spacing: -0.025em;
     line-height: 1.06;
     text-wrap: balance;
+    &:lang(ja) {
+      letter-spacing: 0;
+      line-height: 1.25;
+    }
   }
   :focus-visible {
     outline: 2px solid var(--accent);
@@ -148,6 +161,26 @@
     &:hover {
       color: var(--ink);
       background: var(--well);
+    }
+  }
+  /* The list of languages covers its icon, and only appears when it opens. */
+  .language {
+    position: relative;
+    cursor: pointer;
+    &:focus-within {
+      color: var(--ink);
+      outline: 2px solid var(--accent);
+    }
+    select {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      opacity: 0;
+      cursor: pointer;
+    }
+    option {
+      background: var(--paper);
+      color: var(--ink);
     }
   }
   .copy {
@@ -216,6 +249,7 @@
   .logo img {
     height: 26px;
     width: auto;
+    max-width: none;
   }
   .footer {
     border-top: 1px solid var(--line);
@@ -252,18 +286,27 @@
       width: calc(100% - 36px);
     }
     .header nav {
-      gap: 16px;
-      margin-left: 16px;
-      font-size: 14.5px;
+      gap: 12px;
+      margin-left: 14px;
+      font-size: 14px;
+      white-space: nowrap;
       .wide {
         display: none;
       }
     }
     .logo img {
-      height: 20px;
+      height: 18px;
     }
     .footer nav {
       margin-left: 0;
+    }
+  }
+  /* Only the symbol: the names of the links are longer in some languages. */
+  @media (max-width: 380px) {
+    .header .logo img {
+      width: 21px;
+      object-fit: cover;
+      object-position: 0;
     }
   }
 }
@@ -745,6 +788,13 @@
     h1 {
       max-width: 9em;
       font-size: clamp(46px, 7.4vw, 104px);
+      /* Its first line is one piece of eight letters, which has to fit in a phone. */
+      &:lang(ja) {
+        font-size: min(11.2vw, 64px);
+        @media (min-width: 861px) {
+          font-size: clamp(46px, 7.4vw, 104px);
+        }
+      }
       line-height: 0.98;
       letter-spacing: -0.04em;
       text-wrap: balance;

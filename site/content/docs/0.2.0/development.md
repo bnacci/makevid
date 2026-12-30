@@ -38,7 +38,7 @@ pnpm sync     # copies the documentation, also of earlier versions, from their t
 pnpm dev      # http://localhost:3000/makevid
 ```
 
-CI fails when `pnpm sync` was forgotten. [Its README](../site/README.md) explains the rest.
+CI fails when `pnpm sync` was forgotten. It also lists what has no translation yet: those parts stay in English on the site, so a change in English alone is fine. [Its README](../site/README.md) explains the rest.
 
 ## Another agent
 

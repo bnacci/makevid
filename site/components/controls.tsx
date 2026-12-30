@@ -1,33 +1,47 @@
 "use client";
 
-import {Check, Copy, Moon, Sun} from "lucide-react";
-import Link from "next/link";
-import {usePathname} from "next/navigation";
+import {Check, Copy, Languages, Moon, Sun} from "lucide-react";
+import {type Locale, useLocale, useTranslations} from "next-intl";
 import {useTheme} from "next-themes";
 import {useEffect, useState} from "react";
-import {basePath, type Lang} from "@/lib/site";
+import {usePathname, useRouter} from "@/i18n/navigation";
 
-/** The same page in the other language. The choice is kept for the addresses without one. */
-export function LanguageLink({lang, label}: {lang: Lang; label: string}) {
-  const other: Lang = lang === "en" ? "pt-BR" : "en";
-  const path = usePathname().replace(/^\/[^/]+/, "");
+/** Each language by its own name, so that whoever reads it finds it. */
+const LANGUAGES: Record<Locale, string> = {
+  en: "English",
+  "pt-BR": "Português",
+  es: "Español",
+  ja: "日本語",
+};
+
+/** The same page in another language. next-intl keeps the choice, for addresses without one. */
+export function LanguageSelect() {
+  const t = useTranslations("nav");
+  const locale = useLocale();
+  const path = usePathname();
+  const router = useRouter();
   return (
-    <Link
-      className="tool"
-      href={`/${other}${path}`}
-      hrefLang={other}
-      aria-label={label}
-      title={label}
-      onClick={() => {
-        document.cookie = `makevid-language=${other}; path=${basePath}; max-age=31536000; samesite=lax`;
-      }}
-    >
-      {other === "en" ? "EN" : "PT"}
-    </Link>
+    <label className="tool language" title={t("language")}>
+      <Languages size={18} aria-hidden />
+      <select
+        aria-label={t("language")}
+        value={locale}
+        onChange={event =>
+          router.replace(path + location.hash, {locale: event.target.value as Locale})
+        }
+      >
+        {Object.entries(LANGUAGES).map(([code, name]) => (
+          <option key={code} value={code} lang={code}>
+            {name}
+          </option>
+        ))}
+      </select>
+    </label>
   );
 }
 
-export function ThemeButton({label}: {label: string}) {
+export function ThemeButton() {
+  const label = useTranslations("nav")("theme");
   const {resolvedTheme, setTheme} = useTheme();
   return (
     <button

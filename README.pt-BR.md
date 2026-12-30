@@ -5,7 +5,7 @@
   </picture>
 </h1>
 
-[English](README.md) · **Português** · [Site e documentação](https://www.triooo.com.br/makevid/pt-BR)
+[English](README.md) · **Português** · Site e documentação: [Português](https://www.triooo.com.br/makevid/pt-BR), [English](https://www.triooo.com.br/makevid/en), [Español](https://www.triooo.com.br/makevid/es), [日本語](https://www.triooo.com.br/makevid/ja)
 
 **Dê um estúdio de vídeo ao seu agente de IA.** Peça um vídeo do seu site ou app e receba um MP4.
 

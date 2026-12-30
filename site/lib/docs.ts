@@ -1,9 +1,15 @@
 import "server-only";
 import {readFileSync} from "node:fs";
 import {join} from "node:path";
+import type {Locale} from "next-intl";
 import changelogData from "@/content/changelog.json";
 import versionsData from "@/content/versions.json";
+import es from "@/translations/es.json";
+import ja from "@/translations/ja.json";
+import ptBR from "@/translations/pt-BR.json";
+import {route} from "./routes.generated";
 import {repository} from "./site";
+import {anchor, translate} from "./translate.mjs";
 
 export interface Version {
   version: string;
@@ -14,15 +20,27 @@ export interface Version {
 /** Newest first, as scripts/sync.mjs writes them. */
 export const versions: Version[] = versionsData;
 export const latest = versions[0].version;
-export const changelog: {version: string; body: string}[] = changelogData;
+
+/** From the English text of a piece of the documentation to the one of each language. */
+const dictionaries: Record<Locale, Record<string, string>> = {en: {}, "pt-BR": ptBR, es, ja};
+
+/** A title of the documentation, in a language. */
+export const say = (title: string, locale: Locale) => dictionaries[locale][title] ?? title;
+
+/** The notes of each version, in a language. */
+export const changelog = (locale: Locale): {version: string; body: string}[] =>
+  changelogData.map(({version, body}) => ({version, body: translate(body, dictionaries[locale])}));
 
 export const pagesOf = (version: Version) => version.groups.flatMap(group => group.pages);
 export const findVersion = (name: string) => versions.find(({version}) => version === name);
 
 /** `/docs/skills` is the current version; `/docs/0.1.0/skills`, an earlier one. */
-export const docPath = (version: string, slug = "index", hash = "") =>
-  ["/docs", version !== latest && version, slug !== "index" && slug].filter(Boolean).join("/") +
-  hash;
+export const docParams = (version: string, slug = "index") => ({
+  path: [version !== latest && version, slug !== "index" && slug].filter(part => part !== false),
+});
+/** The address of a page inside the site, without the language, which the links add. */
+export const docPath = (version: string, slug?: string, hash?: string) =>
+  route("docs.$path", docParams(version, slug), {hash});
 
 /** What the address of a documentation page asks for, or nothing if there is no such page. */
 export function findPage(path: string[] = []) {
@@ -36,8 +54,11 @@ export function findPage(path: string[] = []) {
   return {version, slug};
 }
 
-export const readPage = (version: string, slug: string) =>
-  readFileSync(join(process.cwd(), "content/docs", version, `${slug}.md`), "utf8");
+export const readPage = (version: string, slug: string, locale: Locale) =>
+  translate(
+    readFileSync(join(process.cwd(), "content/docs", version, `${slug}.md`), "utf8"),
+    dictionaries[locale],
+  );
 
 /** Where the text of a page is edited; the generated ones come from other files. */
 export const sourceOf = (slug: string) =>
@@ -45,32 +66,26 @@ export const sourceOf = (slug: string) =>
   `docs/${slug}.md`;
 
 /** A link written for GitHub, as an address of the site or, for the code, of the repository. */
-export function resolveLink(href: string, version: string, lang: string) {
+export function resolveLink(href: string, version: string) {
   if (/^(https?:|mailto:|#)/.test(href)) return href;
-  const [path, hash = ""] = href.split(/(?=#)/);
+  const [path, hash] = href.split("#");
   const slug = /^([\w-]+)\.md$/.exec(path)?.[1];
   // Stops the build: a link to a page that does not exist is a mistake in the documentation.
   if (slug && slug !== "README" && !pagesOf(findVersion(version)!).some(page => page.slug === slug))
     throw new Error(`${version}: link to ${href}, which is not a page`);
-  if (slug) return `/${lang}${docPath(version, slug === "README" ? "index" : slug, hash)}`;
-  if (path === "../README.md" && !hash) return `/${lang}${docPath(version, "making-videos")}`;
-  if (path === "CHANGELOG.md" || path === "../CHANGELOG.md") return `/${lang}/changelog`;
+  if (slug) return docPath(version, slug === "README" ? "index" : slug, hash);
+  if (path === "../README.md" && !hash) return docPath(version, "making-videos");
+  if (path === "CHANGELOG.md" || path === "../CHANGELOG.md") return route("changelog");
   const ref = version === latest ? "main" : `v${version}`;
-  return `${repository}/blob/${ref}/${path.replace(/^\.\.\//, "")}${hash}`;
+  return `${repository}/blob/${ref}/${path.replace(/^\.\.\//, "")}${hash ? `#${hash}` : ""}`;
 }
-
-/** The id that GitHub gives to a heading, so that links written for it work here. */
-export const anchor = (title: string) =>
-  title
-    .toLowerCase()
-    .replace(/[^\p{L}\p{N}\s_-]/gu, "")
-    .replace(/\s/g, "-");
 
 const plain = (markdown: string) =>
   markdown
     .replace(/```\w*\n?/g, "")
     .replace(/!?\[([^\]]*)\]\([^)]*\)/g, "$1")
     .replace(/^\|[\s|:-]+\|$/gm, "")
+    .replace(/ \{#[^}]+\}$/gm, "")
     .replace(/[*`>|\\]/g, " ")
     .replace(/\s+/g, " ")
     .trim();
@@ -81,10 +96,10 @@ export function sections(markdown: string) {
   let code = false;
   for (const line of markdown.split("\n")) {
     if (/^\s*```/.test(line)) code = !code;
-    const heading = code ? null : /^(#{1,3}) (.+)$/.exec(line);
+    const heading = code ? null : /^(#{1,3}) (.+?)(?: \{#(.+)\})?$/.exec(line);
     if (heading) {
       const title = plain(heading[2]);
-      found.push({level: heading[1].length, title, id: anchor(title), text: ""});
+      found.push({level: heading[1].length, title, id: heading[3] ?? anchor(title), text: ""});
     } else if (found.length) found[found.length - 1].text += line + "\n";
   }
   return found.map(section => ({...section, text: plain(section.text)}));

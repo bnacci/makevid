@@ -1,12 +1,14 @@
 import type {MetadataRoute} from "next";
-import {docPath, pagesOf, versions} from "@/lib/docs";
-import {basePath, languages, origin} from "@/lib/site";
+import {pagesOf, versions} from "@/lib/docs";
+import {alternates, type Place} from "@/lib/metadata";
 
 /** The landing page, the versions and the current documentation, in each language. */
 export default function sitemap(): MetadataRoute.Sitemap {
-  const {version} = versions[0];
-  const docs = pagesOf(versions[0]).map(({slug}) => docPath(version, slug));
-  return ["", "/changelog", "/docs", ...docs].flatMap(path =>
-    languages.map(lang => ({url: `${origin}${basePath}/${lang}${path}`})),
-  );
+  const [{version}] = versions;
+  const slugs = ["index", ...pagesOf(versions[0]).map(page => page.slug)];
+  const places: Place[] = ["home", "changelog", ...slugs.map(slug => ({version, slug}))];
+  return places.flatMap(place => {
+    const languages = alternates(place);
+    return Object.values(languages).map(url => ({url, alternates: {languages}}));
+  });
 }

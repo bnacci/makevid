@@ -1,0 +1,143 @@
+{
+  "site": {
+    "title": "makevid: tu agente hace el video",
+    "description": "Un servidor MCP con el que Claude Code, Codex, Cursor y otros agentes abren tu app, la graban y renderizan un MP4 con cámara, títulos y música original."
+  },
+  "nav": {
+    "docs": "Documentación",
+    "changelog": "Versiones",
+    "theme": "Claro u oscuro",
+    "language": "Idioma",
+    "skip": "Ir al contenido"
+  },
+  "hero": {
+    "title": "Tu agente hace el video.",
+    "text": "Con makevid, Claude Code, Codex, Cursor y otros abren tu app, graban las pantallas y te entregan un MP4 con cámara, títulos y música.",
+    "start": "Ver los primeros pasos",
+    "note": "Gratis y de código abierto. Node.js 20.12 o más nuevo.",
+    "copy": "Copiar el comando",
+    "copied": "Copiado",
+    "play": "Reproducir",
+    "pause": "Pausar",
+    "sound": "Activar el sonido",
+    "mute": "Silenciar",
+    "seek": "Posición en el video",
+    "caption": "Hecho con makevid para LocDev, un producto real. Arrastra por las escenas. La app está en portugués."
+  },
+  "steps": {
+    "title": "De una frase a un MP4",
+    "ask": {
+      "title": "Tú pides",
+      "text": "En el agente que ya usas, con tus palabras. Propone dos o tres direcciones y espera a que elijas una."
+    },
+    "film": {
+      "title": "Filma tu app",
+      "text": "Abre la app real, hace clic y escribe. makevid guarda cada pantalla y el recorrido del puntero. Un campo de contraseña nunca se graba."
+    },
+    "script": {
+      "title": "Escribe el guion",
+      "text": "Escenas, textos, colores y duraciones, en un archivo que puedes leer. Los cortes caen en el compás, y un texto demasiado largo para leerse recibe un aviso."
+    },
+    "draw": {
+      "title": "Tu computadora lo dibuja",
+      "text": "Fondo, pantalla, título y puntero, en cada fotograma. Un video de 30 segundos tiene 900, y tarda de uno a unos pocos minutos."
+    },
+    "request": "Haz un video de la nueva versión de LocDev, para Reels. Abre con el problema: un webhook que falló.",
+    "answer": "Tengo tres ideas para la apertura. ¿Cuál se acerca más a lo que quieres?",
+    "layers": {
+      "bg": "Fondo",
+      "screen": "Tu pantalla",
+      "title": "Título",
+      "pointer": "Puntero"
+    }
+  },
+  "change": {
+    "title": "Después, cámbialo conversando",
+    "text": "El guion se queda en tu computadora, y el agente edita solo lo que mencionas.",
+    "options": {
+      "original": "La primera versión",
+      "blue": "“Cambia el naranja por azul”",
+      "square": "“Ahora uno cuadrado, para el feed”",
+      "horizontal": "“Y uno horizontal, para YouTube”"
+    },
+    "alt": "Un fotograma del video después del pedido"
+  },
+  "films": {
+    "title": "Qué puede filmar",
+    "rows": {
+      "web": {
+        "name": "Sitios y apps web",
+        "how": "También como en un celular, y localhost"
+      },
+      "electron": {
+        "name": "Apps Electron",
+        "how": "El programa o su código"
+      },
+      "android": {
+        "name": "Android",
+        "how": "Un emulador, o un teléfono con depuración USB"
+      },
+      "iphone": {
+        "name": "iPhone",
+        "how": "El simulador, en una Mac"
+      },
+      "desktop": {
+        "name": "Programas de escritorio",
+        "how": "Windows, macOS y Linux con X11"
+      },
+      "other": {
+        "name": "Todo lo demás",
+        "how": "Entrégale una grabación de pantalla"
+      }
+    },
+    "more": "Qué necesita cada uno"
+  },
+  "agents": {
+    "title": "Un comando conecta los agentes que tienes",
+    "text": "makevid install los encuentra y cambia solo su propia entrada en la configuración, con una copia de antes.",
+    "tested": "Probados en cada cambio con el programa real",
+    "files": "Configurados según su documentación, aún no abiertos por nosotros",
+    "more": "Cómo se comprobó cada uno"
+  },
+  "local": {
+    "title": "Sin cuenta, sin clave, sin servidor nuestro",
+    "text": "La filmación, la música y el render ocurren en tu computadora. Lo que ve tu agente va al servicio de IA que ya usa, y makevid no envía nada más sobre ti.",
+    "more": "Qué sale de la computadora"
+  },
+  "docs": {
+    "home": "Resumen",
+    "version": "Versión",
+    "current": "actual",
+    "old": "Esta es la documentación de la {version}.",
+    "toLatest": "Ir a la {version}",
+    "contents": "En esta página",
+    "edit": "Editar esta página",
+    "translation": "Mejorar la traducción",
+    "changes": "Qué cambió en esta versión",
+    "previous": "Anterior",
+    "next": "Siguiente",
+    "pages": "Páginas"
+  },
+  "search": {
+    "open": "Buscar",
+    "placeholder": "Buscar en la documentación",
+    "none": "No se encontró nada.",
+    "failed": "No se pudo cargar la búsqueda.",
+    "close": "Cerrar"
+  },
+  "changelog": {
+    "title": "Versiones",
+    "text": "Qué cambió en cada versión, con la documentación como era.",
+    "docs": "Documentación",
+    "code": "Código",
+    "versions": "Versiones"
+  },
+  "missing": {
+    "title": "Aquí no hay ninguna página.",
+    "back": "Ir al inicio"
+  },
+  "footer": {
+    "license": "Licencia Apache 2.0",
+    "by": "Desarrollado por"
+  }
+}

@@ -1,10 +1,10 @@
 "use client";
 
 import {Search, X} from "lucide-react";
-import {useRouter} from "next/navigation";
+import {useLocale, useTranslations} from "next-intl";
 import {useEffect, useId, useRef, useState} from "react";
-import {file} from "@/lib/site";
-import type {Words} from "@/lib/words";
+import {useRouter} from "@/i18n/navigation";
+import {route} from "@/lib/routes.generated";
 
 /** Goes to the same page of another version or, if that one did not have it, to its start. */
 export function VersionSelect({
@@ -97,19 +97,15 @@ function find(entries: Entry[], query: string) {
 function excerpt(text: string, query: string) {
   const [word = ""] = simple(query).split(/\s+/);
   const at = Math.max(0, simple(text).indexOf(word) - 30);
-  const from = at && text.indexOf(" ", at) + 1;
+  const space = text.indexOf(" ", at) + 1;
+  // Japanese has few spaces, and the next one can be after the word.
+  const from = at && (space && space < at + 20 ? space : at);
   return (from ? "… " : "") + text.slice(from, from + 120);
 }
 
-export function DocsSearch({
-  lang,
-  version,
-  words,
-}: {
-  lang: string;
-  version: string;
-  words: Words["search"];
-}) {
+export function DocsSearch({version}: {version: string}) {
+  const t = useTranslations("search");
+  const locale = useLocale();
   const router = useRouter();
   const list = useId();
   const dialog = useRef<HTMLDialogElement>(null);
@@ -123,7 +119,7 @@ export function DocsSearch({
     dialog.current?.showModal();
     if (entries) return;
     setFailed(false);
-    fetch(file(`/search/${version}.json`))
+    fetch(route.url("search.$file", {params: {file: `${version}.json`}, locale}))
       .then(answer => (answer.ok ? answer.json() : Promise.reject(answer.status)))
       .then(setEntries, () => setFailed(true));
   }
@@ -145,19 +141,19 @@ export function DocsSearch({
   function go(entry: Entry | undefined) {
     if (!entry) return;
     dialog.current?.close();
-    router.push(`/${lang}${entry.path}`);
+    router.push(entry.path);
   }
   return (
     <>
       <button type="button" className="search-button" onClick={open}>
         <Search size={16} aria-hidden />
-        {words.open}
+        {t("open")}
         <kbd>Ctrl K</kbd>
       </button>
       <dialog
         ref={dialog}
         className="search"
-        aria-label={words.placeholder}
+        aria-label={t("placeholder")}
         onClose={() => {
           setQuery("");
           setAt(0);
@@ -172,8 +168,8 @@ export function DocsSearch({
             aria-expanded="true"
             aria-controls={list}
             aria-activedescendant={found.length ? `${list}-${at}` : undefined}
-            aria-label={words.placeholder}
-            placeholder={words.placeholder}
+            aria-label={t("placeholder")}
+            placeholder={t("placeholder")}
             value={query}
             onChange={event => {
               setQuery(event.target.value);
@@ -190,13 +186,13 @@ export function DocsSearch({
           <button
             type="button"
             className="tool"
-            aria-label={words.close}
+            aria-label={t("close")}
             onClick={() => dialog.current?.close()}
           >
             <X size={18} aria-hidden />
           </button>
         </div>
-        <ul id={list} role="listbox" aria-label={words.open}>
+        <ul id={list} role="listbox" aria-label={t("open")}>
           {found.map((entry, i) => (
             <li
               key={entry.path}
@@ -213,7 +209,7 @@ export function DocsSearch({
           ))}
         </ul>
         {(failed || (entries && !found.length)) && (
-          <p role="status">{failed ? words.failed : words.none}</p>
+          <p role="status">{failed ? t("failed") : t("none")}</p>
         )}
       </dialog>
     </>

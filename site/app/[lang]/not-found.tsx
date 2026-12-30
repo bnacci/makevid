@@ -1,17 +1,16 @@
 "use client";
 
-import Link from "next/link";
-import {usePathname} from "next/navigation";
-import {words} from "@/lib/words";
+import {useTranslations} from "next-intl";
+import {Link} from "@/i18n/navigation";
+import {route} from "@/lib/routes.generated";
 
 export default function NotFound() {
-  const lang = usePathname().startsWith("/pt-BR") ? "pt-BR" : "en";
-  const {title, back} = words[lang].missing;
+  const t = useTranslations("missing");
   return (
     <div className="page missing">
-      <h1>{title}</h1>
-      <Link className="link" href={`/${lang}`}>
-        {back}
+      <h1>{t("title")}</h1>
+      <Link className="link" href={route("home")}>
+        {t("back")}
       </Link>
     </div>
   );

@@ -1,0 +1,143 @@
+{
+  "site": {
+    "title": "makevid: your agent makes the video",
+    "description": "An MCP server with which Claude Code, Codex, Cursor and other agents open your app, record it and render an MP4 with camera, titles and original music."
+  },
+  "nav": {
+    "docs": "Docs",
+    "changelog": "Changelog",
+    "theme": "Light or dark",
+    "language": "Language",
+    "skip": "Skip to the content"
+  },
+  "hero": {
+    "title": "Your agent makes the video.",
+    "text": "makevid gives Claude Code, Codex, Cursor and others a way to open your app, record it and hand you an MP4, with camera, titles and music.",
+    "start": "Read the first steps",
+    "note": "Free and open source. Node.js 20.12 or newer.",
+    "copy": "Copy the command",
+    "copied": "Copied",
+    "play": "Play",
+    "pause": "Pause",
+    "sound": "Turn the sound on",
+    "mute": "Turn the sound off",
+    "seek": "Position in the video",
+    "caption": "Made with makevid for LocDev, a real product. Drag along the scenes. The app itself is in Portuguese."
+  },
+  "steps": {
+    "title": "From one sentence to an MP4",
+    "ask": {
+      "title": "You ask",
+      "text": "In the agent you already use, in your own words. It proposes two or three directions and waits for you to choose one."
+    },
+    "film": {
+      "title": "It films your app",
+      "text": "It opens the real thing, clicks and types. makevid keeps each screen and where the pointer went. A password field is never recorded."
+    },
+    "script": {
+      "title": "It writes the script",
+      "text": "Scenes, texts, colours and lengths, in a file you can read. Cuts fall on the beat, and texts too long to read get a warning."
+    },
+    "draw": {
+      "title": "Your computer draws it",
+      "text": "Backdrop, screen, title and pointer, in every frame. A 30-second video has 900 of them, and takes one to a few minutes."
+    },
+    "request": "Make a video of the new version of LocDev, for Reels. Open with the problem: a webhook that failed.",
+    "answer": "I have three ideas for how it could open. Which one is closer?",
+    "layers": {
+      "bg": "Backdrop",
+      "screen": "Your screen",
+      "title": "Title",
+      "pointer": "Pointer"
+    }
+  },
+  "change": {
+    "title": "Then change it by talking",
+    "text": "The script stays on your computer, and the agent edits only what you mention.",
+    "options": {
+      "original": "The first version",
+      "blue": "“Swap the orange for blue”",
+      "square": "“Now one for the feed, square”",
+      "horizontal": "“And a wide one, for YouTube”"
+    },
+    "alt": "A frame of the video after the request"
+  },
+  "films": {
+    "title": "What it can film",
+    "rows": {
+      "web": {
+        "name": "Websites and web apps",
+        "how": "Also as on a phone, and localhost"
+      },
+      "electron": {
+        "name": "Electron apps",
+        "how": "The program or its source"
+      },
+      "android": {
+        "name": "Android",
+        "how": "An emulator, or a phone with USB debugging"
+      },
+      "iphone": {
+        "name": "iPhone",
+        "how": "The simulator, on a Mac"
+      },
+      "desktop": {
+        "name": "Desktop programs",
+        "how": "Windows, macOS, and Linux with X11"
+      },
+      "other": {
+        "name": "Anything else",
+        "how": "Give it a screen recording"
+      }
+    },
+    "more": "What each one needs"
+  },
+  "agents": {
+    "title": "One command connects the agents you have",
+    "text": "makevid install finds them and changes only its own entry in their settings, with a copy from before.",
+    "tested": "Tested in every change with the real program",
+    "files": "Set up by their documentation, not yet opened by us",
+    "more": "How each one was checked"
+  },
+  "local": {
+    "title": "No account, no key, no server of ours",
+    "text": "Filming, music and rendering happen on your computer. What your agent sees goes to the AI service that agent already uses, and makevid sends nothing else about you.",
+    "more": "What leaves the computer"
+  },
+  "docs": {
+    "home": "Overview",
+    "version": "Version",
+    "current": "current",
+    "old": "This is the documentation of {version}.",
+    "toLatest": "Go to {version}",
+    "contents": "On this page",
+    "edit": "Edit this page",
+    "translation": "Improve the translation",
+    "changes": "What changed in this version",
+    "previous": "Previous",
+    "next": "Next",
+    "pages": "Pages"
+  },
+  "search": {
+    "open": "Search",
+    "placeholder": "Search the documentation",
+    "none": "Nothing found.",
+    "failed": "The search could not be loaded.",
+    "close": "Close"
+  },
+  "changelog": {
+    "title": "Changelog",
+    "text": "What changed in each version, with the documentation as it was.",
+    "docs": "Documentation",
+    "code": "Code",
+    "versions": "Versions"
+  },
+  "missing": {
+    "title": "There is no page here.",
+    "back": "Go to the start"
+  },
+  "footer": {
+    "license": "Apache 2.0 license",
+    "by": "Developed by"
+  }
+}

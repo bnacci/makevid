@@ -5,7 +5,7 @@
   </picture>
 </h1>
 
-**English** · [Português](README.pt-BR.md) · [Site and documentation](https://www.triooo.com.br/makevid/en)
+**English** · [Português](README.pt-BR.md) · Site and documentation: [English](https://www.triooo.com.br/makevid/en), [Português](https://www.triooo.com.br/makevid/pt-BR), [Español](https://www.triooo.com.br/makevid/es), [日本語](https://www.triooo.com.br/makevid/ja)
 
 **Give your AI agent a video studio.** Ask for a promo video of your website or app, and get an MP4.
 

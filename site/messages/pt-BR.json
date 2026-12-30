@@ -1,0 +1,143 @@
+{
+  "site": {
+    "title": "makevid: seu agente faz o vídeo",
+    "description": "Um servidor MCP com o qual Claude Code, Codex, Cursor e outros agentes abrem seu app, gravam e entregam um MP4 com câmera, títulos e música original."
+  },
+  "nav": {
+    "docs": "Documentação",
+    "changelog": "Versões",
+    "theme": "Claro ou escuro",
+    "language": "Idioma",
+    "skip": "Ir para o conteúdo"
+  },
+  "hero": {
+    "title": "Seu agente faz o vídeo.",
+    "text": "Com o makevid, o Claude Code, o Codex, o Cursor e outros abrem seu app, gravam as telas e entregam um MP4 com câmera, títulos e música.",
+    "start": "Ver os primeiros passos",
+    "note": "Grátis e de código aberto. Node.js 20.12 ou mais novo.",
+    "copy": "Copiar o comando",
+    "copied": "Copiado",
+    "play": "Tocar",
+    "pause": "Pausar",
+    "sound": "Ligar o som",
+    "mute": "Desligar o som",
+    "seek": "Posição no vídeo",
+    "caption": "Feito com o makevid para o LocDev, um produto de verdade. Arraste pelas cenas."
+  },
+  "steps": {
+    "title": "De uma frase a um MP4",
+    "ask": {
+      "title": "Você pede",
+      "text": "No agente que já usa, com as suas palavras. Ele propõe duas ou três direções e espera você escolher."
+    },
+    "film": {
+      "title": "Ele filma seu app",
+      "text": "Abre o app de verdade, clica e digita. O makevid guarda cada tela e o caminho do ponteiro. Campo de senha nunca é gravado."
+    },
+    "script": {
+      "title": "Ele escreve o roteiro",
+      "text": "Cenas, textos, cores e durações, em um arquivo que você pode ler. Os cortes caem na batida, e texto longo demais para ler gera um aviso."
+    },
+    "draw": {
+      "title": "Seu computador desenha",
+      "text": "Fundo, tela, título e ponteiro, em cada quadro. Um vídeo de 30 segundos tem 900 deles e leva de um a alguns minutos."
+    },
+    "request": "Faça um vídeo da nova versão do LocDev, para o Reels. Abra com o problema: um webhook que falhou.",
+    "answer": "Tenho três ideias de abertura. Qual está mais perto do que você quer?",
+    "layers": {
+      "bg": "Fundo",
+      "screen": "Sua tela",
+      "title": "Título",
+      "pointer": "Ponteiro"
+    }
+  },
+  "change": {
+    "title": "Depois, mude conversando",
+    "text": "O roteiro fica no seu computador, e o agente mexe só no que você falou.",
+    "options": {
+      "original": "A primeira versão",
+      "blue": "“Troca o laranja por azul”",
+      "square": "“Agora um quadrado, para o feed”",
+      "horizontal": "“E um deitado, para o YouTube”"
+    },
+    "alt": "Um quadro do vídeo depois do pedido"
+  },
+  "films": {
+    "title": "O que ele filma",
+    "rows": {
+      "web": {
+        "name": "Sites e apps web",
+        "how": "Também como no celular, e localhost"
+      },
+      "electron": {
+        "name": "Apps Electron",
+        "how": "O programa ou o código dele"
+      },
+      "android": {
+        "name": "Android",
+        "how": "Emulador, ou celular com depuração USB"
+      },
+      "iphone": {
+        "name": "iPhone",
+        "how": "O simulador, em um Mac"
+      },
+      "desktop": {
+        "name": "Programas do computador",
+        "how": "Windows, macOS e Linux com X11"
+      },
+      "other": {
+        "name": "Todo o resto",
+        "how": "Entregue uma gravação de tela"
+      }
+    },
+    "more": "O que cada um precisa"
+  },
+  "agents": {
+    "title": "Um comando conecta os agentes que você tem",
+    "text": "O makevid install encontra cada um e muda só a entrada dele nas configurações, com uma cópia de antes.",
+    "tested": "Testados a cada mudança com o programa de verdade",
+    "files": "Configurados pela documentação deles, ainda não abertos por nós",
+    "more": "Como cada um foi conferido"
+  },
+  "local": {
+    "title": "Sem conta, sem chave, sem servidor nosso",
+    "text": "Filmagem, música e renderização acontecem no seu computador. O que o agente vê vai para o serviço de IA que ele já usa, e o makevid não envia mais nada sobre você.",
+    "more": "O que sai do computador"
+  },
+  "docs": {
+    "home": "Visão geral",
+    "version": "Versão",
+    "current": "atual",
+    "old": "Esta é a documentação da {version}.",
+    "toLatest": "Ir para a {version}",
+    "contents": "Nesta página",
+    "edit": "Editar esta página",
+    "translation": "Melhorar a tradução",
+    "changes": "O que mudou nesta versão",
+    "previous": "Anterior",
+    "next": "Próxima",
+    "pages": "Páginas"
+  },
+  "search": {
+    "open": "Buscar",
+    "placeholder": "Buscar na documentação",
+    "none": "Nada encontrado.",
+    "failed": "Não foi possível carregar a busca.",
+    "close": "Fechar"
+  },
+  "changelog": {
+    "title": "Versões",
+    "text": "O que mudou em cada versão, com a documentação como era.",
+    "docs": "Documentação",
+    "code": "Código",
+    "versions": "Versões"
+  },
+  "missing": {
+    "title": "Não há página aqui.",
+    "back": "Ir para o início"
+  },
+  "footer": {
+    "license": "Licença Apache 2.0",
+    "by": "Desenvolvido pela"
+  }
+}

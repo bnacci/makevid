@@ -1,9 +1,9 @@
 "use client";
 
 import {Pause, Play, Volume2, VolumeX} from "lucide-react";
+import {useLocale, useTranslations} from "next-intl";
 import {type CSSProperties, useEffect, useRef, useState} from "react";
 import {file} from "@/lib/site";
-import type {Words} from "@/lib/words";
 
 interface Scene {
   name: string;
@@ -14,20 +14,18 @@ interface Scene {
 
 /** A video made with makevid and, under it, its own scenes and sound, to drag through. */
 export function Player({
-  lang,
   seconds,
   scenes,
   wave,
-  words,
   children,
 }: {
-  lang: string;
   seconds: number;
   scenes: Scene[];
   wave: number[];
-  words: Words["hero"];
   children: React.ReactNode;
 }) {
+  const t = useTranslations("hero");
+  const lang = useLocale();
   const video = useRef<HTMLVideoElement>(null);
   const line = useRef<HTMLDivElement>(null);
   const range = useRef<HTMLInputElement>(null);
@@ -41,13 +39,13 @@ export function Player({
     const player = video.current!;
     let frame = 0;
     const draw = () => {
-      const t = player.currentTime;
-      line.current?.style.setProperty("--at", String(t / seconds));
-      if (range.current) range.current.value = String(t);
+      const now = player.currentTime;
+      line.current?.style.setProperty("--at", String(now / seconds));
+      if (range.current) range.current.value = String(now);
       setScene(
         Math.max(
           0,
-          scenes.findLastIndex(({from}) => from <= t),
+          scenes.findLastIndex(({from}) => from <= now),
         ),
       );
     };
@@ -111,7 +109,7 @@ export function Player({
             type="button"
             className="tool"
             onClick={toggle}
-            aria-label={playing ? words.pause : words.play}
+            aria-label={playing ? t("pause") : t("play")}
           >
             {playing ? <Pause size={18} aria-hidden /> : <Play size={18} aria-hidden />}
           </button>
@@ -119,7 +117,7 @@ export function Player({
             type="button"
             className="tool"
             onClick={() => setMuted(!muted)}
-            aria-label={muted ? words.sound : words.mute}
+            aria-label={muted ? t("sound") : t("mute")}
           >
             {muted ? <VolumeX size={18} aria-hidden /> : <Volume2 size={18} aria-hidden />}
           </button>
@@ -152,14 +150,14 @@ export function Player({
             max={seconds}
             step={0.05}
             defaultValue={0}
-            aria-label={words.seek}
+            aria-label={t("seek")}
             aria-valuetext={scenes[scene].name}
             onChange={event => {
               video.current!.currentTime = Number(event.target.value);
             }}
           />
         </div>
-        <p>{words.caption}</p>
+        <p>{t("caption")}</p>
       </div>
     </section>
   );

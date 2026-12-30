@@ -1,7 +1,10 @@
 // Brings the documentation of the repository to the site.
 //
-//   pnpm sync           writes content/ from docs/, README.md, the schema and CHANGELOG.md
-//   pnpm sync --check   writes nothing, and ends with 1 if content/ is behind
+//   pnpm sync           writes content/ from docs/, README.md, the schema and CHANGELOG.md,
+//                       takes from translations/ what the documentation no longer says, and
+//                       lists what is left to translate
+//   pnpm sync --check   writes nothing, and ends with 1 if content/ is behind or a translation
+//                       lost code or an address
 //
 // The version in package.json is copied from the files of this folder, as they are now. The
 // earlier ones come from their git tags, so what they say never changes. Without the tags
@@ -10,6 +13,7 @@ import {execFileSync} from "node:child_process";
 import {existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync} from "node:fs";
 import {dirname, join} from "node:path";
 import {fileURLToPath} from "node:url";
+import {anchor, broken, pieces} from "../lib/translate.mjs";
 
 const site = fileURLToPath(new URL("..", import.meta.url));
 const repository = join(site, "..");
@@ -42,13 +46,6 @@ function makingVideos(readme) {
     .replace(/\]\(#([\w-]+)\)/g, (link, id) => (here.has(id) ? link : `](../README.md#${id})`));
   return `# Making videos\n\nWhat you can ask, what can be filmed, and the file behind each video.\n\n${links}\n`;
 }
-
-/** The id that GitHub gives to a heading. */
-const anchor = title =>
-  title
-    .toLowerCase()
-    .replace(/[^\p{L}\p{N}\s_-]/gu, "")
-    .replace(/\s/g, "-");
 
 /** What a field of the schema takes, in a few words. */
 function kind(field) {
@@ -215,6 +212,48 @@ for (const {version} of versions) {
   if (!made || !existsSync(folder)) continue;
   for (const name of readdirSync(folder))
     if (!files.has(`docs/${version}/${name}`)) wrong.push(`docs/${version}/${name}`);
+}
+
+/** Every piece of text of the site's documentation, in reading order. */
+const wanted = new Set();
+for (const {version, groups} of versions)
+  for (const slug of ["index", ...groups.flatMap(group => group.pages.map(page => page.slug))]) {
+    const name = `docs/${version}/${slug}.md`;
+    for (const piece of pieces(files.get(name) ?? readFileSync(join(content, name), "utf8")))
+      wanted.add(piece);
+  }
+for (const {body} of changelog) for (const piece of pieces(body)) wanted.add(piece);
+
+const translations = join(site, "translations");
+const same = new Set(JSON.parse(readFileSync(join(translations, "same.json"), "utf8")));
+const lost = [];
+const missing = [];
+for (const name of readdirSync(translations)) {
+  if (name === "same.json") continue;
+  const language = name.replace(".json", "");
+  const file = join(translations, name);
+  const before = readFileSync(file, "utf8").replaceAll("\r\n", "\n");
+  const dictionary = JSON.parse(before);
+  for (const [text, translated] of Object.entries(dictionary))
+    if (wanted.has(text) && broken(text, translated)) lost.push(`${language}: ${translated}`);
+  for (const text of wanted)
+    if (!(text in dictionary) && !same.has(text)) missing.push(`${language}: ${text}`);
+  const kept = [...wanted].filter(text => text in dictionary);
+  const after = json(Object.fromEntries(kept.map(text => [text, dictionary[text]])));
+  if (!check && after !== before) {
+    writeFileSync(file, after);
+    console.log(`Updated translations/${name}.`);
+  }
+}
+if (missing.length)
+  console.log(
+    `Still in English, until somebody translates them in site/translations/:\n${missing.join("\n")}`,
+  );
+if (lost.length) {
+  console.error(
+    `Translations whose code or addresses are not the ones of the English text:\n${lost.join("\n")}`,
+  );
+  process.exitCode = 1;
 }
 
 if (check) {

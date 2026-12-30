@@ -1,11 +1,12 @@
 import type {Viewport} from "next";
 import localFont from "next/font/local";
-import {notFound} from "next/navigation";
+import {NextIntlClientProvider} from "next-intl";
+import {getTranslations} from "next-intl/server";
 import {ThemeProvider} from "next-themes";
 import type {ReactNode} from "react";
 import {Footer, Header} from "@/components/chrome";
-import {words} from "@/lib/words";
-import {isLang, languages} from "@/lib/site";
+import {routing} from "@/i18n/routing";
+import {localeOf} from "@/lib/locale";
 import "../globals.css";
 
 const text = localFont({
@@ -27,7 +28,7 @@ export const viewport: Viewport = {
   ],
 };
 
-export const generateStaticParams = () => languages.map(lang => ({lang}));
+export const generateStaticParams = () => routing.locales.map(lang => ({lang}));
 
 export default async function Layout({
   children,
@@ -36,8 +37,8 @@ export default async function Layout({
   children: ReactNode;
   params: Promise<{lang: string}>;
 }) {
-  const {lang} = await params;
-  if (!isLang(lang)) notFound();
+  const lang = await localeOf(params);
+  const t = await getTranslations("nav");
   return (
     <html
       lang={lang}
@@ -46,14 +47,16 @@ export default async function Layout({
       suppressHydrationWarning
     >
       <body>
-        <ThemeProvider attribute="class" disableTransitionOnChange>
-          <a className="skip" href="#content">
-            {words[lang].nav.skip}
-          </a>
-          <Header lang={lang} words={words[lang]} />
-          <main id="content">{children}</main>
-          <Footer lang={lang} words={words[lang]} />
-        </ThemeProvider>
+        <NextIntlClientProvider>
+          <ThemeProvider attribute="class" disableTransitionOnChange>
+            <a className="skip" href="#content">
+              {t("skip")}
+            </a>
+            <Header />
+            <main id="content">{children}</main>
+            <Footer />
+          </ThemeProvider>
+        </NextIntlClientProvider>
       </body>
     </html>
   );

@@ -1,55 +1,57 @@
 import type {Metadata} from "next";
-import Link from "next/link";
-import {notFound} from "next/navigation";
+import {getFormatter, getTranslations} from "next-intl/server";
 import {Contents} from "@/components/docs-nav";
 import {Markdown} from "@/components/markdown";
+import {Link} from "@/i18n/navigation";
 import {changelog, docPath, findVersion} from "@/lib/docs";
-import {isLang, metadata, npm, repository} from "@/lib/site";
-import {words} from "@/lib/words";
+import {localeOf} from "@/lib/locale";
+import {metadata} from "@/lib/metadata";
+import {npm, repository} from "@/lib/site";
 
 type Props = {params: Promise<{lang: string}>};
 
 export async function generateMetadata({params}: Props): Promise<Metadata> {
-  const {lang} = await params;
-  if (!isLang(lang)) return {};
-  const {title, text} = words[lang].changelog;
-  return metadata(lang, "/changelog", `${title} · makevid`, text);
+  const lang = await localeOf(params);
+  const t = await getTranslations("changelog");
+  return metadata(lang, "changelog", `${t("title")} · makevid`, t("text"));
 }
 
 export default async function ChangelogPage({params}: Props) {
-  const {lang} = await params;
-  if (!isLang(lang)) notFound();
-  const t = words[lang].changelog;
-  const day = new Intl.DateTimeFormat(lang, {dateStyle: "long", timeZone: "UTC"});
+  const lang = await localeOf(params);
+  const t = await getTranslations("changelog");
+  const format = await getFormatter();
+  const notes = changelog(lang);
   return (
     <div className="page changelog">
       <header>
-        <h1>{t.title}</h1>
-        <p>{t.text}</p>
+        <h1>{t("title")}</h1>
+        <p>{t("text")}</p>
       </header>
       <Contents
-        label={t.versions}
-        headings={changelog.map(({version}) => ({id: version, title: version, level: 2}))}
+        label={t("versions")}
+        headings={notes.map(({version}) => ({id: version, title: version, level: 2}))}
       />
       <div>
-        {changelog.map(({version, body}) => {
+        {notes.map(({version, body}) => {
           const known = findVersion(version);
           return (
             <section key={version} aria-labelledby={version}>
               <div className="release">
                 <h2 id={version}>{version}</h2>
                 {known?.date && (
-                  <time dateTime={known.date}>{day.format(new Date(known.date))}</time>
+                  <time dateTime={known.date}>
+                    {format.dateTime(new Date(known.date), {dateStyle: "long"})}
+                  </time>
                 )}
-                {known && <Link href={`/${lang}${docPath(version)}`}>{t.docs}</Link>}
+                {known && <Link href={docPath(version)}>{t("docs")}</Link>}
                 {known?.date && (
                   <>
-                    <a href={`${repository}/tree/v${version}`}>{t.code}</a>
+                    <a href={`${repository}/tree/v${version}`}>{t("code")}</a>
                     <a href={`${npm}/v/${version}`}>npm</a>
                   </>
                 )}
               </div>
-              <Markdown text={body} version={version} lang={lang} words={words[lang]} />
+              <Markdown text={body} version={version} />
             </section>
           );
         })}

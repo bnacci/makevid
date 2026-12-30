@@ -1,50 +1,53 @@
-import Link from "next/link";
+import {useTranslations} from "next-intl";
 import type {ReactNode} from "react";
 import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
-import {anchor, resolveLink} from "@/lib/docs";
+import {Link} from "@/i18n/navigation";
+import {resolveLink} from "@/lib/docs";
+import {anchor} from "@/lib/translate.mjs";
 import {Code} from "./code";
 import {CopyButton} from "./controls";
-import type {Words} from "@/lib/words";
 
-const textOf = (node: ReactNode): string => {
-  if (typeof node === "string") return node;
-  if (Array.isArray(node)) return node.map(textOf).join("");
-  if (node && typeof node === "object" && "props" in node)
-    return textOf((node.props as {children?: ReactNode}).children);
-  return "";
+interface Node {
+  type: string;
+  value?: string;
+  children?: Node[];
+  data?: {hProperties?: {id: string}};
+}
+const textOf = (node: Node): string => node.value ?? node.children?.map(textOf).join("") ?? "";
+
+/** The id of each title: the one written after it, as `{#id}`, or the one GitHub would give. */
+const headingIds = () => (page: Node) => {
+  for (const heading of page.children ?? []) {
+    if (heading.type !== "heading") continue;
+    const last = heading.children?.at(-1);
+    const written = / \{#(.+)\}$/.exec(last?.value ?? "");
+    if (last?.value && written) last.value = last.value.slice(0, written.index);
+    heading.data = {hProperties: {id: written?.[1] ?? anchor(textOf(heading))}};
+  }
 };
 
+const heading = (Tag: "h2" | "h3") =>
+  function Heading({id, children}: {id?: string; children?: ReactNode}) {
+    return (
+      <Tag id={id}>
+        <a href={`#${id}`}>{children}</a>
+      </Tag>
+    );
+  };
+
 /** A page of the documentation, or the notes of a version. */
-export function Markdown({
-  text,
-  version,
-  lang,
-  words,
-}: {
-  text: string;
-  version: string;
-  lang: string;
-  words: Words;
-}) {
-  const heading = (Tag: "h2" | "h3") =>
-    function Heading({children}: {children?: ReactNode}) {
-      const id = anchor(textOf(children));
-      return (
-        <Tag id={id}>
-          <a href={`#${id}`}>{children}</a>
-        </Tag>
-      );
-    };
+export function Markdown({text, version}: {text: string; version: string}) {
+  const t = useTranslations("hero");
   return (
     <div className="prose">
       <ReactMarkdown
-        remarkPlugins={[remarkGfm]}
+        remarkPlugins={[remarkGfm, headingIds]}
         components={{
           h2: heading("h2"),
           h3: heading("h3"),
           a({href = "", children}) {
-            const to = resolveLink(href, version, lang);
+            const to = resolveLink(href, version);
             return to.startsWith("/") ? (
               <Link href={to}>{children}</Link>
             ) : (
@@ -65,7 +68,7 @@ export function Markdown({
             return (
               <div className="block">
                 <Code code={code} language={name.replace("language-", "")} />
-                <CopyButton text={code.trim()} label={words.hero.copy} done={words.hero.copied} />
+                <CopyButton text={code.trim()} label={t("copy")} done={t("copied")} />
               </div>
             );
           },

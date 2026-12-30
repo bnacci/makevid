@@ -1,3 +1,6 @@
 .next/
 next-env.d.ts
 *.tsbuildinfo
+# Written by @triooo/named-routes, before dev, build and check.
+.named-routes/
+lib/routes.generated.ts

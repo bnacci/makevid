@@ -1,26 +1,22 @@
 "use client";
 
+import {useLocale, useTranslations} from "next-intl";
 import {type CSSProperties, type ReactNode, useEffect, useRef, useState} from "react";
 import {file} from "@/lib/site";
-import type {Words} from "@/lib/words";
+import {words} from "@/lib/text";
 
 /** Where the pointer of the recording waits and where it clicks, in parts of the screen. */
 const POINTER = {from: [0.834, 0.6], to: [0.584, 0.347]};
-const LAYERS = ["bg", "screen", "title", "pointer"];
+const LAYERS = ["bg", "screen", "title", "pointer"] as const;
+const STEPS = ["ask", "film", "script", "draw"] as const;
 
 /**
  * How a video is made, in four scenes that the scroll moves. Each text is as tall as the
  * window; `--q`, from 0 to 1, is how far the reader is in it, and the rest is in globals.css.
  */
-export function Steps({
-  lang,
-  words,
-  script,
-}: {
-  lang: string;
-  words: Words["steps"];
-  script: ReactNode;
-}) {
+export function Steps({script}: {script: ReactNode}) {
+  const t = useTranslations("steps");
+  const lang = useLocale();
   const texts = useRef<HTMLOListElement>(null);
   const stage = useRef<HTMLDivElement>(null);
   const [step, setStep] = useState(0);
@@ -55,7 +51,7 @@ export function Steps({
     };
   }, []);
 
-  const ask = words.ask.split(" ");
+  const ask = words(t("request"));
   const position = {
     "--x0": POINTER.from[0],
     "--y0": POINTER.from[1],
@@ -65,17 +61,17 @@ export function Steps({
   const on = (i: number) => ({"data-on": i === step || undefined});
   return (
     <section className="steps page">
-      <h2>{words.title}</h2>
+      <h2>{t("title")}</h2>
       <div className="steps-stage" ref={stage} aria-hidden>
         <div className="ask" {...on(0)}>
           <p style={{"--n": ask.length} as CSSProperties}>
             {ask.map((word, i) => (
               <span key={i} style={{"--i": i} as CSSProperties}>
-                {word}{" "}
+                {word}
               </span>
             ))}
           </p>
-          <p>{words.answer}</p>
+          <p>{t("answer")}</p>
         </div>
         <div className="film" {...on(1)}>
           <div style={position}>
@@ -117,19 +113,19 @@ export function Steps({
             ))}
           </div>
           <ul>
-            {words.layers.map((name, i) => (
-              <li key={name} style={{"--i": i} as CSSProperties}>
-                {name}
+            {LAYERS.map((layer, i) => (
+              <li key={layer} style={{"--i": i} as CSSProperties}>
+                {t(`layers.${layer}`)}
               </li>
             ))}
           </ul>
         </div>
       </div>
       <ol className="steps-texts" ref={texts}>
-        {words.items.map(({title, text}, i) => (
-          <li key={title} {...on(i)}>
-            <h3>{title}</h3>
-            <p>{text}</p>
+        {STEPS.map((name, i) => (
+          <li key={name} {...on(i)}>
+            <h3>{t(`${name}.title`)}</h3>
+            <p>{t(`${name}.text`)}</p>
           </li>
         ))}
       </ol>
