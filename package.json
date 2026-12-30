@@ -57,7 +57,9 @@
     "bundle": "node scripts/bundle.mjs",
     "build:community": "node scripts/sync.mjs --community && node scripts/community.mjs",
     "validate:community": "node scripts/community.mjs",
-    "prepublishOnly": "node scripts/sync.mjs --check"
+    "prepublishOnly": "node scripts/sync.mjs --check",
+    "format": "prettier --write .",
+    "lint": "prettier --check . && tsc"
   },
   "dependencies": {
     "@clack/prompts": "^1.9.1",
@@ -66,5 +68,10 @@
     "jsonc-parser": "^3.3.1",
     "playwright": "^1.66.1",
     "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@types/node": "^20.19.43",
+    "prettier": "^3.10.3",
+    "typescript": "^7.1.2"
   }
 }

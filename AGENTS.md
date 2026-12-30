@@ -29,7 +29,9 @@ To make a video with makevid, read [`guide.md`](guide.md) instead: it is what th
 | `docs/` | Documentation for people, in English |
 | `branding/` | Icon and logo. `light` is for light backgrounds, `dark` for dark ones |
 
-- Plain JavaScript, no build step: the repository runs as it is. Dependencies are managed with pnpm.
+- JavaScript with its types in JSDoc, no build step: plugins and npm run these files as they are, and Node.js refuses `.ts` files inside `node_modules`. TypeScript only checks them (`tsconfig.json`). Dependencies are managed with pnpm.
+- `pnpm format` before a commit; `pnpm lint` checks the format and the types, and CI runs it.
+- Everything exported or not obvious has a comment above it, in English: what it does, its units and why, not what the next line says. Files start with what they are for.
 - `window.render(t)` depends on `t` alone. Several pages draw frames out of order.
 - Nothing is downloaded or installed before the user says yes. A new program goes in `src/deps.js`, with its size and origin, and in the `needs` of the tools that use it.
 - Only MCP messages go to stdout while the server runs.

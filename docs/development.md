@@ -7,12 +7,14 @@ pnpm install
 pnpm test
 ```
 
-Plain JavaScript, no build step. [`AGENTS.md`](../AGENTS.md) has the map of the code and its rules.
+JavaScript, no build step: plugins and npm run these files as they are. The types are in JSDoc comments, and TypeScript only checks them. [`AGENTS.md`](../AGENTS.md) has the map of the code and its rules.
 
 | Command | What it does |
 | --- | --- |
 | `node src/cli.js …` | makevid, as it is in this folder |
 | `pnpm test` | The tests, but for the mouse. They use homes in temporary folders, never your configuration |
+| `pnpm format` | Formats every file with Prettier |
+| `pnpm lint` | Checks the format and the types |
 | `pnpm sync` | Writes the manifests from `package.json` |
 | `pnpm check` | Whether manifests, skills and changelog agree with it |
 | `pnpm build:community` | Generates, validates and packs the [Community edition](claude-directory.md) |

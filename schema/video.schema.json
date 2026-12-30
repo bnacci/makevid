@@ -1415,6 +1415,11 @@
                 ],
                 "additionalProperties": false
               },
+              "backdrop": {
+                "description": "What moves behind this scene, instead of theme.backdrop",
+                "type": "string",
+                "pattern": "^(?:none|glow|grid|dots|waves|particles|rays|rings|streaks|grain|confetti|shapes|code|animations\\/[\\w-]{1,60}\\.js)$"
+              },
               "leave": {
                 "description": "How this scene gives way to the next, instead of theme.transition",
                 "type": "string",
@@ -1493,11 +1498,6 @@
                   ],
                   "additionalProperties": false
                 }
-              },
-              "backdrop": {
-                "description": "What moves behind this scene, instead of theme.backdrop",
-                "type": "string",
-                "pattern": "^(?:none|glow|grid|dots|waves|particles|rays|rings|streaks|grain|confetti|shapes|code|animations\\/[\\w-]{1,60}\\.js)$"
               },
               "backgrounds": {
                 "description": "Colours the words take turns with",

@@ -1,0 +1,16 @@
+# Written by scripts/sync.mjs, which compares every byte.
+schema/
+plugins/**/*.json
+server.json
+.agents/
+.claude-plugin/
+.cursor-plugin/
+package.json
+# Text for people and agents: the line breaks and tables are the author's.
+*.md
+# Test data, read as it is.
+test/fixtures/*.xml
+examples/
+pnpm-lock.yaml
+dist/
+out/

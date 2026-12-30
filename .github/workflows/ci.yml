@@ -31,6 +31,9 @@ jobs:
       - run: node --version
       - if: runner.os == 'Linux'
         run: sudo apt-get update -q && sudo apt-get install -yq xvfb xdotool imagemagick
+      - name: Format and types
+        if: runner.os == 'Linux'
+        run: pnpm lint
       - run: node src/cli.js setup --yes
       - run: pnpm test
       - name: A real window, with the real mouse

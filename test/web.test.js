@@ -8,21 +8,30 @@ import {after, before, test} from "node:test";
 import {probe} from "../src/tools.js";
 import {connect} from "./client.js";
 
-let mcp, site, url;
-const folder = mkdtempSync(join(tmpdir(), "makevid-test-")), dir = join(folder, "shop");
+let mcp;
+let site;
+let url;
+const folder = mkdtempSync(join(tmpdir(), "makevid-test-"));
+const dir = join(folder, "shop");
 const recorded = name => JSON.parse(readFileSync(join(dir, "screens", `${name}.json`), "utf8"));
 
 before(async () => {
   site = createServer((q, s) => {
     const logo = q.url === "/logo.svg";
     s.setHeader("content-type", logo ? "image/svg+xml" : "text/html");
-    createReadStream(new URL(logo ? "./fixtures/logo.svg" : "./fixtures/shop.html", import.meta.url)).pipe(s);
+    createReadStream(
+      new URL(logo ? "./fixtures/logo.svg" : "./fixtures/shop.html", import.meta.url),
+    ).pipe(s);
   }).listen(0, "127.0.0.1");
   await new Promise(r => site.once("listening", r));
   url = `localhost:${site.address().port}`;
   mcp = await connect({MAKEVID_HOME: folder});
 });
-after(async () => { await mcp?.close(); site?.close(); rmSync(folder, {recursive: true, force: true, maxRetries: 5}); });
+after(async () => {
+  await mcp?.close();
+  site?.close();
+  rmSync(folder, {recursive: true, force: true, maxRetries: 5});
+});
 
 test("introduces itself and its tools", async () => {
   assert.match(mcp.hello.instructions, /guide/);
@@ -30,7 +39,12 @@ test("introduces itself and its tools", async () => {
   assert.match((await mcp.ok("guide")).text, /^# Making a video/);
   assert.match((await mcp.ok("guide", {topic: "direction"})).text, /^# Direction/);
   assert.match((await mcp.ok("guide", {topic: "review"})).text, /^# Review/);
-  for (const t of ["guide", "open", "look", "act", "record", "save_video", "preview", "render"]) assert.ok(tools.some(x => x.name === t), t);
+  for (const t of ["guide", "open", "look", "act", "record", "save_video", "preview", "render"]) {
+    assert.ok(
+      tools.some(x => x.name === t),
+      t,
+    );
+  }
   assert.match((await mcp.ok("guide")).text, /The steps/);
   assert.match((await mcp.call("act", {action: "click", text: "x"})).text, /open/);
 });
@@ -43,7 +57,12 @@ test("opens a site, reads its brand and records it", async () => {
   const brand = JSON.parse((await mcp.ok("brand")).text);
   assert.equal(brand.buttonColours[0], "#0a7a5a");
   assert.equal(brand.logos.length, 2);
-  assert.deepEqual(brand.theme, {accent: "#0a7a5a", dark: "#222222", light: "#ffffff", logo: brand.logos[0]});
+  assert.deepEqual(brand.theme, {
+    accent: "#0a7a5a",
+    dark: "#222222",
+    light: "#ffffff",
+    logo: brand.logos[0],
+  });
   assert.ok(existsSync(join(dir, brand.logos[0])));
 
   await mcp.ok("record", {do: "start", name: "search"});
@@ -54,9 +73,17 @@ test("opens a site, reads its brand and records it", async () => {
   assert.equal((await mcp.ok("record", {do: "stop"})).images.length, 1);
   const {steps, width, height, device} = recorded("search");
   assert.deepEqual([width, height, device], [1040, 1160, "window"]);
-  assert.deepEqual(steps.filter(s => s.kind).map(s => s.kind), ["type", "click"]);
+  assert.deepEqual(
+    steps.filter(s => s.kind).map(s => s.kind),
+    ["type", "click"],
+  );
   assert.equal(steps.filter(s => s.image).length, 5);
-  steps.filter(s => s.image).forEach((s, n) => { assert.equal(s.image, `screens/search-${n}.jpg`); assert.ok(existsSync(join(dir, s.image))); });
+  steps
+    .filter(s => s.image)
+    .forEach((s, n) => {
+      assert.equal(s.image, `screens/search-${n}.jpg`);
+      assert.ok(existsSync(join(dir, s.image)));
+    });
 });
 
 test("a scroll knows how far it went and what stayed", async () => {
@@ -71,42 +98,102 @@ test("a scroll knows how far it went and what stayed", async () => {
 test("secrets stay out and failures leave no trace", async () => {
   await mcp.ok("act", {action: "scroll", value: "top"});
   await mcp.ok("record", {do: "start", name: "private"});
-  assert.match((await mcp.call("act", {action: "type", text: "Password", value: "hunter2"})).text, /never recorded/);
-  assert.match((await mcp.call("act", {action: "click", text: "not on this page"})).text, /was not found/);
+  assert.match(
+    (await mcp.call("act", {action: "type", text: "Password", value: "hunter2"})).text,
+    /never recorded/,
+  );
+  assert.match(
+    (await mcp.call("act", {action: "click", text: "not on this page"})).text,
+    /was not found/,
+  );
   await mcp.ok("act", {action: "hide", text: "someone@example.com"});
   await mcp.ok("record", {do: "stop"});
   assert.deepEqual(recorded("private").steps, [{image: "screens/private-0.jpg"}]);
   assert.match((await mcp.call("open", {project: "../out", target: "web", url})).text, /lowercase/);
-  assert.match((await mcp.call("add_file", {project: "shop", from: join(folder, "x.exe")})).text, /Only images/);
+  assert.match(
+    (await mcp.call("add_file", {project: "shop", from: join(folder, "x.exe")})).text,
+    /Only images/,
+  );
 });
 
 test("writes, edits, previews and renders", async () => {
-  const video = {format: "horizontal", theme: {accent: "#0a7a5a", logo: "assets/logo-1.svg"}, music: {style: "bright"}, scenes: [
-    {type: "screen", seconds: 1, recording: "search", title: "Find"},
-    {type: "screen", seconds: 1, recording: "about", title: "Read", device: "phone"},
-    {type: "image", seconds: 0.5, image: "screens/search-0.jpg", title: "<b>Look</b>"},
-    {type: "words", words: ["Now."]}, {type: "end", seconds: 1, title: "Buy", button: "shop.example"}]};
+  const video = {
+    format: "horizontal",
+    theme: {accent: "#0a7a5a", logo: "assets/logo-1.svg"},
+    music: {style: "bright"},
+    scenes: [
+      {type: "screen", seconds: 1, recording: "search", title: "Find"},
+      {type: "screen", seconds: 1, recording: "about", title: "Read", device: "phone"},
+      {type: "image", seconds: 0.5, image: "screens/search-0.jpg", title: "<b>Look</b>"},
+      {type: "words", words: ["Now."]},
+      {type: "end", seconds: 1, title: "Buy", button: "shop.example"},
+    ],
+  };
   assert.match((await mcp.ok("save_video", {project: "shop", video})).text, /Total: 4 s/);
-  assert.match((await mcp.call("edit_video", {project: "shop", edits: [{path: "scenes[0].recording", value: "gone"}]})).text, /no recording "gone"/);
-  assert.equal(JSON.parse(readFileSync(join(dir, "video.json"), "utf8")).scenes[0].recording, "search", "a broken edit is not kept");
-  await mcp.ok("edit_video", {project: "shop", edits: [{path: "scenes[2].text", value: "\"quotes\" & more"}, {path: "scenes[0]+", value: {type: "hook", seconds: 1, lines: ["Hi?"]}}]});
+  assert.match(
+    (
+      await mcp.call("edit_video", {
+        project: "shop",
+        edits: [{path: "scenes[0].recording", value: "gone"}],
+      })
+    ).text,
+    /no recording "gone"/,
+  );
+  assert.equal(
+    JSON.parse(readFileSync(join(dir, "video.json"), "utf8")).scenes[0].recording,
+    "search",
+    "a broken edit is not kept",
+  );
+  await mcp.ok("edit_video", {
+    project: "shop",
+    edits: [
+      {path: "scenes[2].text", value: '"quotes" & more'},
+      {path: "scenes[0]+", value: {type: "hook", seconds: 1, lines: ["Hi?"]}},
+    ],
+  });
   assert.equal((await mcp.ok("preview", {project: "shop"})).images.length, 1);
   let {text} = await mcp.ok("render", {project: "shop"});
   while (!text.startsWith("Done")) ({text} = await mcp.ok("render_status", {project: "shop"}));
   const made = await probe(join(dir, "out", "shop.mp4"));
-  assert.deepEqual([made.width, made.height, Math.round(made.seconds), made.audio], [1920, 1080, 5, true]);
+  assert.deepEqual(
+    [made.width, made.height, Math.round(made.seconds), made.audio],
+    [1920, 1080, 5, true],
+  );
 
   // A recording made with another tool: the rendered video itself will do.
-  assert.match((await mcp.ok("add_file", {project: "shop", from: join(dir, "out", "shop.mp4"), name: "own.mp4"})).text, /"width": 1920/);
-  await mcp.ok("edit_video", {project: "shop", edits: [{path: "scenes[1]", value: {type: "screen", seconds: 1, title: "Clip", clip: "assets/own.mp4", from: 1}}]});
+  assert.match(
+    (
+      await mcp.ok("add_file", {
+        project: "shop",
+        from: join(dir, "out", "shop.mp4"),
+        name: "own.mp4",
+      })
+    ).text,
+    /"width": 1920/,
+  );
+  await mcp.ok("edit_video", {
+    project: "shop",
+    edits: [
+      {
+        path: "scenes[1]",
+        value: {type: "screen", seconds: 1, title: "Clip", clip: "assets/own.mp4", from: 1},
+      },
+    ],
+  });
   assert.equal((await mcp.ok("preview", {project: "shop", times: [1.5]})).images.length, 1);
 
   // A render that is stopped does not take the video that was ready.
-  assert.match((await mcp.ok("render_cancel", {project: "shop"})).text, /Nothing is being rendered/);
+  assert.match(
+    (await mcp.ok("render_cancel", {project: "shop"})).text,
+    /Nothing is being rendered/,
+  );
   const going = mcp.ok("render", {project: "shop"});
   await new Promise(r => setTimeout(r, 300));
   assert.match((await mcp.ok("render_cancel", {project: "shop"})).text, /Cancelled/);
   assert.match((await going).text, /was cancelled/);
   assert.equal(Math.round((await probe(join(dir, "out", "shop.mp4"))).seconds), 5);
-  assert.deepEqual(Object.keys(JSON.parse((await mcp.ok("get_video", {project: "shop"})).text).recordings).sort(), ["about", "private", "search"]);
+  assert.deepEqual(
+    Object.keys(JSON.parse((await mcp.ok("get_video", {project: "shop"})).text).recordings).sort(),
+    ["about", "private", "search"],
+  );
 });

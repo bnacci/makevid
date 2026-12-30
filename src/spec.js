@@ -5,221 +5,885 @@ import {homedir} from "node:os";
 import {isAbsolute, join, normalize, resolve} from "node:path";
 import * as z from "zod/v4";
 
+/** A moment of the scene and a value: [second, image number]. */
 const pair = z.tuple([z.number().min(0), z.number()]);
-const seconds = z.number().min(0.5).max(60).optional().describe("Length. Rounded to the beat; left out, it follows the content");
-const NUMBER = String.raw`\s*[\d.]+(?:%|deg)?\s*`, FORMS = String.raw`#(?:[0-9a-fA-F]{3}|[0-9a-fA-F]{6})|(?:rgb|hsl)\(${NUMBER}[, ]${NUMBER}[, ]${NUMBER}\)`;
-export const colour = z.string().regex(new RegExp(`^(?:${FORMS})$`), "must be a colour such as #2F6BFF, #26f, rgb(47, 107, 255) or hsl(223, 100%, 59%)");
-const background = z.string().regex(new RegExp(`^(?:accent|dark|light|alert|${FORMS})$`), "must be accent, dark, light, alert or a colour such as #2F6BFF").optional()
-  .describe("accent, dark, light, alert (theme colours) or any colour. Alternate them between scenes");
-const color = colour.optional().describe("Colour of the text, when the automatic one is not what the user wants");
-export const file = z.string().min(1).refine(p => !isAbsolute(p) && !normalize(p).startsWith("..") && !/^[a-z]+:/i.test(p), "must be a path inside the project, such as assets/logo.svg");
-const fonts = z.union([file, z.array(z.strictObject({file, weight: z.number().int().min(100).max(900)})).min(1).max(9)]);
 
-const voice = z.strictObject({
-  file: file.describe("An audio file: a recording of a person, or a synthetic voice the user has the right to use"),
-  text: z.string().min(1).max(600).optional().describe("Exactly what the file says. Captions, if the user asked for them, come from here"),
-  captions: file.optional().describe("Or an .srt or .vtt of that file, for exact times"),
-}).optional().describe("Narration of the scene. The music goes down under it, and without seconds the scene lasts as long as the voice");
-const side = z.strictObject({
-  image: file.optional(), text: z.string().min(1).max(60).optional().describe("Instead of a picture, such as: 3 hours by hand"),
-  label: z.string().max(20).optional().describe("Default: Before and After, in the language of the video"),
-});
+// Fields that several scenes share. Each description is read by agents, so it says when to use
+// the field and not only what it is.
+const seconds = z
+  .number()
+  .min(0.5)
+  .max(60)
+  .optional()
+  .describe("Length. Rounded to the beat; left out, it follows the content");
 
-const ANIMATION = String.raw`animations/[\w-]{1,60}\.js`;
-export const BACKDROPS = ["none", "glow", "grid", "dots", "waves", "particles", "rays", "rings", "streaks", "grain", "confetti", "shapes", "code"];
-const backing = z.string().regex(new RegExp(`^(?:${BACKDROPS.join("|")}|${ANIMATION})$`), `must be ${BACKDROPS.join(", ")} or an animation of the project, such as animations/rain.js`).optional();
-const backdrop = backing.describe("What moves behind this scene, instead of theme.backdrop");
-export const TRANSITIONS = ["cut", "fade", "blur", "slide", "push", "whip", "zoom", "wipe", "light", "morph", "melt", "square", "circle", "bars", "curtain"];
-export const MOTIONS = ["rise", "fade", "slide", "stamp", "wave", "mask", "flip", "scramble", "track"];
-const motion = z.enum(MOTIONS).optional().describe("How the title of this scene comes in, instead of theme.motion");
-const emphasis = z.strictObject({
-  text: z.string().min(1).max(40).describe("Words of the title or of the lines, exactly as they are there"),
-  style: z.enum(["marker", "underline", "circle", "color"]).optional().describe("Default marker"),
-}).optional().describe("Marks the words that matter, after they come in. One scene in three, at most");
-const leave = z.enum(TRANSITIONS).optional().describe("How this scene gives way to the next, instead of theme.transition");
-export const SOUNDS = ["whoosh", "swish", "pop", "bubble", "click", "tick", "typing", "hit", "boom", "riser", "swell", "drop", "ding", "chime", "sparkle", "coin", "notify", "success", "error", "shutter", "page", "glitch", "heartbeat"];
-const sounds = z.array(z.strictObject({
-  at: z.number().min(0).describe("Second in the scene"), sound: z.enum(SOUNDS).optional(), file: file.optional().describe("Or a sound of the project that the user may use"), volume: z.number().min(0).max(1).optional().describe("Default 0.6"),
-})).max(20).optional().describe("Sound effects where something happens. See the guide, topic sound");
+// The colours that are accepted: #rgb, #rrggbb, rgb() and hsl(). Nothing else reaches the page's
+// CSS.
+const NUMBER = String.raw`\s*[\d.]+(?:%|deg)?\s*`;
+const FORMS = String.raw`#(?:[0-9a-fA-F]{3}|[0-9a-fA-F]{6})|(?:rgb|hsl)\(${NUMBER}[, ]${NUMBER}[, ]${NUMBER}\)`;
+export const colour = z
+  .string()
+  .regex(
+    new RegExp(`^(?:${FORMS})$`),
+    "must be a colour such as #2F6BFF, #26f, rgb(47, 107, 255) or hsl(223, 100%, 59%)",
+  );
+const background = z
+  .string()
+  .regex(
+    new RegExp(`^(?:accent|dark|light|alert|${FORMS})$`),
+    "must be accent, dark, light, alert or a colour such as #2F6BFF",
+  )
+  .optional()
+  .describe(
+    "accent, dark, light, alert (theme colours) or any colour. Alternate them between scenes",
+  );
+const color = colour
+  .optional()
+  .describe("Colour of the text, when the automatic one is not what the user wants");
 
-const scene = z.discriminatedUnion("type", [
-  z.strictObject({
-    type: z.literal("hook"), effect: z.enum([...MOTIONS, "typed"]).optional().describe("How the lines come in. Default: theme.motion. typed is a cursor writing, with key sounds: only when writing is part of the subject"), seconds, voice, backdrop, leave, sounds, emphasis, background, color,
-    lines: z.array(z.string().min(1).max(40)).min(1).max(5).describe("One short line each. The viewer's problem, question or a surprise; not the product's name"),
-    highlight: z.number().int().min(0).optional().describe("Line (from 0) shown in the alert colour, with an error sound"),
-  }).describe("An opening made of words. One way to start, not the only one: a screen, a picture, a number, a quote or an animation can open too"),
-  z.strictObject({
-    type: z.literal("logo"), seconds, voice, backdrop, leave, sounds, motion, background, color,
-    name: z.string().max(40).optional(), badge: z.string().max(20).optional().describe("Short tag under the name, such as a version"),
-    text: z.string().max(80).optional(),
-  }).describe("The logo lands, with the product's name"),
-  z.strictObject({
-    type: z.literal("screen"), seconds, voice, backdrop, leave, sounds, motion, emphasis, background, color,
-    title: z.string().max(40).describe("One or two words"), text: z.string().max(90).optional().describe("One line that says what the screen shows"),
-    recording: z.string().optional().describe("Name of a recording made with `record`. Camera, pointer and timing are worked out from it"),
-    image: file.optional().describe("Or a single still"),
-    clip: file.optional().describe("Or a video file (a phone's or desktop's own screen recording)"),
-    from: z.number().min(0).optional().describe("clip: second to start at"), speed: z.number().min(0.25).max(8).optional().describe("clip: playback speed"),
-    device: z.enum(["window", "phone"]).optional().describe("Frame. Default: from the recording"),
-    result: z.enum(["success", "error"]).optional().describe("Sound when the last state appears"),
-    focus: z.tuple([z.number(), z.number(), z.number(), z.number()]).optional().describe("[x, y, width, height] in the recording's units: what the camera ends on"),
-    zoom: z.boolean().optional().describe("false keeps the whole screen in view. Default: true for windows, false for phones"),
-    camera: z.array(z.tuple([z.number().min(0), z.number(), z.number(), z.number().positive()])).optional().describe("Full control: [second in the scene, x, y, width] keyframes, in the recording's units"),
-    shots: z.array(pair).optional().describe("Full control: [second, image number] changes"),
-    clicks: z.array(z.tuple([z.number().min(0), z.number(), z.number()])).optional().describe("Full control: [second, x, y]"),
-  }).describe("The real interface in a 3D frame, with moving camera and pointer"),
-  z.strictObject({
-    type: z.literal("image"), seconds, voice, backdrop, leave, sounds, motion, emphasis, background, color, image: file, title: z.string().max(40).optional(), text: z.string().max(90).optional(),
-  }).describe("A full-bleed picture with a slow zoom"),
-  z.strictObject({
-    type: z.literal("text"), seconds, voice, backdrop, leave, sounds, motion, emphasis, background, color, title: z.string().max(80), text: z.string().max(140).optional(),
-  }).describe("A statement on a plain background"),
-  z.strictObject({
-    type: z.literal("words"), seconds, voice, leave, sounds, backdrop, leave, sounds, backgrounds: z.array(background.unwrap()).min(1).max(8).optional().describe("Colours the words take turns with"), words: z.array(z.string().min(1).max(30)).min(1).max(8).describe("One per beat, full screen"),
-  }).describe("Quick words, one hit each. Good right before the end"),
-  z.strictObject({
-    type: z.literal("animation"), seconds, voice, backdrop, leave, sounds, motion, emphasis, background, color, title: z.string().max(40).optional(), text: z.string().max(90).optional(),
-    file: z.string().regex(new RegExp(`^${ANIMATION}$`), "must be a file made with the animation tool, such as animations/map.js"),
-    data: z.record(z.string(), z.any()).optional().describe("What the animation reads as s.data: words, numbers"), images: z.array(file).max(12).optional().describe("Pictures it reads as s.images"),
-  }).describe("An animation that you wrote for this video. See the guide, topic motion"),
-  z.strictObject({
-    type: z.literal("compare"), seconds, voice, backdrop, leave, sounds, motion, emphasis, background, color, title: z.string().max(40).optional(), text: z.string().max(90).optional(),
-    before: side, after: side,
-  }).describe("Before and after. Two pictures of the same place: a line uncovers the second. Or two texts, one against the other. Both sides of the same kind"),
-  z.strictObject({
-    type: z.literal("list"), seconds, voice, backdrop, leave, sounds, motion, emphasis, background, color, title: z.string().max(40).optional(),
-    items: z.array(z.string().min(1).max(60)).min(2).max(6).describe("They come in one by one, on the beat. A few words each"),
-    marker: z.enum(["check", "number", "cross", "dot"]).optional().describe("Default check. number for steps, cross for what is left behind"),
-  }).describe("Short points that enter one by one"),
-  z.strictObject({
-    type: z.literal("quote"), seconds, voice, backdrop, leave, sounds, background, color,
-    quote: z.string().min(1).max(180).describe("The person's own words, without quotation marks. Only what a real person said and the user gave, or that is public on the product's site: never invented, never improved"),
-    author: z.string().min(1).max(40).describe("Who said it"), role: z.string().max(60).optional().describe("What they do, or where"), image: file.optional().describe("Their picture, if they agreed to it"),
-  }).describe("Somebody's words about the product"),
-  z.strictObject({
-    type: z.literal("end"), seconds, voice, backdrop, leave, sounds, motion, emphasis, background, color, title: z.string().max(40), text: z.string().max(90).optional(),
-    button: z.string().max(40).optional().describe("Only if the user wants something here: an address, a handle, a phone, a price, a date"),
-    style: z.enum(["plain", "underline", "button"]).optional().describe("How it is drawn. Default plain"), logo: z.boolean().optional().describe("false leaves the logo out"),
-  }).describe("One way to finish: a sentence, with the logo and one more line if the user wants them. Any other scene can be the last one too"),
+/** A path inside the project. Absolute paths, `..` and URLs are refused. */
+export const file = z
+  .string()
+  .min(1)
+  .refine(
+    p => !isAbsolute(p) && !normalize(p).startsWith("..") && !/^[a-z]+:/i.test(p),
+    "must be a path inside the project, such as assets/logo.svg",
+  );
+
+/** One font file, or one per weight. */
+const fonts = z.union([
+  file,
+  z
+    .array(z.strictObject({file, weight: z.number().int().min(100).max(900)}))
+    .min(1)
+    .max(9),
 ]);
 
-/** Any accepted colour as #rrggbb. */
+const voice = z
+  .strictObject({
+    file: file.describe(
+      "An audio file: a recording of a person, or a synthetic voice the user has the right to use",
+    ),
+    text: z
+      .string()
+      .min(1)
+      .max(600)
+      .optional()
+      .describe("Exactly what the file says. Captions, if the user asked for them, come from here"),
+    captions: file.optional().describe("Or an .srt or .vtt of that file, for exact times"),
+  })
+  .optional()
+  .describe(
+    "Narration of the scene. The music goes down under it, and without seconds the scene lasts as long as the voice",
+  );
+
+/** One side of a `compare` scene: a picture or a text. */
+const side = z.strictObject({
+  image: file.optional(),
+  text: z
+    .string()
+    .min(1)
+    .max(60)
+    .optional()
+    .describe("Instead of a picture, such as: 3 hours by hand"),
+  label: z
+    .string()
+    .max(20)
+    .optional()
+    .describe("Default: Before and After, in the language of the video"),
+});
+
+/** The only place an animation can be in: a file name, without folders or dots. */
+const ANIMATION = String.raw`animations/[\w-]{1,60}\.js`;
+
+/** What can move behind a scene. All but `none` and `code` are drawn by engine/backdrops.js. */
+export const BACKDROPS = [
+  "none",
+  "glow",
+  "grid",
+  "dots",
+  "waves",
+  "particles",
+  "rays",
+  "rings",
+  "streaks",
+  "grain",
+  "confetti",
+  "shapes",
+  "code",
+];
+const backing = z
+  .string()
+  .regex(
+    new RegExp(`^(?:${BACKDROPS.join("|")}|${ANIMATION})$`),
+    `must be ${BACKDROPS.join(", ")} or an animation of the project, such as animations/rain.js`,
+  )
+  .optional();
+const backdrop = backing.describe("What moves behind this scene, instead of theme.backdrop");
+
+/** How a scene gives way to the next. Drawn by `between` in engine/stage.html. */
+export const TRANSITIONS = [
+  "cut",
+  "fade",
+  "blur",
+  "slide",
+  "push",
+  "whip",
+  "zoom",
+  "wipe",
+  "light",
+  "morph",
+  "melt",
+  "square",
+  "circle",
+  "bars",
+  "curtain",
+];
+
+/** How a title comes in. Drawn by `enter` in engine/stage.html. */
+export const MOTIONS = [
+  "rise",
+  "fade",
+  "slide",
+  "stamp",
+  "wave",
+  "mask",
+  "flip",
+  "scramble",
+  "track",
+];
+const motion = z
+  .enum(MOTIONS)
+  .optional()
+  .describe("How the title of this scene comes in, instead of theme.motion");
+const emphasis = z
+  .strictObject({
+    text: z
+      .string()
+      .min(1)
+      .max(40)
+      .describe("Words of the title or of the lines, exactly as they are there"),
+    style: z.enum(["marker", "underline", "circle", "color"]).optional().describe("Default marker"),
+  })
+  .optional()
+  .describe("Marks the words that matter, after they come in. One scene in three, at most");
+const leave = z
+  .enum(TRANSITIONS)
+  .optional()
+  .describe("How this scene gives way to the next, instead of theme.transition");
+
+/** The sound effects, made in src/sounds.js. */
+export const SOUNDS = [
+  "whoosh",
+  "swish",
+  "pop",
+  "bubble",
+  "click",
+  "tick",
+  "typing",
+  "hit",
+  "boom",
+  "riser",
+  "swell",
+  "drop",
+  "ding",
+  "chime",
+  "sparkle",
+  "coin",
+  "notify",
+  "success",
+  "error",
+  "shutter",
+  "page",
+  "glitch",
+  "heartbeat",
+];
+const sounds = z
+  .array(
+    z.strictObject({
+      at: z.number().min(0).describe("Second in the scene"),
+      sound: z.enum(SOUNDS).optional(),
+      file: file.optional().describe("Or a sound of the project that the user may use"),
+      volume: z.number().min(0).max(1).optional().describe("Default 0.6"),
+    }),
+  )
+  .max(20)
+  .optional()
+  .describe("Sound effects where something happens. See the guide, topic sound");
+
+/**
+ * Every kind of scene, told apart by `type`. A field nobody knows is an error, so that a typo is
+ * noticed.
+ */
+const scene = z.discriminatedUnion("type", [
+  z
+    .strictObject({
+      type: z.literal("hook"),
+      effect: z
+        .enum([...MOTIONS, "typed"])
+        .optional()
+        .describe(
+          "How the lines come in. Default: theme.motion. typed is a cursor writing, with key sounds: only when writing is part of the subject",
+        ),
+      seconds,
+      voice,
+      backdrop,
+      leave,
+      sounds,
+      emphasis,
+      background,
+      color,
+      lines: z
+        .array(z.string().min(1).max(40))
+        .min(1)
+        .max(5)
+        .describe(
+          "One short line each. The viewer's problem, question or a surprise; not the product's name",
+        ),
+      highlight: z
+        .number()
+        .int()
+        .min(0)
+        .optional()
+        .describe("Line (from 0) shown in the alert colour, with an error sound"),
+    })
+    .describe(
+      "An opening made of words. One way to start, not the only one: a screen, a picture, a number, a quote or an animation can open too",
+    ),
+  z
+    .strictObject({
+      type: z.literal("logo"),
+      seconds,
+      voice,
+      backdrop,
+      leave,
+      sounds,
+      motion,
+      background,
+      color,
+      name: z.string().max(40).optional(),
+      badge: z.string().max(20).optional().describe("Short tag under the name, such as a version"),
+      text: z.string().max(80).optional(),
+    })
+    .describe("The logo lands, with the product's name"),
+  z
+    .strictObject({
+      type: z.literal("screen"),
+      seconds,
+      voice,
+      backdrop,
+      leave,
+      sounds,
+      motion,
+      emphasis,
+      background,
+      color,
+      title: z.string().max(40).describe("One or two words"),
+      text: z.string().max(90).optional().describe("One line that says what the screen shows"),
+      recording: z
+        .string()
+        .optional()
+        .describe(
+          "Name of a recording made with `record`. Camera, pointer and timing are worked out from it",
+        ),
+      image: file.optional().describe("Or a single still"),
+      clip: file
+        .optional()
+        .describe("Or a video file (a phone's or desktop's own screen recording)"),
+      from: z.number().min(0).optional().describe("clip: second to start at"),
+      speed: z.number().min(0.25).max(8).optional().describe("clip: playback speed"),
+      device: z.enum(["window", "phone"]).optional().describe("Frame. Default: from the recording"),
+      result: z.enum(["success", "error"]).optional().describe("Sound when the last state appears"),
+      focus: z
+        .tuple([z.number(), z.number(), z.number(), z.number()])
+        .optional()
+        .describe("[x, y, width, height] in the recording's units: what the camera ends on"),
+      zoom: z
+        .boolean()
+        .optional()
+        .describe(
+          "false keeps the whole screen in view. Default: true for windows, false for phones",
+        ),
+      camera: z
+        .array(z.tuple([z.number().min(0), z.number(), z.number(), z.number().positive()]))
+        .optional()
+        .describe(
+          "Full control: [second in the scene, x, y, width] keyframes, in the recording's units",
+        ),
+      shots: z.array(pair).optional().describe("Full control: [second, image number] changes"),
+      clicks: z
+        .array(z.tuple([z.number().min(0), z.number(), z.number()]))
+        .optional()
+        .describe("Full control: [second, x, y]"),
+    })
+    .describe("The real interface in a 3D frame, with moving camera and pointer"),
+  z
+    .strictObject({
+      type: z.literal("image"),
+      seconds,
+      voice,
+      backdrop,
+      leave,
+      sounds,
+      motion,
+      emphasis,
+      background,
+      color,
+      image: file,
+      title: z.string().max(40).optional(),
+      text: z.string().max(90).optional(),
+    })
+    .describe("A full-bleed picture with a slow zoom"),
+  z
+    .strictObject({
+      type: z.literal("text"),
+      seconds,
+      voice,
+      backdrop,
+      leave,
+      sounds,
+      motion,
+      emphasis,
+      background,
+      color,
+      title: z.string().max(80),
+      text: z.string().max(140).optional(),
+    })
+    .describe("A statement on a plain background"),
+  z
+    .strictObject({
+      type: z.literal("words"),
+      seconds,
+      voice,
+      backdrop,
+      leave,
+      sounds,
+      backgrounds: z
+        .array(background.unwrap())
+        .min(1)
+        .max(8)
+        .optional()
+        .describe("Colours the words take turns with"),
+      words: z.array(z.string().min(1).max(30)).min(1).max(8).describe("One per beat, full screen"),
+    })
+    .describe("Quick words, one hit each. Good right before the end"),
+  z
+    .strictObject({
+      type: z.literal("animation"),
+      seconds,
+      voice,
+      backdrop,
+      leave,
+      sounds,
+      motion,
+      emphasis,
+      background,
+      color,
+      title: z.string().max(40).optional(),
+      text: z.string().max(90).optional(),
+      file: z
+        .string()
+        .regex(
+          new RegExp(`^${ANIMATION}$`),
+          "must be a file made with the animation tool, such as animations/map.js",
+        ),
+      data: z
+        .record(z.string(), z.any())
+        .optional()
+        .describe("What the animation reads as s.data: words, numbers"),
+      images: z.array(file).max(12).optional().describe("Pictures it reads as s.images"),
+    })
+    .describe("An animation that you wrote for this video. See the guide, topic motion"),
+  z
+    .strictObject({
+      type: z.literal("compare"),
+      seconds,
+      voice,
+      backdrop,
+      leave,
+      sounds,
+      motion,
+      emphasis,
+      background,
+      color,
+      title: z.string().max(40).optional(),
+      text: z.string().max(90).optional(),
+      before: side,
+      after: side,
+    })
+    .describe(
+      "Before and after. Two pictures of the same place: a line uncovers the second. Or two texts, one against the other. Both sides of the same kind",
+    ),
+  z
+    .strictObject({
+      type: z.literal("list"),
+      seconds,
+      voice,
+      backdrop,
+      leave,
+      sounds,
+      motion,
+      emphasis,
+      background,
+      color,
+      title: z.string().max(40).optional(),
+      items: z
+        .array(z.string().min(1).max(60))
+        .min(2)
+        .max(6)
+        .describe("They come in one by one, on the beat. A few words each"),
+      marker: z
+        .enum(["check", "number", "cross", "dot"])
+        .optional()
+        .describe("Default check. number for steps, cross for what is left behind"),
+    })
+    .describe("Short points that enter one by one"),
+  z
+    .strictObject({
+      type: z.literal("quote"),
+      seconds,
+      voice,
+      backdrop,
+      leave,
+      sounds,
+      background,
+      color,
+      quote: z
+        .string()
+        .min(1)
+        .max(180)
+        .describe(
+          "The person's own words, without quotation marks. Only what a real person said and the user gave, or that is public on the product's site: never invented, never improved",
+        ),
+      author: z.string().min(1).max(40).describe("Who said it"),
+      role: z.string().max(60).optional().describe("What they do, or where"),
+      image: file.optional().describe("Their picture, if they agreed to it"),
+    })
+    .describe("Somebody's words about the product"),
+  z
+    .strictObject({
+      type: z.literal("end"),
+      seconds,
+      voice,
+      backdrop,
+      leave,
+      sounds,
+      motion,
+      emphasis,
+      background,
+      color,
+      title: z.string().max(40),
+      text: z.string().max(90).optional(),
+      button: z
+        .string()
+        .max(40)
+        .optional()
+        .describe(
+          "Only if the user wants something here: an address, a handle, a phone, a price, a date",
+        ),
+      style: z
+        .enum(["plain", "underline", "button"])
+        .optional()
+        .describe("How it is drawn. Default plain"),
+      logo: z.boolean().optional().describe("false leaves the logo out"),
+    })
+    .describe(
+      "One way to finish: a sentence, with the logo and one more line if the user wants them. Any other scene can be the last one too",
+    ),
+]);
+
+/**
+ * Any accepted colour as #rrggbb, which is what contrast is measured on.
+ * @param {string} value
+ * @returns {string}
+ */
 export function hex(value) {
-  if (value.startsWith("#")) return (value.length === 4 ? `#${[...value.slice(1)].map(c => c + c).join("")}` : value).toLowerCase();
-  const parts = value.match(/[\d.]+%?/g), n = parts.map(parseFloat);
+  if (value.startsWith("#")) {
+    return (
+      value.length === 4 ? `#${[...value.slice(1)].map(c => c + c).join("")}` : value
+    ).toLowerCase();
+  }
+  const parts = value.match(/[\d.]+%?/g);
+  const n = parts.map(parseFloat);
   let rgb = n.map((v, i) => (parts[i].endsWith("%") ? v * 2.55 : v));
   if (value.startsWith("hsl")) {
-    const [h, s, l] = [n[0] % 360, Math.min(1, n[1] / 100), Math.min(1, n[2] / 100)], a = s * Math.min(l, 1 - l);
-    rgb = [0, 8, 4].map(k => { const m = (k + h / 30) % 12; return 255 * (l - a * Math.max(-1, Math.min(m - 3, 9 - m, 1))); });
+    const [h, s, l] = [n[0] % 360, Math.min(1, n[1] / 100), Math.min(1, n[2] / 100)];
+    const a = s * Math.min(l, 1 - l);
+    rgb = [0, 8, 4].map(k => {
+      const m = (k + h / 30) % 12;
+      return 255 * (l - a * Math.max(-1, Math.min(m - 3, 9 - m, 1)));
+    });
   }
-  return `#${rgb.map(v => Math.round(Math.max(0, Math.min(255, v))).toString(16).padStart(2, "0")).join("")}`;
+  return `#${rgb
+    .map(v =>
+      Math.round(Math.max(0, Math.min(255, v)))
+        .toString(16)
+        .padStart(2, "0"),
+    )
+    .join("")}`;
 }
 
+/** The look of the whole video. */
 export const Theme = z.strictObject({
-  accent: colour.optional(), dark: colour.optional(), light: colour.optional(), alert: colour.optional(),
+  accent: colour.optional(),
+  dark: colour.optional(),
+  light: colour.optional(),
+  alert: colour.optional(),
   logo: file.optional().describe("SVG or large PNG, transparent"),
-  font: fonts.optional().describe("Font of the titles and texts: a file, one per weight, or the name of a Google Fonts family, such as Montserrat, which is downloaded once"), mono: fonts.optional().describe("Font of the typed hook, the badge and the button, in the same forms"),
-  pointer: file.optional().describe("Image that guides the eye instead of the arrow, such as a mascot"),
-  backdrop: backing.describe("What moves behind the scenes. Default none. Choose for the subject, or write one. code lights up `snippets` around the pointer on dark scenes"),
-  snippets: z.array(z.string().max(60)).max(30).optional().describe("Real commands or phrases of the product"),
-  transition: z.enum(TRANSITIONS).optional().describe("Between scenes. fade, blur: soft. slide, push, whip: a camera that moves on. zoom: into what matters. wipe: a soft edge. light: a flare. morph: the next colour spreads as a liquid. melt: one colour becomes the other. square, circle, bars, curtain: graphic. Default fade"),
-  motion: z.enum(MOTIONS).optional().describe("How titles come in. rise: letters from below. fade: out of a blur. slide: words from the side. stamp: words that hit. wave: playful letters. mask: words from behind a line. flip: letters that turn. scramble: decoded, digital. track: letters that come together. Default rise"),
-  depth: z.number().min(0).max(1).optional().describe("How much the screens turn in 3D: 0 flat and still, 1 (default) a lot"),
+  font: fonts
+    .optional()
+    .describe(
+      "Font of the titles and texts: a file, one per weight, or the name of a Google Fonts family, such as Montserrat, which is downloaded once",
+    ),
+  mono: fonts
+    .optional()
+    .describe("Font of the typed hook, the badge and the button, in the same forms"),
+  pointer: file
+    .optional()
+    .describe("Image that guides the eye instead of the arrow, such as a mascot"),
+  backdrop: backing.describe(
+    "What moves behind the scenes. Default none. Choose for the subject, or write one. code lights up `snippets` around the pointer on dark scenes",
+  ),
+  snippets: z
+    .array(z.string().max(60))
+    .max(30)
+    .optional()
+    .describe("Real commands or phrases of the product"),
+  transition: z
+    .enum(TRANSITIONS)
+    .optional()
+    .describe(
+      "Between scenes. fade, blur: soft. slide, push, whip: a camera that moves on. zoom: into what matters. wipe: a soft edge. light: a flare. morph: the next colour spreads as a liquid. melt: one colour becomes the other. square, circle, bars, curtain: graphic. Default fade",
+    ),
+  motion: z
+    .enum(MOTIONS)
+    .optional()
+    .describe(
+      "How titles come in. rise: letters from below. fade: out of a blur. slide: words from the side. stamp: words that hit. wave: playful letters. mask: words from behind a line. flip: letters that turn. scramble: decoded, digital. track: letters that come together. Default rise",
+    ),
+  depth: z
+    .number()
+    .min(0)
+    .max(1)
+    .optional()
+    .describe("How much the screens turn in 3D: 0 flat and still, 1 (default) a lot"),
 });
 
+/** The soundtrack: made by src/music.js, or a file of the user. */
 export const Music = z.strictObject({
-  style: z.enum(["drive", "bright", "calm", "lofi", "piano", "none"]).optional().describe("drive: minor, four on the floor. bright: major. calm: pads, no clap. lofi: slow swing, electric piano, vinyl. piano: piano alone, more with energy. none: only sound effects"),
-  energy: z.number().min(0).max(1).optional().describe("How much happens: 0 almost no drums, 1 everything. Default: 0.6 for drive and bright, 0.3 for calm and piano, 0.5 for lofi"),
+  style: z
+    .enum(["drive", "bright", "calm", "lofi", "piano", "none"])
+    .optional()
+    .describe(
+      "drive: minor, four on the floor. bright: major. calm: pads, no clap. lofi: slow swing, electric piano, vinyl. piano: piano alone, more with energy. none: only sound effects",
+    ),
+  energy: z
+    .number()
+    .min(0)
+    .max(1)
+    .optional()
+    .describe(
+      "How much happens: 0 almost no drums, 1 everything. Default: 0.6 for drive and bright, 0.3 for calm and piano, 0.5 for lofi",
+    ),
   seed: z.number().int().optional().describe("Another number is another tune in the same style"),
-  file: file.optional().describe("An audio file to use instead. The user must have the right to it"),
-  effects: z.boolean().optional().describe("true adds the sound of clicks, keys and results. Default false: only the music, and what is in the `sounds` of a scene"),
-  cuts: z.enum(["whoosh", "swish", "pop", "hit", "tick", "none"]).optional().describe("Sound of every change of scene. Default none"),
+  file: file
+    .optional()
+    .describe("An audio file to use instead. The user must have the right to it"),
+  effects: z
+    .boolean()
+    .optional()
+    .describe(
+      "true adds the sound of clicks, keys and results. Default false: only the music, and what is in the `sounds` of a scene",
+    ),
+  cuts: z
+    .enum(["whoosh", "swish", "pop", "hit", "tick", "none"])
+    .optional()
+    .describe("Sound of every change of scene. Default none"),
 });
 
+/** The whole video.json. */
 export const Video = z.strictObject({
   $schema: z.string().max(300).optional().describe("Where the JSON Schema is, for editors"),
   title: z.string().max(80).optional(),
   language: z.string().max(12).optional().describe("Language of the texts, such as pt-BR"),
-  format: z.enum(["vertical", "square", "horizontal"]).default("vertical").describe("1080x1920 (Reels, Stories, TikTok, Shorts), 1080x1080 or 1920x1080"),
-  bpm: z.number().min(70).max(160).optional().describe("Cuts fall on the beat. Default 120; 84 for lofi and 92 for piano"),
+  format: z
+    .enum(["vertical", "square", "horizontal"])
+    .default("vertical")
+    .describe("1080x1920 (Reels, Stories, TikTok, Shorts), 1080x1080 or 1920x1080"),
+  bpm: z
+    .number()
+    .min(70)
+    .max(160)
+    .optional()
+    .describe("Cuts fall on the beat. Default 120; 84 for lofi and 92 for piano"),
   fps: z.union([z.literal(24), z.literal(25), z.literal(30), z.literal(60)]).default(30),
-  direction: z.string().max(400).optional().describe("The idea the user agreed to, in a line or two: feeling, opening, movement, sound. Every other choice follows it"),
-  decisions: z.array(z.string().min(1).max(160)).max(30).optional().describe("What the user chose or refused, one line each: Ends without an address. No captions. Never undone or asked again"),
-  safe: z.enum(["reels"]).optional().describe("reels: keeps texts and pictures away from the buttons and the caption that Reels, TikTok and Shorts put over a vertical video"),
-  captions: z.enum(["highlight", "plain", "none"]).optional().describe("The text of the voices on screen. Only if the user asked for captions. highlight marks the word being said. Default none"),
-  theme: Theme.default({}), music: Music.default({}),
+  direction: z
+    .string()
+    .max(400)
+    .optional()
+    .describe(
+      "The idea the user agreed to, in a line or two: feeling, opening, movement, sound. Every other choice follows it",
+    ),
+  decisions: z
+    .array(z.string().min(1).max(160))
+    .max(30)
+    .optional()
+    .describe(
+      "What the user chose or refused, one line each: Ends without an address. No captions. Never undone or asked again",
+    ),
+  safe: z
+    .enum(["reels"])
+    .optional()
+    .describe(
+      "reels: keeps texts and pictures away from the buttons and the caption that Reels, TikTok and Shorts put over a vertical video",
+    ),
+  captions: z
+    .enum(["highlight", "plain", "none"])
+    .optional()
+    .describe(
+      "The text of the voices on screen. Only if the user asked for captions. highlight marks the word being said. Default none",
+    ),
+  theme: Theme.default({}),
+  music: Music.default({}),
   scenes: z.array(scene).min(1).max(30),
 });
 
+/** The folder with every project: ~/makevid, or MAKEVID_HOME. */
 export const home = () => resolve(process.env.MAKEVID_HOME || join(homedir(), "makevid"));
-export const Name = z.string().regex(/^[a-z0-9][a-z0-9_-]{0,59}$/, "use lowercase letters, digits, - and _");
+
+/** The name of a project, which is also the name of its folder. */
+export const Name = z
+  .string()
+  .regex(/^[a-z0-9][a-z0-9_-]{0,59}$/, "use lowercase letters, digits, - and _");
+
+/**
+ * The folder of a project. A name that could leave the home folder is refused.
+ * @param {string} name
+ */
 export const projectDir = name => join(home(), Name.parse(name));
 
 /** The JSON Schema, for editors and for agents that write the file themselves. */
-export const jsonSchema = () => ({$id: "https://raw.githubusercontent.com/bnacci/makevid/main/schema/video.schema.json", title: "makevid video.json", ...z.toJSONSchema(Video, {io: "input"})});
+export const jsonSchema = () => ({
+  $id: "https://raw.githubusercontent.com/bnacci/makevid/main/schema/video.schema.json",
+  title: "makevid video.json",
+  ...z.toJSONSchema(Video, {io: "input"}),
+});
 
-const written = path => path.map(p => (typeof p === "number" ? `[${p}]` : `.${String(p)}`)).join("").replace(/^\./, "");
+/**
+ * A path as zod gives it, written as in edits: ["scenes", 2, "title"] is scenes[2].title.
+ * @param {PropertyKey[]} path
+ */
+const written = path =>
+  path
+    .map(p => (typeof p === "number" ? `[${p}]` : `.${String(p)}`))
+    .join("")
+    .replace(/^\./, "");
+
+/**
+ * How many letters have to change to turn one word into another (Levenshtein).
+ * @param {string} a
+ * @param {string} b
+ * @returns {number}
+ */
 function distance(a, b) {
   let row = [...Array(b.length + 1).keys()];
-  for (let i = 1; i <= a.length; i++) row = b.split("").reduce((next, c, j) => [...next, Math.min(next[j] + 1, row[j + 1] + 1, row[j] + (a[i - 1] === c ? 0 : 1))], [i]);
+  for (let i = 1; i <= a.length; i++) {
+    row = b
+      .split("")
+      .reduce(
+        (next, c, j) => [
+          ...next,
+          Math.min(next[j] + 1, row[j + 1] + 1, row[j] + (a[i - 1] === c ? 0 : 1)),
+        ],
+        [i],
+      );
+  }
   return row[b.length];
 }
-const nearest = (word, options) => options.map(o => [distance(word.toLowerCase(), o.toLowerCase()), o]).sort((a, b) => a[0] - b[0]).find(([d, o]) => d <= Math.max(1, Math.floor(Math.max(word.length, o.length) / 2.5)))?.[1];
-/** What zod found, with the way out: [{code, path, message, suggestion, edits}]. */
+
+/**
+ * The option that somebody meant when they wrote `word`, if one is close enough.
+ * @param {string} word
+ * @param {string[]} options
+ * @returns {string | undefined}
+ */
+const nearest = (word, options) =>
+  options
+    .map(o => ({o, d: distance(word.toLowerCase(), o.toLowerCase())}))
+    .sort((a, b) => a.d - b.d)
+    .find(({o, d}) => d <= Math.max(1, Math.floor(Math.max(word.length, o.length) / 2.5)))?.o;
+
+/**
+ * What zod found, with the way out of each problem.
+ * @param {any} error A ZodError
+ * @param {any} data What was validated
+ * @returns {{code: string, path: string, message: string, suggestion?: string, edits?: {path: string, value?: any}[]}[]}
+ */
 export function issues(error, data) {
+  // The schema of each kind of scene, by name.
   const types = Object.fromEntries(scene.options.map(o => [o.shape.type.value, o]));
   return error.issues.flatMap(i => {
-    const path = written(i.path), at = i.path.reduce((o, k) => o?.[k], data);
+    const path = written(i.path);
+    const at = i.path.reduce((o, k) => o?.[k], data);
     if (i.code === "unrecognized_keys") {
-      const [first, , deeper] = i.path, shape = !i.path.length ? Video.shape : first === "theme" && i.path.length === 1 ? Theme.shape : first === "music" ? Music.shape : first === "scenes" && deeper === undefined ? types[at?.type]?.shape : i.path.length === 3 ? types[data.scenes[i.path[1]]?.type]?.shape[deeper]?.unwrap?.().shape ?? (["before", "after"].includes(deeper) ? side.shape : undefined) : undefined;
+      // Which object the unknown field is in, to say what its fields are.
+      const [first, , deeper] = i.path;
+      const shape = !i.path.length
+        ? Video.shape
+        : first === "theme" && i.path.length === 1
+          ? Theme.shape
+          : first === "music"
+            ? Music.shape
+            : first === "scenes" && deeper === undefined
+              ? types[at?.type]?.shape
+              : i.path.length === 3
+                ? (types[data.scenes[i.path[1]]?.type]?.shape[deeper]?.unwrap?.().shape ??
+                  (["before", "after"].includes(deeper) ? side.shape : undefined))
+                : undefined;
       const allowed = Object.keys(shape ?? {}).filter(k => k !== "$schema");
       return i.keys.map(key => {
-        const from = path ? `${path}.${key}` : key, meant = nearest(key, allowed.filter(k => at[k] === undefined));
-        return {code: "unknown-field", path: from, message: `${from}: there is no field "${key}" here`, suggestion: `${meant ? `Did you mean "${meant}"? ` : ""}${allowed.length ? `Fields: ${allowed.join(", ")}` : ""}`.trim() || undefined, edits: meant ? [{path: from}, {path: path ? `${path}.${meant}` : meant, value: at[key]}] : [{path: from}]};
+        const from = path ? `${path}.${key}` : key;
+        const meant = nearest(
+          key,
+          allowed.filter(k => at[k] === undefined),
+        );
+        return {
+          code: "unknown-field",
+          path: from,
+          message: `${from}: there is no field "${key}" here`,
+          suggestion:
+            `${meant ? `Did you mean "${meant}"? ` : ""}${allowed.length ? `Fields: ${allowed.join(", ")}` : ""}`.trim() ||
+            undefined,
+          edits: meant
+            ? [{path: from}, {path: path ? `${path}.${meant}` : meant, value: at[key]}]
+            : [{path: from}],
+        };
       });
     }
-    const one = {code: i.code.replaceAll("_", "-"), path, message: `${path || "video"}: ${i.message}`};
+    const one = {
+      code: i.code.replaceAll("_", "-"),
+      path,
+      message: `${path || "video"}: ${i.message}`,
+    };
     if (i.path.length === 3 && i.path[2] === "type" && i.path[0] === "scenes") {
       const meant = typeof at === "string" ? nearest(at, Object.keys(types)) : undefined;
-      return {...one, message: `${path}: there is no scene ${JSON.stringify(at) ?? "without a type"}`, suggestion: `${meant ? `Did you mean "${meant}"? ` : ""}Scenes: ${Object.keys(types).join(", ")}`, ...(meant && {edits: [{path, value: meant}]})};
+      return {
+        ...one,
+        message: `${path}: there is no scene ${JSON.stringify(at) ?? "without a type"}`,
+        suggestion: `${meant ? `Did you mean "${meant}"? ` : ""}Scenes: ${Object.keys(types).join(", ")}`,
+        ...(meant && {edits: [{path, value: meant}]}),
+      };
     }
-    if (i.code === "too_big" && typeof at === "string") return {...one, message: `${path}: ${at.length} characters; the most is ${i.maximum}`, suggestion: `Cut ${at.length - i.maximum}`};
-    if ((i.code === "too_big" || i.code === "too_small") && typeof at === "number") { const value = i.maximum ?? i.minimum; return {...one, suggestion: `Use ${value}`, edits: [{path, value}]}; }
-    if (i.code === "invalid_value" && i.values) { const meant = typeof at === "string" ? nearest(at, i.values.map(String)) : undefined; return {...one, message: `${path}: ${JSON.stringify(at)} is not accepted`, suggestion: `Use ${i.values.join(", ")}`, ...(meant && {edits: [{path, value: meant}]})}; }
+    if (i.code === "too_big" && typeof at === "string") {
+      return {
+        ...one,
+        message: `${path}: ${at.length} characters; the most is ${i.maximum}`,
+        suggestion: `Cut ${at.length - i.maximum}`,
+      };
+    }
+    if ((i.code === "too_big" || i.code === "too_small") && typeof at === "number") {
+      const value = i.maximum ?? i.minimum;
+      return {...one, suggestion: `Use ${value}`, edits: [{path, value}]};
+    }
+    if (i.code === "invalid_value" && i.values) {
+      const meant = typeof at === "string" ? nearest(at, i.values.map(String)) : undefined;
+      return {
+        ...one,
+        message: `${path}: ${JSON.stringify(at)} is not accepted`,
+        suggestion: `Use ${i.values.join(", ")}`,
+        ...(meant && {edits: [{path, value: meant}]}),
+      };
+    }
     return at === undefined ? {...one, message: `${path}: is missing`} : one;
   });
 }
 
+/**
+ * An error in words: one line per problem, or the message of any other error.
+ * @param {any} error
+ * @param {any} [data] What was validated. With it, the lines have suggestions
+ * @returns {string}
+ */
 export function explain(error, data) {
-  if (error instanceof z.ZodError && data) return issues(error, data).map(i => `${i.message}${i.suggestion ? `. ${i.suggestion}` : ""}`).join("\n");
+  if (error instanceof z.ZodError && data) {
+    return issues(error, data)
+      .map(i => `${i.message}${i.suggestion ? `. ${i.suggestion}` : ""}`)
+      .join("\n");
+  }
   if (!(error instanceof z.ZodError)) return error.message;
-  return error.issues.map(i => `${i.path.map(p => (typeof p === "number" ? `[${p}]` : `.${String(p)}`)).join("").replace(/^\./, "") || "video"}: ${i.message}`).join("\n");
+  return error.issues
+    .map(
+      i =>
+        `${
+          i.path
+            .map(p => (typeof p === "number" ? `[${p}]` : `.${String(p)}`))
+            .join("")
+            .replace(/^\./, "") || "video"
+        }: ${i.message}`,
+    )
+    .join("\n");
 }
 
+/**
+ * The video.json of a project, validated and with its defaults.
+ * @param {string} dir
+ */
 export function load(dir) {
   const path = join(dir, "video.json");
-  if (!existsSync(path)) throw new Error(`There is no video.json in ${dir}. Write one there: makevid schema prints the format, and makevid guide the steps`);
+  if (!existsSync(path)) {
+    throw new Error(
+      `There is no video.json in ${dir}. Write one there: makevid schema prints the format, and makevid guide the steps`,
+    );
+  }
   let data;
-  try { data = JSON.parse(readFileSync(path, "utf8")); } catch (error) { throw new Error(`${path} is not valid JSON: ${error.message}`); }
-  try { return Video.parse(data); } catch (error) { throw new Error(explain(error, data)); }
+  try {
+    data = JSON.parse(readFileSync(path, "utf8"));
+  } catch (error) {
+    throw new Error(`${path} is not valid JSON: ${error.message}`);
+  }
+  try {
+    return Video.parse(data);
+  } catch (error) {
+    throw new Error(explain(error, data));
+  }
 }
 
-/** Validates, then writes. The previous version stays in video.previous.json. */
+/**
+ * Validates, then writes. The previous version stays in video.previous.json.
+ * @param {string} dir
+ * @param {any} data
+ */
 export function save(dir, data) {
-  try { Video.parse(data); } catch (error) { throw new Error(explain(error, data)); }
+  try {
+    Video.parse(data);
+  } catch (error) {
+    throw new Error(explain(error, data));
+  }
   mkdirSync(dir, {recursive: true});
   const path = join(dir, "video.json");
   if (existsSync(path)) renameSync(path, join(dir, "video.previous.json"));
   writeFileSync(path, JSON.stringify(data, null, 2) + "\n");
 }
 
-/** edits: [{path: "scenes[2].title", value}]; no value removes; "scenes[1]+" inserts before index 1. */
+/**
+ * A copy of the video with some changes. Nothing is validated here: `save` does it.
+ * @param {any} data
+ * @param {{path: string, value?: any}[]} edits `scenes[2].title` changes a value, and without one removes it; `scenes[1]+` inserts before index 1
+ */
 export function edit(data, edits) {
   const copy = structuredClone(data);
   for (const {path, value} of edits) {
+    // "scenes[2].title" becomes ["scenes", 2, "title"].
     const insert = path.endsWith("+");
-    const keys = [...path.replace(/\+$/, "").matchAll(/([^.[\]]+)/g)].map(m => (/^\d+$/.test(m[1]) ? Number(m[1]) : m[1]));
-    if (!keys.length || keys.some(k => ["__proto__", "constructor", "prototype"].includes(k))) throw new Error(`Bad path: ${path}`);
+    const keys = [...path.replace(/\+$/, "").matchAll(/([^.[\]]+)/g)].map(m =>
+      /^\d+$/.test(m[1]) ? Number(m[1]) : m[1],
+    );
+    if (
+      !keys.length ||
+      keys.some(k => ["__proto__", "constructor", "prototype"].includes(String(k)))
+    ) {
+      throw new Error(`Bad path: ${path}`);
+    }
     const last = keys.pop();
     let at = copy;
     for (const key of keys) {
@@ -228,7 +892,13 @@ export function edit(data, edits) {
       if (at === null || typeof at !== "object") throw new Error(`Nothing at ${path}`);
     }
     if (Array.isArray(at)) {
-      if (typeof last !== "number" || last > at.length || (last === at.length && value === undefined)) throw new Error(`Nothing at ${path}`);
+      if (
+        typeof last !== "number" ||
+        last > at.length ||
+        (last === at.length && value === undefined)
+      ) {
+        throw new Error(`Nothing at ${path}`);
+      }
       if (insert) at.splice(last, 0, value);
       else if (value === undefined) at.splice(last, 1);
       else at[last] = value;
@@ -238,8 +908,17 @@ export function edit(data, edits) {
   return copy;
 }
 
+/**
+ * Every recording of a project, by name.
+ * @param {string} dir
+ * @returns {Record<string, any>}
+ */
 export const recordings = dir => {
   const folder = join(dir, "screens");
   if (!existsSync(folder)) return {};
-  return Object.fromEntries(readdirSync(folder).filter(f => f.endsWith(".json")).map(f => [f.slice(0, -5), JSON.parse(readFileSync(join(folder, f), "utf8"))]));
+  return Object.fromEntries(
+    readdirSync(folder)
+      .filter(f => f.endsWith(".json"))
+      .map(f => [f.slice(0, -5), JSON.parse(readFileSync(join(folder, f), "utf8"))]),
+  );
 };
