@@ -16,6 +16,14 @@ updates:
     groups:
       minor-patch:
         update-types: [minor, patch]
+    # Both follow the oldest Node.js in "engines": cross-spawn 8 needs 22.13, and
+    # newer types accept functions that Node.js 20 doesn't have. This hides major
+    # security updates too; `pnpm audit` in security.yml still fails for those.
+    ignore:
+      - dependency-name: cross-spawn
+        update-types: ["version-update:semver-major"]
+      - dependency-name: "@types/node"
+        update-types: ["version-update:semver-major"]
   - package-ecosystem: npm
     directory: /site
     schedule:
