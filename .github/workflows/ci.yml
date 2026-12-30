@@ -1,10 +1,13 @@
 name: CI
 on:
+  # A commit of a pull request ran twice when every branch did too. Without one,
+  # run it by hand: Actions → CI → Run workflow.
   push:
-    branches: ["**"]
+    branches: [main]
   pull_request:
     branches: [main]
   workflow_call:
+  workflow_dispatch:
 permissions:
   contents: read
 concurrency:

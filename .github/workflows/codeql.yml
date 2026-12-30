@@ -2,14 +2,15 @@
 name: CodeQL
 on:
   pull_request:
-    paths:
+    paths: &paths
       - "**/*.js"
       - "**/*.mjs"
       - "**/*.ts"
       - "**/*.tsx"
       - .github/workflows/**
   push:
-    branches: ["**"]
+    branches: [main]
+    paths: *paths
   schedule:
     - cron: "47 6 * * 1"
   workflow_dispatch:

@@ -4,12 +4,13 @@
 name: Security
 on:
   pull_request:
-    paths:
+    paths: &paths
       - "**/package.json"
       - "**/pnpm-lock.yaml"
       - .github/**
   push:
-    branches: ["**"]
+    branches: [main]
+    paths: *paths
   schedule:
     - cron: "23 6 * * 1"
   workflow_dispatch:
