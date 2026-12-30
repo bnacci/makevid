@@ -27,7 +27,9 @@ Each video starts from its own idea, chosen with you, and the agent checks what 
 - **Captions** that follow the voice, only when you ask for them; exact with an `.srt` or `.vtt`.
 - **Music**: styles `lofi` and `piano`, and `energy` from 0 to 1 for all of them.
 - **Templates** for launches, before and after, tutorials, profiles, testimonials and tips: `makevid new` and the `template` tool.
-- **`safe: "reels"`** keeps texts and pictures away from the buttons and the caption of Reels, TikTok and Shorts.
+- **Everything in the middle.** Titles, screens, lists and quotes are centred in every format. `position` moves them, for the video or for one scene: `top`, `bottom`, `left` or `right`. Before, titles started at the left.
+- **Margins for Reels.** Ask for a Reel, and texts and pictures stay away from the buttons and the caption of the app: `safe: "reels"`. The other videos have no such margins.
+- **A phone is always whole in the picture.** Before, a vertical video cut its lower part.
 - Without ffmpeg, makevid says so, instead of saying that a picture is broken.
 - A length rounded to the beat is no longer a warning, only a note in `makevid check`.
 

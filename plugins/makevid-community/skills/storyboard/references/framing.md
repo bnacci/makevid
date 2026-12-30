@@ -25,7 +25,7 @@
 
 ## Room for words
 
-- Vertical, 1080 by 1920: free the top 250 and the bottom 340 pixels. Title above or below the screen, never over what it talks about.
+- Vertical, 1080 by 1920: title and screen together in the middle. In a Reel, free the top 250 and the bottom 340 pixels. Title above or below the screen, never over what it talks about.
 - Square, 1080 by 1080: short title above, screen below.
 - Horizontal, 1920 by 1080: words on one side, screen on the other, about one third to two thirds.
 - Titles of 80 pixels or more in vertical, support lines of 44 or more.

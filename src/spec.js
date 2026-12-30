@@ -167,6 +167,10 @@ const emphasis = z
   })
   .optional()
   .describe("Marks the words that matter, after they come in. One scene in three, at most");
+const position = z
+  .enum(["center", "top", "bottom", "left", "right"])
+  .optional()
+  .describe("Where the content of this scene goes, instead of the position of the video");
 const leave = z
   .enum(TRANSITIONS)
   .optional()
@@ -228,6 +232,7 @@ const scene = z.discriminatedUnion("type", [
       seconds,
       voice,
       backdrop,
+      position,
       leave,
       sounds,
       emphasis,
@@ -256,6 +261,7 @@ const scene = z.discriminatedUnion("type", [
       seconds,
       voice,
       backdrop,
+      position,
       leave,
       sounds,
       motion,
@@ -272,6 +278,7 @@ const scene = z.discriminatedUnion("type", [
       seconds,
       voice,
       backdrop,
+      position,
       leave,
       sounds,
       motion,
@@ -323,6 +330,7 @@ const scene = z.discriminatedUnion("type", [
       seconds,
       voice,
       backdrop,
+      position,
       leave,
       sounds,
       motion,
@@ -340,6 +348,7 @@ const scene = z.discriminatedUnion("type", [
       seconds,
       voice,
       backdrop,
+      position,
       leave,
       sounds,
       motion,
@@ -373,6 +382,7 @@ const scene = z.discriminatedUnion("type", [
       seconds,
       voice,
       backdrop,
+      position,
       leave,
       sounds,
       motion,
@@ -400,6 +410,7 @@ const scene = z.discriminatedUnion("type", [
       seconds,
       voice,
       backdrop,
+      position,
       leave,
       sounds,
       motion,
@@ -420,6 +431,7 @@ const scene = z.discriminatedUnion("type", [
       seconds,
       voice,
       backdrop,
+      position,
       leave,
       sounds,
       motion,
@@ -444,6 +456,7 @@ const scene = z.discriminatedUnion("type", [
       seconds,
       voice,
       backdrop,
+      position,
       leave,
       sounds,
       background,
@@ -466,6 +479,7 @@ const scene = z.discriminatedUnion("type", [
       seconds,
       voice,
       backdrop,
+      position,
       leave,
       sounds,
       motion,
@@ -631,11 +645,17 @@ export const Video = z.strictObject({
     .describe(
       "What the user chose or refused, one line each: Ends without an address. No captions. Never undone or asked again",
     ),
+  position: z
+    .enum(["center", "top", "bottom", "left", "right"])
+    .optional()
+    .describe(
+      "Where texts and pictures go. Default center: in the middle of the video. Another one only if the user asks. With safe, titles start at the left",
+    ),
   safe: z
     .enum(["reels"])
     .optional()
     .describe(
-      "reels: keeps texts and pictures away from the buttons and the caption that Reels, TikTok and Shorts put over a vertical video",
+      "reels: margins that keep texts and pictures away from the buttons and the caption that the app puts over a vertical video. Only if the user asks for a Reel by name, or for the margins",
     ),
   captions: z
     .enum(["highlight", "plain", "none"])

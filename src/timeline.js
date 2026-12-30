@@ -6,65 +6,73 @@ import {align, fromSubtitles, group, words} from "./captions.js";
 import {hex} from "./spec.js";
 
 /**
- * Where things go in each format, in pixels.
+ * Where things go in each format, in pixels. The stage stacks a title and what goes under it, and
+ * puts both together in the middle, or where `position` says.
  *
- * - head: [left, top, width] of the title. title, text: their font sizes.
- * - window: [left, top, width, height] of a screen. phone: [left, top, width].
- * - mid: how far the centred scenes shrink. right: free margin on the right.
- * - end: where the content stops. caption: [left, top, width, height].
+ * - left, right, top: free margins. end: where the content stops.
+ * - title, text: font sizes.
+ * - window: [width, height] of a screen. phone: the width of a phone, at most.
+ * - beside: the same in a wide video, with the title at one side: its width and the window.
+ * - mid: how far the scenes without a device shrink.
+ * - caption: [left, top, width, height].
  */
 const LAYOUTS = {
   vertical: {
     width: 1080,
     height: 1920,
-    head: [70, 255, 940],
+    left: 70,
+    right: 70,
+    top: 110,
+    end: 1810,
     title: 190,
     text: 48,
-    window: [35, 620, 1010, 1130],
-    phone: [150, 620, 780],
+    window: [1010, 1130],
+    phone: 780,
     mid: 1,
-    right: 70,
-    end: 1700,
-    caption: [70, 1420, 940, 150],
+    caption: [70, 1640, 940, 170],
   },
   square: {
     width: 1080,
     height: 1080,
-    head: [60, 60, 960],
+    left: 60,
+    right: 60,
+    top: 60,
+    end: 1020,
     title: 120,
     text: 38,
-    window: [60, 290, 960, 740],
-    phone: [280, 290, 520],
+    window: [960, 730],
+    phone: 520,
     mid: 0.66,
-    right: 60,
-    end: 1020,
     caption: [60, 900, 960, 120],
   },
   horizontal: {
     width: 1920,
     height: 1080,
-    head: [100, 0, 620],
+    left: 100,
+    right: 100,
+    top: 70,
+    end: 1010,
     title: 130,
     text: 42,
-    window: [780, 110, 1060, 860],
-    phone: [1090, 70, 460],
+    window: [1180, 700],
+    phone: 460,
+    beside: {head: 620, window: [1060, 860]},
     mid: 0.72,
-    right: 100,
-    end: 970,
     caption: [360, 900, 1200, 120],
   },
 };
 // What the apps draw over a vertical video: their buttons on the right, the caption below.
 const REELS = {
   ...LAYOUTS.vertical,
-  head: [65, 275, 865],
+  left: 65,
+  right: 150,
+  top: 275,
+  end: 1500,
   title: 172,
-  window: [40, 630, 880, 890],
-  phone: [150, 630, 640],
+  window: [865, 890],
+  phone: 640,
   mid: 0.84,
   shift: -42,
-  right: 150,
-  end: 1500,
   caption: [65, 1360, 865, 150],
 };
 
@@ -338,6 +346,11 @@ export function build(video, recordings = {}, clips = {}, voices = {}) {
     const where = `${at} (${source.type})`;
     const longer = seconds => ({edits: [{path: `${at}.seconds`, value: enough(seconds)}]});
     const s = {...source, index, a: time};
+    if (s.type !== "words") {
+      // Inside the margins of a Reel there is less room, and titles read better from the left.
+      const start = reels && !["logo", "end"].includes(s.type) ? "left" : "center";
+      s.position ??= video.position ?? start;
+    }
     // 1. How long the scene is: what was asked, or what its content needs, on the beat.
     let natural = 3;
     let recording;
@@ -659,12 +672,14 @@ export function build(video, recordings = {}, clips = {}, voices = {}) {
       };
       // 7. The recorded screen: the direction is automatic, and the script can replace any part.
       const phone = s.device === "phone";
-      // The captions stay under the window, not over it.
-      s.window = [...layout.window];
-      if (s.captions && !phone) {
-        s.window[3] = Math.min(s.window[3], layout.caption[1] - 24 - s.window[1]);
-      }
-      const [, , ww, wh] = s.window;
+      // In a wide video, a phone or a title at one side stands beside the other.
+      const beside = layout.beside && (phone || ["left", "right"].includes(s.position));
+      s.window = [...(beside ? layout.beside.window : layout.window)];
+      // The captions stay under the window, not over it. What the title takes is about this.
+      const title = beside ? 0 : s.title || s.text ? layout.title + layout.text + 90 : 0;
+      const free = (s.captions ? layout.caption[1] - 30 : layout.end) - layout.top;
+      s.window[1] = Math.min(s.window[1], free - title);
+      const [ww, wh] = s.window;
       const aspect = phone
         ? recording.width / recording.height
         : (ww - FRAME * 2) / (wh - FRAME * 2);

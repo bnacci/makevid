@@ -70,8 +70,19 @@
         "maxLength": 160
       }
     },
+    "position": {
+      "description": "Where texts and pictures go. Default center: in the middle of the video. Another one only if the user asks. With safe, titles start at the left",
+      "type": "string",
+      "enum": [
+        "center",
+        "top",
+        "bottom",
+        "left",
+        "right"
+      ]
+    },
     "safe": {
-      "description": "reels: keeps texts and pictures away from the buttons and the caption that Reels, TikTok and Shorts put over a vertical video",
+      "description": "reels: margins that keep texts and pictures away from the buttons and the caption that the app puts over a vertical video. Only if the user asks for a Reel by name, or for the margins",
       "type": "string",
       "enum": [
         "reels"
@@ -359,6 +370,17 @@
                 "type": "string",
                 "pattern": "^(?:none|glow|grid|dots|waves|particles|rays|rings|streaks|grain|confetti|shapes|code|animations\\/[\\w-]{1,60}\\.js)$"
               },
+              "position": {
+                "description": "Where the content of this scene goes, instead of the position of the video",
+                "type": "string",
+                "enum": [
+                  "center",
+                  "top",
+                  "bottom",
+                  "left",
+                  "right"
+                ]
+              },
               "leave": {
                 "description": "How this scene gives way to the next, instead of theme.transition",
                 "type": "string",
@@ -543,6 +565,17 @@
                 "type": "string",
                 "pattern": "^(?:none|glow|grid|dots|waves|particles|rays|rings|streaks|grain|confetti|shapes|code|animations\\/[\\w-]{1,60}\\.js)$"
               },
+              "position": {
+                "description": "Where the content of this scene goes, instead of the position of the video",
+                "type": "string",
+                "enum": [
+                  "center",
+                  "top",
+                  "bottom",
+                  "left",
+                  "right"
+                ]
+              },
               "leave": {
                 "description": "How this scene gives way to the next, instead of theme.transition",
                 "type": "string",
@@ -710,6 +743,17 @@
                 "description": "What moves behind this scene, instead of theme.backdrop",
                 "type": "string",
                 "pattern": "^(?:none|glow|grid|dots|waves|particles|rays|rings|streaks|grain|confetti|shapes|code|animations\\/[\\w-]{1,60}\\.js)$"
+              },
+              "position": {
+                "description": "Where the content of this scene goes, instead of the position of the video",
+                "type": "string",
+                "enum": [
+                  "center",
+                  "top",
+                  "bottom",
+                  "left",
+                  "right"
+                ]
               },
               "leave": {
                 "description": "How this scene gives way to the next, instead of theme.transition",
@@ -1036,6 +1080,17 @@
                 "type": "string",
                 "pattern": "^(?:none|glow|grid|dots|waves|particles|rays|rings|streaks|grain|confetti|shapes|code|animations\\/[\\w-]{1,60}\\.js)$"
               },
+              "position": {
+                "description": "Where the content of this scene goes, instead of the position of the video",
+                "type": "string",
+                "enum": [
+                  "center",
+                  "top",
+                  "bottom",
+                  "left",
+                  "right"
+                ]
+              },
               "leave": {
                 "description": "How this scene gives way to the next, instead of theme.transition",
                 "type": "string",
@@ -1229,6 +1284,17 @@
                 "description": "What moves behind this scene, instead of theme.backdrop",
                 "type": "string",
                 "pattern": "^(?:none|glow|grid|dots|waves|particles|rays|rings|streaks|grain|confetti|shapes|code|animations\\/[\\w-]{1,60}\\.js)$"
+              },
+              "position": {
+                "description": "Where the content of this scene goes, instead of the position of the video",
+                "type": "string",
+                "enum": [
+                  "center",
+                  "top",
+                  "bottom",
+                  "left",
+                  "right"
+                ]
               },
               "leave": {
                 "description": "How this scene gives way to the next, instead of theme.transition",
@@ -1572,6 +1638,17 @@
                 "type": "string",
                 "pattern": "^(?:none|glow|grid|dots|waves|particles|rays|rings|streaks|grain|confetti|shapes|code|animations\\/[\\w-]{1,60}\\.js)$"
               },
+              "position": {
+                "description": "Where the content of this scene goes, instead of the position of the video",
+                "type": "string",
+                "enum": [
+                  "center",
+                  "top",
+                  "bottom",
+                  "left",
+                  "right"
+                ]
+              },
               "leave": {
                 "description": "How this scene gives way to the next, instead of theme.transition",
                 "type": "string",
@@ -1782,6 +1859,17 @@
                 "description": "What moves behind this scene, instead of theme.backdrop",
                 "type": "string",
                 "pattern": "^(?:none|glow|grid|dots|waves|particles|rays|rings|streaks|grain|confetti|shapes|code|animations\\/[\\w-]{1,60}\\.js)$"
+              },
+              "position": {
+                "description": "Where the content of this scene goes, instead of the position of the video",
+                "type": "string",
+                "enum": [
+                  "center",
+                  "top",
+                  "bottom",
+                  "left",
+                  "right"
+                ]
               },
               "leave": {
                 "description": "How this scene gives way to the next, instead of theme.transition",
@@ -2016,6 +2104,17 @@
                 "type": "string",
                 "pattern": "^(?:none|glow|grid|dots|waves|particles|rays|rings|streaks|grain|confetti|shapes|code|animations\\/[\\w-]{1,60}\\.js)$"
               },
+              "position": {
+                "description": "Where the content of this scene goes, instead of the position of the video",
+                "type": "string",
+                "enum": [
+                  "center",
+                  "top",
+                  "bottom",
+                  "left",
+                  "right"
+                ]
+              },
               "leave": {
                 "description": "How this scene gives way to the next, instead of theme.transition",
                 "type": "string",
@@ -2223,6 +2322,17 @@
                 "type": "string",
                 "pattern": "^(?:none|glow|grid|dots|waves|particles|rays|rings|streaks|grain|confetti|shapes|code|animations\\/[\\w-]{1,60}\\.js)$"
               },
+              "position": {
+                "description": "Where the content of this scene goes, instead of the position of the video",
+                "type": "string",
+                "enum": [
+                  "center",
+                  "top",
+                  "bottom",
+                  "left",
+                  "right"
+                ]
+              },
               "leave": {
                 "description": "How this scene gives way to the next, instead of theme.transition",
                 "type": "string",
@@ -2386,6 +2496,17 @@
                 "description": "What moves behind this scene, instead of theme.backdrop",
                 "type": "string",
                 "pattern": "^(?:none|glow|grid|dots|waves|particles|rays|rings|streaks|grain|confetti|shapes|code|animations\\/[\\w-]{1,60}\\.js)$"
+              },
+              "position": {
+                "description": "Where the content of this scene goes, instead of the position of the video",
+                "type": "string",
+                "enum": [
+                  "center",
+                  "top",
+                  "bottom",
+                  "left",
+                  "right"
+                ]
               },
               "leave": {
                 "description": "How this scene gives way to the next, instead of theme.transition",

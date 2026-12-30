@@ -17,7 +17,6 @@ export const TEMPLATES = {
     ],
     video: {
       format: "vertical",
-      safe: "reels",
       scenes: [
         {type: "hook", lines: ["<The problem,>", "<in short>", "<lines>"], highlight: 1},
         {type: "logo", name: "<Product>", badge: "<version>", text: "<What it is, in one line>"},
@@ -60,7 +59,6 @@ export const TEMPLATES = {
     ],
     video: {
       format: "vertical",
-      safe: "reels",
       scenes: [
         {type: "hook", lines: ["<It used to>", "<be like this>"], highlight: 1},
         {
@@ -102,7 +100,6 @@ export const TEMPLATES = {
     ],
     video: {
       format: "vertical",
-      safe: "reels",
       scenes: [
         {type: "text", title: "How to <do one thing>", background: "dark"},
         {
@@ -151,7 +148,6 @@ export const TEMPLATES = {
     ],
     video: {
       format: "vertical",
-      safe: "reels",
       scenes: [
         {type: "hook", lines: ["<Looking for>", "<this?>"]},
         {type: "logo", name: "<Name>", text: "<What they do, and where>"},
@@ -185,7 +181,6 @@ export const TEMPLATES = {
     ],
     video: {
       format: "vertical",
-      safe: "reels",
       scenes: [
         {type: "hook", lines: ["<The doubt>", "<people have>"]},
         {
@@ -224,7 +219,6 @@ export const TEMPLATES = {
     ],
     video: {
       format: "vertical",
-      safe: "reels",
       scenes: [
         {type: "hook", lines: ["<Number> <things>", "<worth knowing>"]},
         {

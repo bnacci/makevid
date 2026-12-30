@@ -81,7 +81,8 @@ Ways to open, among others: the result already on screen, and then how it was do
 - What the opening promises, a later scene delivers.
 - Titles are verbs or things: "Search", "Share", "On your phone". The support line says the benefit and must be true of what is on screen.
 - `template` has a structure for launches, before and after, tutorials, profiles, testimonials and tips. Use it when the request is one of these, and change what does not suit the product.
-- For Reels, TikTok or Shorts, `safe: "reels"`: nothing falls under their buttons and caption.
+- Everything goes in the middle of the video. Leave `position` out, unless the user asks for another place: `top`, `bottom`, `left` or `right`, for the whole video or for one scene.
+- **Only when the user asks for a Reel by name**, `safe: "reels"`: margins that keep everything away from the app's buttons and caption. For any other vertical video, TikTok, Shorts and Stories included, leave it out, unless the user asks for the margins.
 - No superlatives, invented numbers or testimonials. No store badge, "available now" or price unless you saw that it is so.
 - Without other instructions: vertical, 25 to 30 s.
 
@@ -140,7 +141,7 @@ Lengths are rounded to the beat, so cuts and music meet. Camera and clicks come 
 - Is the camera on what the title talks about, both at the click and at the end?
 - Does the pointer cover what should be read?
 - Is there anything private, an unfinished load, a cookie banner?
-- Is any text cut, or too close to the edge? Instagram covers about 250 px at the top and 340 px at the bottom of a vertical video: titles are placed to avoid that, the end should too.
+- Is any text cut, or too close to the edge? In a Reel, Instagram covers about 250 px at the top and 340 px at the bottom: is `safe` there?
 - Do neighbouring scenes have different backgrounds?
 - Does it look like the direction that was agreed, or like any other video?
 - Would someone who has never seen the product understand it without sound?

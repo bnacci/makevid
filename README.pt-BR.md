@@ -246,7 +246,8 @@ Você não precisa mexer neste arquivo: o agente escreve. Mas é um JSON comum, 
 | Campo | Valores |
 | --- | --- |
 | `format` | `vertical` (1080×1920), `square` (quadrado, 1080×1080), `horizontal` (1920×1080) |
-| `safe` | `reels` deixa os textos longe dos botões e da legenda do Reels, do TikTok e do Shorts |
+| `position` | Onde ficam os textos e as imagens: `center` (centro, o padrão), `top`, `bottom`, `left` ou `right`. Uma cena pode ter a sua |
+| `safe` | `reels` acrescenta margens, longe dos botões e da legenda do app. O agente usa quando você pede um Reels |
 | `captions` | `highlight` (marca a palavra que está sendo dita) ou `plain` (simples). Sem isso, não há legendas |
 | `bpm`, `fps` | 70 a 160, padrão 120 (84 no `lofi`, 92 no `piano`) · 24, 25, 30 (padrão) ou 60. As cenas são arredondadas para a batida |
 | `theme.accent`, `dark`, `light`, `alert` | Cores de destaque, escura, clara e de alerta, como `#2F6BFF`, `#26f`, `rgb(…)` ou `hsl(…)` |

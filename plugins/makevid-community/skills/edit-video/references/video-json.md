@@ -14,7 +14,8 @@ The script of a video as makevid reads it. Unknown fields are refused, so use on
 | `fps` | 24, 25, 30, 60. Default 30 |  |
 | `direction` | text, up to 400 characters | The idea the user agreed to, in a line or two: feeling, opening, movement, sound. Every other choice follows it |
 | `decisions` | list of 0 to 30: text, up to 160 characters | What the user chose or refused, one line each: Ends without an address. No captions. Never undone or asked again |
-| `safe` | reels | reels: keeps texts and pictures away from the buttons and the caption that Reels, TikTok and Shorts put over a vertical video |
+| `position` | center, top, bottom, left, right | Where texts and pictures go. Default center: in the middle of the video. Another one only if the user asks. With safe, titles start at the left |
+| `safe` | reels | reels: margins that keep texts and pictures away from the buttons and the caption that the app puts over a vertical video. Only if the user asks for a Reel by name, or for the margins |
 | `captions` | highlight, plain, none | The text of the voices on screen. Only if the user asked for captions. highlight marks the word being said. Default none |
 
 ## theme
@@ -65,6 +66,7 @@ An opening made of words. One way to start, not the only one: a screen, a pictur
 | Field | Value | What it is |
 | --- | --- | --- |
 | `effect` | rise, fade, slide, stamp, wave, mask, flip, scramble, track, typed | How the lines come in. Default: theme.motion. typed is a cursor writing, with key sounds: only when writing is part of the subject |
+| `position` | center, top, bottom, left, right | Where the content of this scene goes, instead of the position of the video |
 | `emphasis` | object: `text` (text, up to 40 characters; words of the title or of the lines, exactly as they are there), `style` (marker, underline, circle, color; default marker) | Marks the words that matter, after they come in. One scene in three, at most |
 | `lines` (required) | list of 1 to 5: text, up to 40 characters | One short line each. The viewer's problem, question or a surprise; not the product's name |
 | `highlight` | whole number | Line (from 0) shown in the alert colour, with an error sound |
@@ -75,6 +77,7 @@ The logo lands, with the product's name.
 
 | Field | Value | What it is |
 | --- | --- | --- |
+| `position` | center, top, bottom, left, right | Where the content of this scene goes, instead of the position of the video |
 | `motion` | rise, fade, slide, stamp, wave, mask, flip, scramble, track | How the title of this scene comes in, instead of theme.motion |
 | `name` | text, up to 40 characters |  |
 | `badge` | text, up to 20 characters | Short tag under the name, such as a version |
@@ -86,6 +89,7 @@ The real interface in a 3D frame, with moving camera and pointer.
 
 | Field | Value | What it is |
 | --- | --- | --- |
+| `position` | center, top, bottom, left, right | Where the content of this scene goes, instead of the position of the video |
 | `motion` | rise, fade, slide, stamp, wave, mask, flip, scramble, track | How the title of this scene comes in, instead of theme.motion |
 | `emphasis` | object: `text` (text, up to 40 characters; words of the title or of the lines, exactly as they are there), `style` (marker, underline, circle, color; default marker) | Marks the words that matter, after they come in. One scene in three, at most |
 | `title` (required) | text, up to 40 characters | One or two words |
@@ -104,6 +108,7 @@ A full-bleed picture with a slow zoom.
 
 | Field | Value | What it is |
 | --- | --- | --- |
+| `position` | center, top, bottom, left, right | Where the content of this scene goes, instead of the position of the video |
 | `motion` | rise, fade, slide, stamp, wave, mask, flip, scramble, track | How the title of this scene comes in, instead of theme.motion |
 | `emphasis` | object: `text` (text, up to 40 characters; words of the title or of the lines, exactly as they are there), `style` (marker, underline, circle, color; default marker) | Marks the words that matter, after they come in. One scene in three, at most |
 | `image` (required) | file in the project |  |
@@ -116,6 +121,7 @@ A statement on a plain background.
 
 | Field | Value | What it is |
 | --- | --- | --- |
+| `position` | center, top, bottom, left, right | Where the content of this scene goes, instead of the position of the video |
 | `motion` | rise, fade, slide, stamp, wave, mask, flip, scramble, track | How the title of this scene comes in, instead of theme.motion |
 | `emphasis` | object: `text` (text, up to 40 characters; words of the title or of the lines, exactly as they are there), `style` (marker, underline, circle, color; default marker) | Marks the words that matter, after they come in. One scene in three, at most |
 | `title` (required) | text, up to 80 characters |  |
@@ -136,6 +142,7 @@ Before and after. Two pictures of the same place: a line uncovers the second. Or
 
 | Field | Value | What it is |
 | --- | --- | --- |
+| `position` | center, top, bottom, left, right | Where the content of this scene goes, instead of the position of the video |
 | `motion` | rise, fade, slide, stamp, wave, mask, flip, scramble, track | How the title of this scene comes in, instead of theme.motion |
 | `emphasis` | object: `text` (text, up to 40 characters; words of the title or of the lines, exactly as they are there), `style` (marker, underline, circle, color; default marker) | Marks the words that matter, after they come in. One scene in three, at most |
 | `title` | text, up to 40 characters |  |
@@ -149,6 +156,7 @@ Short points that enter one by one.
 
 | Field | Value | What it is |
 | --- | --- | --- |
+| `position` | center, top, bottom, left, right | Where the content of this scene goes, instead of the position of the video |
 | `motion` | rise, fade, slide, stamp, wave, mask, flip, scramble, track | How the title of this scene comes in, instead of theme.motion |
 | `emphasis` | object: `text` (text, up to 40 characters; words of the title or of the lines, exactly as they are there), `style` (marker, underline, circle, color; default marker) | Marks the words that matter, after they come in. One scene in three, at most |
 | `title` | text, up to 40 characters |  |
@@ -161,6 +169,7 @@ Somebody's words about the product.
 
 | Field | Value | What it is |
 | --- | --- | --- |
+| `position` | center, top, bottom, left, right | Where the content of this scene goes, instead of the position of the video |
 | `quote` (required) | text, up to 180 characters | The person's own words, without quotation marks. Only what a real person said and the user gave, or that is public on the product's site: never invented, never improved |
 | `author` (required) | text, up to 40 characters | Who said it |
 | `role` | text, up to 60 characters | What they do, or where |
@@ -172,6 +181,7 @@ One way to finish: a sentence, with the logo and one more line if the user wants
 
 | Field | Value | What it is |
 | --- | --- | --- |
+| `position` | center, top, bottom, left, right | Where the content of this scene goes, instead of the position of the video |
 | `motion` | rise, fade, slide, stamp, wave, mask, flip, scramble, track | How the title of this scene comes in, instead of theme.motion |
 | `emphasis` | object: `text` (text, up to 40 characters; words of the title or of the lines, exactly as they are there), `style` (marker, underline, circle, color; default marker) | Marks the words that matter, after they come in. One scene in three, at most |
 | `title` (required) | text, up to 40 characters |  |

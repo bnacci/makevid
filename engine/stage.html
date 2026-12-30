@@ -86,7 +86,7 @@
     }
     #mid .c {
       width: 1080px;
-      text-align: center;
+      text-align: var(--side, center);
       line-height: 1;
       letter-spacing: -0.05em;
       text-wrap: balance;
@@ -181,6 +181,7 @@
     }
     /* quote */
     .quote {
+      text-wrap: balance;
       line-height: 1.16;
       letter-spacing: -0.035em;
       font-weight: 620;
@@ -516,32 +517,73 @@
         return pics.get(path);
       };
 
+      /** The space for the content of a scene: inside the margins, and above the captions. */
+      const free = s => ({
+        x: Y.left,
+        y: Y.top,
+        w: Y.width - Y.left - Y.right,
+        h: (s.captions ? Math.min(Y.end, Y.caption[1] - 30) : Y.end) - Y.top,
+      });
+      /** From 0, at the left, to 1, at the right. */
+      const across = s => ({left: 0, right: 1})[s.position] ?? 0.5;
+      /** Where something of this height starts, to be where the scene asks. */
+      const stack = (s, height) => {
+        const {y, h} = free(s);
+        return y + Math.max(0, h - height) * ({top: 0, bottom: 1}[s.position] ?? 0.5);
+      };
+      /**
+       * In a wide video, a title at one side has the content at the other, and a phone always has
+       * its title beside it: {head, x, w}, the left of the title, and the left and width of the
+       * content. Nothing where the title goes above.
+       */
+      function beside(s) {
+        const phone = s.type === "screen" && s.device === "phone";
+        const side = ["left", "right"].includes(s.position);
+        if (!Y.beside || !s.head || ["text", "image"].includes(s.type) || !(phone || side)) return;
+        const gap = side ? 60 : 90;
+        const w = phone ? Y.phone : Y.beside.window[0];
+        const all = Y.beside.head + gap + w;
+        const from = (Y.width - all) * 0.5;
+        const right = s.position === "right";
+        return {
+          head: right ? from + w + gap : from,
+          x: right ? from : from + Y.beside.head + gap,
+          w,
+        };
+      }
+      /** Moves the title and the content of a scene together, once their height is known. */
+      function settle(s, height) {
+        const title = s.head && !beside(s) ? s.bottom + 56 - free(s).y : 0;
+        const by = stack(s, title + height) - free(s).y;
+        s.body.style.top = by + "px";
+        if (title) s.head.style.top = s.head.offsetTop + by + "px";
+      }
+
       /** Where the device stands for a scene, and the picture inside it. */
       function place(s) {
         const phone = s.device === "phone";
-        const [wx, wy, ww, wh] = s.window;
-        const [px, py, pw] = Y.phone;
+        const [ww, wh] = s.window;
+        const room = free(s);
+        const title = !beside(s) && s.head ? s.head.offsetHeight + 44 : 0;
         const gap = phone ? 18 : 16;
-        const bar = phone ? Math.round(pw * 0.055) : 0;
-        const w = phone ? pw : ww;
-        const iw = w - gap * 2;
-        const ih = phone ? (iw * s.source.height) / s.source.width + bar : wh - gap * 2;
-        const y =
-          V.format === "horizontal"
-            ? phone
-              ? Math.max(40, (Y.height - ih - gap * 2) / 2)
-              : wy
-            : Math.max(phone ? py : wy, s.bottom + 44);
+        const ratio = s.source.height / s.source.width;
+        // The whole phone is in view, so its height decides how large it is.
+        const tall = w => (w - gap * 2) * ratio + Math.round(w * 0.055) + gap * 2;
+        let w = phone ? Y.phone : ww;
+        while (phone && w > 200 && tall(w) > room.h - title) w -= 2;
+        const h = phone ? tall(w) : Math.min(wh, room.h - title);
+        const y = stack(s, title + h) + title;
+        const x = beside(s) ? beside(s).x : room.x + (room.w - w) * across(s);
         return {
-          x: phone ? px : wx,
+          x,
           y,
           w,
-          h: ih + gap * 2,
-          iw,
-          ih,
+          h,
+          iw: w - gap * 2,
+          ih: h - gap * 2,
           gap,
-          bar,
-          radius: phone ? (84 * pw) / 780 : 44,
+          bar: phone ? Math.round(w * 0.055) : 0,
+          radius: phone ? (84 * w) / 780 : 44,
         };
       }
       /** The part of the recording in view at second u of the scene: [x, y, width]. */
@@ -581,16 +623,11 @@
        * Where the content of a scene goes, under its title or beside it: [x, y, width, height].
        */
       function area(s) {
-        const wide = V.format === "horizontal";
-        const [hx, hy] = Y.head;
-        const x = wide && s.head ? Y.window[0] : hx;
-        const y = wide ? 90 : s.head ? s.bottom + 56 : hy;
-        return [
-          x,
-          y,
-          Y.width - Y.right - x,
-          (s.captions ? Math.min(Y.end, Y.caption[1] - 30) : Y.end) - y,
-        ];
+        const {x, y, w, h} = free(s);
+        const side = beside(s);
+        if (side) return [side.x, y, side.w, h];
+        const down = s.head && s.type !== "text" ? s.bottom + 56 - y : 0;
+        return [x, y + down, w, h - down];
       }
       /** The element with the content of a scene. */
       const body = (s, html = "") =>
@@ -613,8 +650,8 @@
           const ar = Z.width / Z.height;
           const w = Math.min(W, H * ar);
           const h = w / ar;
-          const l = x + (W - w) / 2;
-          const t = y + (H - h) * 0.4;
+          const l = x + (W - w) * (beside(s) ? 0.5 : across(s));
+          const t = y;
           const size = Math.max(30, Math.min(42, w * 0.05));
           s.frame = [l, t, w, h];
           s.box = make(
@@ -626,10 +663,11 @@
           pics[0].src = A.image;
           pics[1].src = Z.image;
           await Promise.all([...pics].map(p => p.decode()));
+          settle(s, h);
         } else {
           const gap = 40;
           const h = Math.min((H - gap) / 2, V.format === "vertical" ? 430 : 380);
-          const t = y + (H - h * 2 - gap) * (s.head ? 0.3 : 0.5);
+          const t = y;
           const panel = (v, i) => {
             const fill = i ? colour : s.ink + "1f";
             const ink = i ? inkOn(colour) : s.ink;
@@ -655,6 +693,7 @@
             return e;
           };
           s.panels = [panel(A, 0), panel(Z, 1)];
+          settle(s, h * 2 + gap);
         }
       }
       /** Builds a list, with the largest letters at which every row fits. */
@@ -701,27 +740,31 @@
             break;
           }
         }
-        let t =
-          y +
-          Math.max(0, H - hs.reduce((a, b) => a + b + gap, -gap)) *
-            (V.format === "horizontal" || !s.head ? 0.5 : 0.22);
+        // The rows start together, and the longest one decides how wide the list is.
+        s.rows.forEach(r => (r.style.width = "max-content"));
+        const w = Math.min(W, Math.max(...s.rows.map(r => r.offsetWidth)) + 2);
+        let t = y;
         s.rows.forEach((r, i) => {
+          r.style.width = w + "px";
+          r.style.left = x + (W - w) * (beside(s) ? 0 : across(s)) + "px";
           r.style.top = t + "px";
           t += hs[i] + gap;
         });
+        settle(s, t - gap - y);
       }
       /** Builds a quote, with who said it. */
       async function quote(s) {
         const [x, y, W, H] = area(s);
         const colour = accentOn(s);
         const g = body(s);
+        const side = ["left", "right"].includes(s.position) ? s.position : "center";
         const all = make(
-          `<div class="abs" style="left:${x}px;width:${W}px"><div style="font-size:300px;line-height:.8;height:150px;font-weight:700;color:${colour};transform-origin:0 40%">“</div><div class="quote">${s.quote
+          `<div class="abs" style="left:${x}px;width:${W}px;text-align:${side}"><div style="font-size:300px;line-height:.8;height:150px;font-weight:700;color:${colour};transform-origin:${across(s) * 100}% 40%">“</div><div class="quote">${s.quote
             .split(" ")
             .map(w => `<span class="w">${esc(w)}</span>`)
             .join(
               " ",
-            )}</div><div class="by" style="margin-top:56px">${s.image ? `<img alt="">` : ""}<div><div style="font-size:48px;font-weight:700">${esc(s.author)}</div>${s.role ? `<div style="font-size:38px;font-weight:540;opacity:.75">${esc(s.role)}</div>` : ""}</div></div></div>`,
+            )}</div><div class="by" style="margin-top:56px;justify-content:${side}">${s.image ? `<img alt="">` : ""}<div><div style="font-size:48px;font-weight:700">${esc(s.author)}</div>${s.role ? `<div style="font-size:38px;font-weight:540;opacity:.75">${esc(s.role)}</div>` : ""}</div></div></div>`,
           g,
         );
         const q = all.children[1];
@@ -737,7 +780,8 @@
             break;
           }
         }
-        all.style.top = y + (H - all.offsetHeight) / 2 + "px";
+        all.style.top = y + "px";
+        settle(s, all.offsetHeight);
         s.parts = [...all.children];
       }
 
@@ -870,7 +914,6 @@
         DIAG = Math.hypot(Y.width, Y.height);
         document.documentElement.lang = v.language || "";
         document.body.style.cssText = `width:${Y.width}px;height:${Y.height}px;background:${T.dark}`;
-        $("#mid").style.transform = `translateX(${Y.shift || 0}px) scale(${Y.mid})`;
         // Paths of the project are relative to its folder; the fonts of the engine are not.
         const base = new URLSearchParams(location.search).get("engine");
         const font = (name, url, weight) =>
@@ -942,23 +985,36 @@
             (s.title || s.text)
           ) {
             const solo = s.type === "text";
-            const [hx, hy, hw] = Y.head;
+            const over = s.type === "image";
             const h = (s.head = make(
               `<div class="abs head" style="color:${s.type === "image" ? "#fff" : s.ink}"><h1>${s.title ? letters(s.title, s.emphasis) : ""}</h1>${s.text ? `<p>${esc(s.text)}</p>` : ""}</div>`,
               $("#heads"),
             ));
-            const side = V.format === "horizontal" && !solo && s.type !== "image";
-            const w = side ? hw : Y.width - hx - (solo && !Y.shift ? hx : Y.right);
+            const side = beside(s);
+            const room = free(s);
+            const w = side ? Y.beside.head : room.w;
+            const low = Y.beside && !side && !solo && !over;
             h.style.width = w + "px";
-            if (s.title) fit(h.children[0], w, Y.title * (solo ? 1.05 : 1), solo ? 4 : 2);
+            h.style.textAlign = side
+              ? "left"
+              : ["left", "right"].includes(s.position)
+                ? s.position
+                : "center";
+            if (s.title) {
+              // Above something in a wide video there is height for one line only.
+              const size = Y.title * (solo ? 1.05 : low ? 0.74 : 1);
+              fit(h.children[0], w, size, solo ? 4 : low ? 1 : 2);
+            }
             if (s.text) h.querySelector("p").style.fontSize = Y.text * (solo ? 1.15 : 1) + "px";
-            h.style.left = hx + "px";
-            h.style.top = (solo || side ? (Y.height - h.offsetHeight) / 2 : hy || 80) + "px";
+            h.style.left = (side ? side.head : room.x) + "px";
+            h.style.top = (solo || side || over ? stack(s, h.offsetHeight) : room.y) + "px";
             s.bottom = h.offsetTop + h.offsetHeight;
           }
           if (s.type === "screen") {
-            s.bottom ??= 0;
             s.place = place(s);
+            if (s.head && !beside(s)) {
+              s.head.style.top = s.place.y - 44 - s.head.offsetHeight + "px";
+            }
             await Promise.all(s.source.images.map(picture));
           }
           if (s.type === "image") await picture(s.image);
@@ -997,7 +1053,7 @@
             }
             if (s.text) {
               const e = (s.text_ = make(
-                `<div class="abs c" style="left:80px;width:920px;font-size:56px;line-height:1.22;font-weight:540;letter-spacing:-.02em;top:${y}px">${esc(s.text)}</div>`,
+                `<div class="abs c" style="left:60px;width:960px;font-size:56px;line-height:1.22;font-weight:540;letter-spacing:-.02em;top:${y}px">${esc(s.text)}</div>`,
                 g,
               ));
               y += e.offsetHeight + 64;
@@ -1006,7 +1062,7 @@
               const pill = s.style === "button";
               const c = apart(T.accent, s.bg) ? T.accent : s.ink;
               const e = (s.button_ = make(
-                `<div class="abs c" style="top:${y}px;display:grid;place-items:center">${
+                `<div class="abs c" style="left:60px;width:960px;top:${y}px;display:grid;justify-items:var(--side, center)">${
                   pill
                     ? `<div id="button" class="mono" style="background:${c};color:${inkOn(c)};font-size:84px">${esc(s.button)}</div>`
                     : `<div style="position:relative;font-size:72px;font-weight:640;letter-spacing:-.03em;line-height:1.25;white-space:nowrap;color:${c}">${esc(s.button)}${s.style === "underline" ? `<i style="position:absolute;left:0;right:0;bottom:-.06em;height:.07em;border-radius:.05em;background:${c}"></i>` : ""}</div>`
@@ -1017,11 +1073,8 @@
               for (let z = 84; b.offsetWidth > 940 && z > 26; z -= 2) b.style.fontSize = z + "px";
               y += e.offsetHeight;
             }
-            // Without a logo, what there is stands in the middle.
-            if (!has) {
-              const down = 960 - (700 + y) / 2;
-              for (const e of g.children) e.style.top = e.offsetTop + down + "px";
-            }
+            const size = has ? emblem(end) : 0;
+            hold(s, has ? (end ? 590 : 690) - size / 2 : 700, s.badge && !s.text ? y - 45 : y);
           }
           if (s.type === "hook" && s.effect !== "typed") {
             const g = (s.group = make(
@@ -1039,13 +1092,18 @@
               s.rows_.forEach(r => (r.style.fontSize = z + "px"));
               if (s.rows_.every(r => r.offsetWidth <= 920)) break;
             }
-            s.rows_.forEach(
-              (r, i) => (r.style.top = 960 - s.lines.length * z * 0.57 + i * z * 1.14 + "px"),
-            );
+            s.rows_.forEach((r, i) => {
+              r.style.top = 960 - s.lines.length * z * 0.57 + i * z * 1.14 + "px";
+              r.style.left = 80 + (920 - r.offsetWidth) * across(s) + "px";
+            });
+            hold(s, 960 - s.lines.length * z * 0.57, 960 + s.lines.length * z * 0.57);
           } else if (s.type === "hook") {
             const longest = Math.max(...s.lines.map(l => [...l].length));
             s.size = Math.min(158, 920 / (longest * 0.55));
             s.top = 960 - s.lines.length * s.size * 0.62;
+            // Each line starts where it will be in the middle once typed, so nothing moves.
+            s.from = s.lines.map(l => (920 - [...l].length * 0.55 * s.size) * across(s));
+            hold(s, s.top, 960 + s.lines.length * s.size * 0.62);
           }
           if (s.type === "words") {
             s.sizes = s.words.map(w => {
@@ -1069,6 +1127,21 @@
         }
       };
 
+      /** How tall the logo is, in the last scene and in the one that shows it. */
+      const emblem = end => (end ? 330 : 470);
+      /**
+       * Puts a scene without a device where it goes: `a` and `b` are where its content starts and
+       * ends in the frame of 1920. A wide video has room at the sides, and there it also moves.
+       */
+      function hold(s, a, b) {
+        s.lift = stack(s, (b - a) * Y.mid) - (Y.height / 2 + (a - 960) * Y.mid);
+        const aside = Y.shift ? 0 : Math.max(0, Y.width / 2 - 460 * Y.mid - Y.left);
+        const by = (Y.shift || 0) + aside * (across(s) * 2 - 1);
+        s.mid = `translate(${by}px,${s.lift}px) scale(${Y.mid})`;
+        const side = ["left", "right"].includes(s.position) ? s.position : "center";
+        s.group?.style.setProperty("--side", side);
+      }
+
       /** The point a transition opens from. */
       const origin = (s, u) =>
         s.type === "screen" ? pointerAt(s, u) : [Y.width / 2, Y.height / 2];
@@ -1084,6 +1157,7 @@
         $("#bg").style.background = colour;
         const screen = s.type === "screen";
         const [px, py] = origin(s, u);
+        if (s.mid) $("#mid").style.transform = s.mid;
 
         // Backdrop: code lit around the pointer on dark scenes, drifting squares on the others
         const dark = luma(colour) < 0.25;
@@ -1116,7 +1190,13 @@
             await i.decode();
           }
           i.style.transform = `scale(${mix(1.02, 1.14, u / s.length)})`;
-          show($("#shade"), !!s.head);
+          if (show($("#shade"), !!s.head)) {
+            $("#shade").style.background =
+              {
+                top: "linear-gradient(#000b,#0000 55%)",
+                bottom: "linear-gradient(#0000 45%,#000c)",
+              }[s.position] ?? "#0008";
+          }
         }
 
         paint(s, t, Math.min(u, s.length), [px, py]);
@@ -1143,16 +1223,16 @@
           h.innerHTML = shown
             .map(
               (l, i) =>
-                `<span style="display:inline-block;transform:translateX(${-off * (1100 + i * 160) + (i === s.highlight && u > hit && u < hit + 0.3 ? Math.sin(u * 90) * 9 : 0)}px)${i === s.highlight ? `;color:${dark ? "#FF5A4F" : T.alert}` : ""}">${esc(l) || " "}</span>`,
+                `<span style="display:inline-block;transform:translateX(${s.from[i] - off * (1100 + i * 160) + (i === s.highlight && u > hit && u < hit + 0.3 ? Math.sin(u * 90) * 9 : 0)}px)${i === s.highlight ? `;color:${dark ? "#FF5A4F" : T.alert}` : ""}">${esc(l) || " "}</span>`,
             )
             .join("\n");
           const li = shown.length - 1;
           const k = morph ? io(1 - seg(left, 0, 0.45)) : 0;
           const w = mix(z * 0.53, 150, k);
           const hh = mix(z * 0.96, 150, k);
-          const x0 = 80 + [...shown[li]].length * z * 0.55 + 8;
+          const x0 = 80 + s.from[li] + [...shown[li]].length * z * 0.55 + 8;
           const y0 = s.top + li * z * 1.24 + z * 0.14;
-          cur.style.cssText = `width:${w}px;height:${hh}px;border-radius:${mix(5, 24, k)}px;background:${T.accent};transform:translate(${mix(x0, 465, k)}px,${mix(y0, 685, k) - Math.sin(k * Math.PI) * 160}px) rotate(${k * 360}deg);display:${(!morph && off > 0.02) || (n === [...text].length && k === 0 && (t * 4) % 1 > 0.55) ? "none" : ""}`;
+          cur.style.cssText = `width:${w}px;height:${hh}px;border-radius:${mix(5, 24, k)}px;background:${T.accent};transform:translate(${mix(x0, 465, k)}px,${mix(y0, 685 + (next?.lift - s.lift) / Y.mid || 0, k) - Math.sin(k * Math.PI) * 160}px) rotate(${k * 360}deg);display:${(!morph && off > 0.02) || (n === [...text].length && k === 0 && (t * 4) % 1 > 0.55) ? "none" : ""}`;
         }
 
         // Logo and end
@@ -1163,14 +1243,14 @@
         const v = u - delay;
         if (show(L, titled && s.emblem)) {
           const k = spring(v, 1.7, 5);
-          const big = end ? 330 : 470;
+          const big = emblem(end);
           const y = (end ? 590 : 690) + Math.sin(t * 2) * 8;
           const ratio = L.naturalWidth / (L.naturalHeight || 1) || 1;
           const w = Math.min(820, big * Math.max(1, Math.sqrt(ratio)));
           const hh = Math.min(big, w / ratio);
           L.style.width = w + "px";
           L.style.height = hh + "px";
-          L.style.transform = `translate(${540 - w / 2}px,${y - hh / 2}px) scale(${Math.max(0.001, mix(0.25, 1, k))}) rotate(${(1 - k) * -90 + Math.sin(t * 1.6) * (ratio > 2 ? 0 : 2)}deg)`;
+          L.style.transform = `translate(${60 + (960 - w) * across(s)}px,${y - hh / 2}px) scale(${Math.max(0.001, mix(0.25, 1, k))}) rotate(${(1 - k) * -90 + Math.sin(t * 1.6) * (ratio > 2 ? 0 : 2)}deg)`;
           L.style.opacity = cl(v / 0.08);
           L.style.filter = dark
             ? `drop-shadow(0 0 ${70 + 20 * Math.sin(t * Math.PI * 2)}px ${T.accent}80)`

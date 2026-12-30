@@ -248,7 +248,8 @@ You do not need to touch this file: the agent writes it. But it is plain JSON, a
 | Field | Values |
 | --- | --- |
 | `format` | `vertical` (1080×1920), `square` (1080×1080), `horizontal` (1920×1080) |
-| `safe` | `reels` keeps texts away from the buttons and the caption of Reels, TikTok and Shorts |
+| `position` | Where texts and pictures go: `center` (default), `top`, `bottom`, `left` or `right`. A scene can have its own |
+| `safe` | `reels` adds margins, away from the buttons and the caption of the app. The agent uses it when you ask for a Reel |
 | `captions` | `highlight` (marks the word being said) or `plain`. Without it, there are none |
 | `bpm`, `fps` | 70 to 160, default 120 (84 for `lofi`, 92 for `piano`) · 24, 25, 30 (default) or 60. Scenes are rounded to the beat |
 | `theme.accent`, `dark`, `light`, `alert` | Colours, as `#2F6BFF`, `#26f`, `rgb(…)` or `hsl(…)` |

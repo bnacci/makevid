@@ -21,7 +21,7 @@ A problem near the top makes the ones below matter less.
 1. **Safety.** Names, e-mails, balances, keys, notifications, other people's content. It cannot be posted with any of these.
 2. **Truth.** Every claim can be seen on screen or confirmed by the user.
 3. **Message.** Without sound, a stranger can say what it does and what to do next.
-4. **Legibility.** On a phone, at arm's length. In vertical, nothing important in the top 250 or bottom 340 pixels of 1920.
+4. **Legibility.** On a phone, at arm's length. In a Reel, nothing important in the top 250 or bottom 340 pixels of 1920.
 5. **Framing.** The picture ends on what the title says. Nothing important is cut or covered.
 6. **Pace.** No scene too short to read, about three words per second, or long after it was understood.
 7. **Consistency.** One voice, one language, one set of colours and fonts.

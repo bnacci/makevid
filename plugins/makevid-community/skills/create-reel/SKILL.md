@@ -13,7 +13,7 @@ A vertical video that has to earn the next second from the first one.
 1. Find the most visual change in the product, a before and after that fits in three seconds, and build the video around it.
 2. Write three openings that differ in idea, with how each one moves and sounds, recommend one and let the user choose. The first frame already says something with the sound off.
 3. Script of 15 to 25 s: an opening of 2 to 2.5 s, the name for 2 s or not at all, two to four screens of 2 to 3 s, closing with one action.
-4. Vertical, 1080 by 1920. Keep the top 250 pixels and the bottom 340 free of anything important, because the apps cover them.
+4. Vertical, 1080 by 1920, with everything in the middle, unless the user asks for another place. If the user asked for a Reel by name, keep the top 250 pixels and the bottom 340 free of anything important, because the app covers them.
 5. Write the post: a first line that works before "more", two or three lines with the benefit, one action, and three to five specific hashtags.
 6. If the user will use makevid, deliver a `video.json` in [its format](references/video-json.md).
 

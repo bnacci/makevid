@@ -13,7 +13,8 @@ Every field of the file behind a video. The agent writes it; this page is for wh
 | `fps` | `24` or `25` or `30` or `60` | Default `30` |
 | `direction` | string | The idea the user agreed to, in a line or two: feeling, opening, movement, sound. Every other choice follows it |
 | `decisions` | list of string | What the user chose or refused, one line each: Ends without an address. No captions. Never undone or asked again |
-| `safe` | `reels` | reels: keeps texts and pictures away from the buttons and the caption that Reels, TikTok and Shorts put over a vertical video |
+| `position` | `center`, `top`, `bottom`, `left`, `right` | Where texts and pictures go. Default center: in the middle of the video. Another one only if the user asks. With safe, titles start at the left |
+| `safe` | `reels` | reels: margins that keep texts and pictures away from the buttons and the caption that the app puts over a vertical video. Only if the user asks for a Reel by name, or for the margins |
 | `captions` | `highlight`, `plain`, `none` | The text of the voices on screen. Only if the user asked for captions. highlight marks the word being said. Default none |
 
 Three more have fields of their own: [`theme`](#theme), with the colours, fonts and movement; [`music`](#music); and `scenes`, a list of [scenes](#fields-of-every-scene) in the order they appear, which is required.
@@ -64,6 +65,7 @@ An opening made of words. One way to start, not the only one: a screen, a pictur
 | Field | Takes | |
 | --- | --- | --- |
 | `effect` | `rise`, `fade`, `slide`, `stamp`, `wave`, `mask`, `flip`, `scramble`, `track`, `typed` | How the lines come in. Default: theme.motion. typed is a cursor writing, with key sounds: only when writing is part of the subject |
+| `position` | `center`, `top`, `bottom`, `left`, `right` | Where the content of this scene goes, instead of the position of the video |
 | `emphasis` | object: `text`, `style` | Marks the words that matter, after they come in. One scene in three, at most |
 | `background` | colour | accent, dark, light, alert (theme colours) or any colour. Alternate them between scenes |
 | `color` | colour | Colour of the text, when the automatic one is not what the user wants |
@@ -76,6 +78,7 @@ The logo lands, with the product's name
 
 | Field | Takes | |
 | --- | --- | --- |
+| `position` | `center`, `top`, `bottom`, `left`, `right` | Where the content of this scene goes, instead of the position of the video |
 | `motion` | `rise`, `fade`, `slide`, `stamp`, `wave`, `mask`, `flip`, `scramble`, `track` | How the title of this scene comes in, instead of theme.motion |
 | `background` | colour | accent, dark, light, alert (theme colours) or any colour. Alternate them between scenes |
 | `color` | colour | Colour of the text, when the automatic one is not what the user wants |
@@ -89,6 +92,7 @@ The real interface in a 3D frame, with moving camera and pointer
 
 | Field | Takes | |
 | --- | --- | --- |
+| `position` | `center`, `top`, `bottom`, `left`, `right` | Where the content of this scene goes, instead of the position of the video |
 | `motion` | `rise`, `fade`, `slide`, `stamp`, `wave`, `mask`, `flip`, `scramble`, `track` | How the title of this scene comes in, instead of theme.motion |
 | `emphasis` | object: `text`, `style` | Marks the words that matter, after they come in. One scene in three, at most |
 | `background` | colour | accent, dark, light, alert (theme colours) or any colour. Alternate them between scenes |
@@ -114,6 +118,7 @@ A full-bleed picture with a slow zoom
 
 | Field | Takes | |
 | --- | --- | --- |
+| `position` | `center`, `top`, `bottom`, `left`, `right` | Where the content of this scene goes, instead of the position of the video |
 | `motion` | `rise`, `fade`, `slide`, `stamp`, `wave`, `mask`, `flip`, `scramble`, `track` | How the title of this scene comes in, instead of theme.motion |
 | `emphasis` | object: `text`, `style` | Marks the words that matter, after they come in. One scene in three, at most |
 | `background` | colour | accent, dark, light, alert (theme colours) or any colour. Alternate them between scenes |
@@ -128,6 +133,7 @@ A statement on a plain background
 
 | Field | Takes | |
 | --- | --- | --- |
+| `position` | `center`, `top`, `bottom`, `left`, `right` | Where the content of this scene goes, instead of the position of the video |
 | `motion` | `rise`, `fade`, `slide`, `stamp`, `wave`, `mask`, `flip`, `scramble`, `track` | How the title of this scene comes in, instead of theme.motion |
 | `emphasis` | object: `text`, `style` | Marks the words that matter, after they come in. One scene in three, at most |
 | `background` | colour | accent, dark, light, alert (theme colours) or any colour. Alternate them between scenes |
@@ -150,6 +156,7 @@ An animation that you wrote for this video. See the guide, topic motion
 
 | Field | Takes | |
 | --- | --- | --- |
+| `position` | `center`, `top`, `bottom`, `left`, `right` | Where the content of this scene goes, instead of the position of the video |
 | `motion` | `rise`, `fade`, `slide`, `stamp`, `wave`, `mask`, `flip`, `scramble`, `track` | How the title of this scene comes in, instead of theme.motion |
 | `emphasis` | object: `text`, `style` | Marks the words that matter, after they come in. One scene in three, at most |
 | `background` | colour | accent, dark, light, alert (theme colours) or any colour. Alternate them between scenes |
@@ -166,6 +173,7 @@ Before and after. Two pictures of the same place: a line uncovers the second. Or
 
 | Field | Takes | |
 | --- | --- | --- |
+| `position` | `center`, `top`, `bottom`, `left`, `right` | Where the content of this scene goes, instead of the position of the video |
 | `motion` | `rise`, `fade`, `slide`, `stamp`, `wave`, `mask`, `flip`, `scramble`, `track` | How the title of this scene comes in, instead of theme.motion |
 | `emphasis` | object: `text`, `style` | Marks the words that matter, after they come in. One scene in three, at most |
 | `background` | colour | accent, dark, light, alert (theme colours) or any colour. Alternate them between scenes |
@@ -181,6 +189,7 @@ Short points that enter one by one
 
 | Field | Takes | |
 | --- | --- | --- |
+| `position` | `center`, `top`, `bottom`, `left`, `right` | Where the content of this scene goes, instead of the position of the video |
 | `motion` | `rise`, `fade`, `slide`, `stamp`, `wave`, `mask`, `flip`, `scramble`, `track` | How the title of this scene comes in, instead of theme.motion |
 | `emphasis` | object: `text`, `style` | Marks the words that matter, after they come in. One scene in three, at most |
 | `background` | colour | accent, dark, light, alert (theme colours) or any colour. Alternate them between scenes |
@@ -195,6 +204,7 @@ Somebody's words about the product
 
 | Field | Takes | |
 | --- | --- | --- |
+| `position` | `center`, `top`, `bottom`, `left`, `right` | Where the content of this scene goes, instead of the position of the video |
 | `background` | colour | accent, dark, light, alert (theme colours) or any colour. Alternate them between scenes |
 | `color` | colour | Colour of the text, when the automatic one is not what the user wants |
 | `quote` (required) | string | The person's own words, without quotation marks. Only what a real person said and the user gave, or that is public on the product's site: never invented, never improved |
@@ -208,6 +218,7 @@ One way to finish: a sentence, with the logo and one more line if the user wants
 
 | Field | Takes | |
 | --- | --- | --- |
+| `position` | `center`, `top`, `bottom`, `left`, `right` | Where the content of this scene goes, instead of the position of the video |
 | `motion` | `rise`, `fade`, `slide`, `stamp`, `wave`, `mask`, `flip`, `scramble`, `track` | How the title of this scene comes in, instead of theme.motion |
 | `emphasis` | object: `text`, `style` | Marks the words that matter, after they come in. One scene in three, at most |
 | `background` | colour | accent, dark, light, alert (theme colours) or any colour. Alternate them between scenes |

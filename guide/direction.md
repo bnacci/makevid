@@ -15,7 +15,8 @@ Answer in one line each. What the user said comes first; the product answers the
 
 | Goes to | `format` | Length that works |
 | --- | --- | --- |
-| Reels, TikTok, Shorts, Stories | `vertical`, with `safe: "reels"` | 15 to 30 s; the first 2 have to make people stay |
+| Reels | `vertical`, with `safe: "reels"` | 15 to 30 s; the first 2 have to make people stay |
+| TikTok, Shorts, Stories | `vertical` | The same |
 | Feed, WhatsApp | `square` or `vertical` | 15 to 30 s |
 | YouTube, a site, a pitch | `horizontal` | 30 to 60 s |
 

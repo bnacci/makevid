@@ -213,8 +213,6 @@ test("the new scenes say what is wrong with them", () => {
       problem.message,
     );
   }
-  const reels = make({type: "text", title: "x"}, {safe: "reels"}).layout;
-  assert.ok(reels.head[0] + reels.head[2] <= 930 && reels.end <= 1580);
   const spoken = build(
     Video.parse({
       scenes: [

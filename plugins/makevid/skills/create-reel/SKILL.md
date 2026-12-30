@@ -28,7 +28,7 @@ The video is for Reels, TikTok, Shorts or Stories, or the user asks for somethin
 
 ## Preferences
 
-- `format: "vertical"` with `safe: "reels"`, 15 to 25 s in total. If the user gives a length, `get_video` and `preview` say the real total: adjust `seconds` until it matches.
+- `format: "vertical"`, 15 to 25 s in total. Add `safe: "reels"` only if the user said Reel or Reels: it leaves margins for the buttons and the caption of the app. For TikTok, Shorts or Stories leave it out, and everything stays in the middle. If the user gives a length, `get_video` and `preview` say the real total: adjust `seconds` until it matches.
 - If the user will add a song from the app's library when posting, `music.style: "none"`.
 - For two networks, one video does: 1080×1920 suits all of them.
 - No voice and no captions unless the user asks. Suggest them at most once, with your opinion; if they want a voice, makevid does not make it: `guide`, topic `sound`, says how to find a tool among the ones the user has, and to ask before using it.
@@ -43,7 +43,7 @@ The video is for Reels, TikTok, Shorts or Stories, or the user asks for somethin
 
 - Read `guide` with topic `review` and go through its list on the `preview`.
 - The first frame already says something, with the sound off.
-- Nothing important in the top 250 px or the bottom 340 px, which the apps cover.
+- In a Reel, nothing important in the top 250 px or the bottom 340 px, which the app covers. In the others, everything is in the middle, unless the user asked for another `position`.
 
 ## Examples
 
