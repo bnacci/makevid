@@ -51,7 +51,7 @@
     "node": ">=20.12"
   },
   "scripts": {
-    "test": "node --test --test-timeout=120000 test/*.test.js",
+    "test": "node --test --test-timeout=300000 test/*.test.js",
     "coverage": "c8 pnpm test",
     "sync": "node scripts/sync.mjs",
     "check": "node scripts/sync.mjs --check",

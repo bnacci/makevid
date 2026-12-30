@@ -90,17 +90,13 @@ async function stage(dir, video) {
   const sizes = {vertical: [1080, 1920], square: [1080, 1080], horizontal: [1920, 1080]};
   const [width, height] = sizes[video.format];
   const page = await browser.newPage({viewport: {width, height}});
-  const url = pathToFileURL(join(ENGINE, "stage.html"));
-  url.search = String(
-    new URLSearchParams({engine: pathToFileURL(ENGINE).href, frames: "file:///"}),
-  );
-  await page.goto(url.href);
+  await page.goto(pathToFileURL(join(ENGINE, "stage.html")).href);
   await page.evaluate(
-    async ([href, timeline]) => {
+    async ([href, timeline, engine]) => {
       document.head.append(Object.assign(document.createElement("base"), {href}));
-      await window.setup(timeline);
+      await window.setup(timeline, {engine, frames: "file:///"});
     },
-    [pathToFileURL(dir + "/").href, timeline],
+    [pathToFileURL(dir + "/").href, timeline, pathToFileURL(ENGINE).href],
   );
   return {timeline, page};
 }
