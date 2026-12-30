@@ -1098,11 +1098,22 @@
             });
             hold(s, 960 - s.lines.length * z * 0.57, 960 + s.lines.length * z * 0.57);
           } else if (s.type === "hook") {
-            const longest = Math.max(...s.lines.map(l => [...l].length));
-            s.size = Math.min(158, 920 / (longest * 0.55));
+            // How far each line reaches after each letter, for a size of 1: not every font is
+            // monospaced, and a Japanese letter is wider than a Latin one.
+            const ruler = $("#hook").cloneNode();
+            ruler.style.cssText = "display:block;font-size:1000px;width:max-content";
+            document.body.append(ruler);
+            s.reach = s.lines.map(l =>
+              ["", ...l].map((_, i, all) => {
+                ruler.textContent = all.slice(0, i + 1).join("");
+                return ruler.offsetWidth / 1000;
+              }),
+            );
+            ruler.remove();
+            s.size = Math.min(158, 920 / Math.max(...s.reach.map(r => r.at(-1))));
             s.top = 960 - s.lines.length * s.size * 0.62;
             // Each line starts where it will be in the middle once typed, so nothing moves.
-            s.from = s.lines.map(l => (920 - [...l].length * 0.55 * s.size) * across(s));
+            s.from = s.lines.map((_, i) => (920 - s.reach[i].at(-1) * s.size) * across(s));
             hold(s, s.top, 960 + s.lines.length * s.size * 0.62);
           }
           if (s.type === "words") {
@@ -1230,7 +1241,7 @@
           const k = morph ? io(1 - seg(left, 0, 0.45)) : 0;
           const w = mix(z * 0.53, 150, k);
           const hh = mix(z * 0.96, 150, k);
-          const x0 = 80 + s.from[li] + [...shown[li]].length * z * 0.55 + 8;
+          const x0 = 80 + s.from[li] + s.reach[li][[...shown[li]].length] * z + 8;
           const y0 = s.top + li * z * 1.24 + z * 0.14;
           cur.style.cssText = `width:${w}px;height:${hh}px;border-radius:${mix(5, 24, k)}px;background:${T.accent};transform:translate(${mix(x0, 465, k)}px,${mix(y0, 685 + (next?.lift - s.lift) / Y.mid || 0, k) - Math.sin(k * Math.PI) * 160}px) rotate(${k * 360}deg);display:${(!morph && off > 0.02) || (n === [...text].length && k === 0 && (t * 4) % 1 > 0.55) ? "none" : ""}`;
         }

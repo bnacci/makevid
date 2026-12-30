@@ -22,13 +22,13 @@ const scenes = [
 ].map(scene => ({...scene, ...look}));
 
 /** For each scene, how far what is drawn starts and ends, as parts of the width and height. */
-async function boxes(name, video) {
+async function boxes(name, video, at = 3) {
   const dir = join(home, name);
   mkdirSync(dir);
   writeFileSync(join(dir, "video.json"), JSON.stringify({theme, scenes, ...video}));
   const {file} = await sheet(
     dir,
-    scenes.map((_, i) => i * 4 + 3),
+    scenes.map((_, i) => i * 4 + at),
   );
   const browser = await launchBrowser();
   try {
@@ -83,6 +83,20 @@ test("everything is in the middle, in every format", async () => {
       assert.ok(Math.abs(x - 0.5) < 0.03 && Math.abs(y - 0.5) < 0.04, where);
     }
   }
+});
+
+test("a typed hook is in the middle in any font and any writing", async () => {
+  // The last of each scene, when the cursor is hidden and only the letters are left.
+  const typed = lines => ({type: "hook", effect: "typed", seconds: 4, background: "dark", lines});
+  const lines = [
+    ["It failed", "again"],
+    ["失敗した", "もう一度"],
+    ["Webhook が"],
+    ["illicit"],
+    ["WWW"],
+  ];
+  for (const [i, box] of (await boxes("typed", {scenes: lines.map(typed)}, 3.45)).entries())
+    assert.ok(Math.abs(middle(box)[0] - 0.5) < 0.03, `${lines[i]} ${box}`);
 });
 
 test("position moves it, for the video or for one scene", async () => {
