@@ -1,6 +1,6 @@
 # Installation
 
-makevid needs Node.js 20.12 or newer, on Windows, macOS or Linux. Every change is tested on Windows and Linux with x64 and on macOS with ARM64; the other combinations should work, but are not tested.
+makevid needs Node.js 20.12 or newer, on Windows, macOS or Linux. Every change is tested on x64, on the three systems. On ARM64, macOS runs the iOS simulator test; Windows and Linux on ARM64 should work, but are not tested.
 
 | Way | Command | When |
 | --- | --- | --- |
