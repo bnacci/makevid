@@ -30,12 +30,14 @@ const instants = timeline =>
       : [settled(s)],
   );
 
-/** rgb(…) as #rrggbb. */
+/** rgb(…) as #rrggbb. The graphics already give theirs so. */
 const hex = c =>
-  `#${(c.match(/[\d.]+/g) ?? [0, 0, 0])
-    .slice(0, 3)
-    .map(n => Math.round(Number(n)).toString(16).padStart(2, "0"))
-    .join("")}`;
+  c.startsWith("#")
+    ? c
+    : `#${(c.match(/[\d.]+/g) ?? [0, 0, 0])
+        .slice(0, 3)
+        .map(n => Math.round(Number(n)).toString(16).padStart(2, "0"))
+        .join("")}`;
 
 /**
  * The colours behind some boxes of a picture, as #rrggbb, on a grid. Runs in the page.

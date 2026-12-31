@@ -397,7 +397,7 @@ window.GRAPHICS = (() => {
         g.stroke();
         g.save();
         g.scale(k, k);
-        o.say(String(from - n), 0, 0, 270, {weight: 700});
+        o.say(String(from - n), 0, 0, 240, {weight: 700});
         g.restore();
       },
     },

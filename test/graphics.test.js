@@ -33,7 +33,7 @@ test("every graphic is drawn whole in every format, and can be read", async () =
         JSON.stringify({
           format,
           language: "pt-BR",
-          theme: {transition: "cut", accent: "#5b3df6"},
+          theme: {transition: "cut", accent: "#5b3df6", light: "#f7f2e8"},
           scenes: [
             ...kinds.map((kind, i) => ({
               type: "graphic",
@@ -56,6 +56,13 @@ test("every graphic is drawn whole in every format, and can be read", async () =
         [],
         format,
       );
+      // The colours are the ones of the scene, and their contrast was really measured.
+      for (const x of scenes.flatMap(s => s.texts)) {
+        assert.match(x.colour, /^#[\da-f]{6}$/i, x.path);
+        assert.ok(x.contrast >= 3, `${x.path} ${x.contrast}`);
+      }
+      const ink = scenes[kinds.indexOf("rating")].texts[0].colour;
+      assert.equal(ink.toLowerCase(), "#f7f2e8");
       const said = kind => scenes[kinds.indexOf(kind)].texts.map(t => t.text).join(" ");
       assert.equal(said("subscribe"), "Inscrito");
       assert.match(said("follow"), /Ana Seguindo/);
