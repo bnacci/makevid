@@ -818,6 +818,12 @@ const scene = z.discriminatedUnion("type", [
         .optional()
         .describe("How it is drawn. Default plain"),
       logo: z.boolean().optional().describe("false leaves the logo out"),
+      layout: z
+        .enum(["center", "fill", "corner"])
+        .optional()
+        .describe(
+          "center (default): the logo, and the sentence under it. fill: the words as large as the frame, and the logo small. corner: like a page, with the logo above at the left and the words below",
+        ),
     })
     .describe(
       "One way to finish: a sentence, with the logo and one more line if the user wants them. Any other scene can be the last one too",
@@ -907,22 +913,25 @@ export const Theme = z.strictObject({
 
 /**
  * The styles of music, made in src/music.js: beats per minute and energy when nobody says others,
- * the scale, and how busy the tune is.
- * @type {Record<string, {bpm: number, energy: number, mode: "major" | "minor", tune: "slow" | "even" | "busy"}>}
+ * from which to which each project has its own tempo, the scale, and how busy the tune is.
+ * @type {Record<string, {bpm: number, tempo: [number, number], energy: number, mode: "major" | "minor", tune: "slow" | "even" | "busy"}>}
  */
 export const STYLES = {
-  drive: {bpm: 120, energy: 0.6, mode: "minor", tune: "even"},
-  bright: {bpm: 120, energy: 0.6, mode: "major", tune: "even"},
-  calm: {bpm: 120, energy: 0.3, mode: "minor", tune: "slow"},
-  lofi: {bpm: 84, energy: 0.5, mode: "minor", tune: "even"},
-  piano: {bpm: 92, energy: 0.3, mode: "minor", tune: "even"},
-  cinematic: {bpm: 96, energy: 0.5, mode: "minor", tune: "slow"},
-  funk: {bpm: 108, energy: 0.65, mode: "minor", tune: "busy"},
-  ambient: {bpm: 80, energy: 0.2, mode: "major", tune: "slow"},
-  chiptune: {bpm: 140, energy: 0.7, mode: "major", tune: "busy"},
-  bossa: {bpm: 126, energy: 0.4, mode: "major", tune: "even"},
-  trap: {bpm: 140, energy: 0.55, mode: "minor", tune: "slow"},
+  drive: {bpm: 120, tempo: [105, 140], energy: 0.6, mode: "minor", tune: "even"},
+  bright: {bpm: 120, tempo: [99, 130], energy: 0.6, mode: "major", tune: "even"},
+  calm: {bpm: 120, tempo: [84, 113], energy: 0.3, mode: "minor", tune: "slow"},
+  lofi: {bpm: 84, tempo: [69, 95], energy: 0.5, mode: "minor", tune: "even"},
+  piano: {bpm: 92, tempo: [75, 106], energy: 0.3, mode: "minor", tune: "even"},
+  cinematic: {bpm: 96, tempo: [78, 113], energy: 0.5, mode: "minor", tune: "slow"},
+  funk: {bpm: 108, tempo: [94, 121], energy: 0.65, mode: "minor", tune: "busy"},
+  ambient: {bpm: 80, tempo: [66, 91], energy: 0.2, mode: "major", tune: "slow"},
+  chiptune: {bpm: 140, tempo: [112, 155], energy: 0.7, mode: "major", tune: "busy"},
+  bossa: {bpm: 126, tempo: [105, 140], energy: 0.4, mode: "major", tune: "even"},
+  trap: {bpm: 140, tempo: [120, 155], energy: 0.55, mode: "minor", tune: "slow"},
 };
+
+/** The ways the music ends, made in src/music.js. */
+export const ENDINGS = ["chord", "stop", "cadence", "alone", "echo", "swell", "fade", "loop"];
 
 /** The soundtrack: made by src/music.js, or a file of the user. */
 export const Music = z.strictObject({
@@ -952,6 +961,12 @@ export const Music = z.strictObject({
     .optional()
     .describe(
       "Another number is another tune: key, chords, rhythm and melody. Leave it out: each project gets its own. Set it only to change the tune or to keep the one the user chose",
+    ),
+  ending: z
+    .enum(ENDINGS)
+    .optional()
+    .describe(
+      "How it ends. chord: a last chord that rings. stop: one hit, and silence. cadence: two chords that come home. alone: the tune by itself, slower. echo: a last chord that goes away in echoes. swell: a chord that grows and leaves, without a hit. fade: it goes on, lower and lower. loop: it does not end, for a video whose last frame is like the first. Default: one of its own for each project, never loop",
     ),
   file: file
     .optional()

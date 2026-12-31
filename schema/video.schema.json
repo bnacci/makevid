@@ -297,6 +297,20 @@
           "minimum": -9007199254740991,
           "maximum": 9007199254740991
         },
+        "ending": {
+          "description": "How it ends. chord: a last chord that rings. stop: one hit, and silence. cadence: two chords that come home. alone: the tune by itself, slower. echo: a last chord that goes away in echoes. swell: a chord that grows and leaves, without a hit. fade: it goes on, lower and lower. loop: it does not end, for a video whose last frame is like the first. Default: one of its own for each project, never loop",
+          "type": "string",
+          "enum": [
+            "chord",
+            "stop",
+            "cadence",
+            "alone",
+            "echo",
+            "swell",
+            "fade",
+            "loop"
+          ]
+        },
         "file": {
           "description": "An audio file to use instead. The user must have the right to it",
           "type": "string",
@@ -7216,6 +7230,15 @@
               "logo": {
                 "description": "false leaves the logo out",
                 "type": "boolean"
+              },
+              "layout": {
+                "description": "center (default): the logo, and the sentence under it. fill: the words as large as the frame, and the logo small. corner: like a page, with the logo above at the left and the words below",
+                "type": "string",
+                "enum": [
+                  "center",
+                  "fill",
+                  "corner"
+                ]
               }
             },
             "required": [

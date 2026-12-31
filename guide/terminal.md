@@ -38,7 +38,7 @@ Voice and captions are only for a user who asks for them; you may suggest them o
     { "type": "image", "image": "assets/desk.jpg", "title": "Monday" },
     { "type": "screen", "image": "assets/search.png", "title": "Search", "text": "Finds words inside pictures too", "background": "accent" },
     { "type": "screen", "clip": "assets/share.mp4", "from": 2, "title": "Share", "text": "A link, and it is done", "background": "light" },
-    { "type": "end", "title": "Nothing lost today" }
+    { "type": "image", "image": "assets/desk-tidy.jpg", "title": "Nothing lost today" }
   ]
 }
 ```

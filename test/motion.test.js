@@ -256,12 +256,12 @@ test("the music never stops at a scene, and nothing sounds uninvited", () => {
     const [plain, same] = make(style, [{type: "text", title: "x", seconds: t.seconds}]);
     assert.equal(t.seconds, plain.seconds);
     assert.deepEqual(sound, same, `${style} changes with the scenes`);
-    // From second to second, no hole until the last bar.
+    // From second to second, no hole until the last bar. Some pieces start without the drums.
     const second = Array.from({length: Math.floor(t.seconds) - 3}, (_, k) =>
       Math.hypot(...Array.from({length: 480}, (_, i) => sound[k * 48000 + i * 100])),
     );
     assert.ok(
-      Math.min(...second) > Math.max(...second) * 0.35,
+      Math.min(...second) > Math.max(...second) * 0.2,
       `${style} ${second.map(x => x.toFixed(1))}`,
     );
   }
@@ -306,7 +306,7 @@ test("both scenes are on screen in a transition, and none is left over", async (
   const soft = TRANSITIONS.filter(x => !["cut", "square", "circle", "bars", "curtain"].includes(x));
   mkdirSync(dir);
   const write = scenes =>
-    writeFileSync(join(dir, "video.json"), JSON.stringify({theme: colours, scenes}));
+    writeFileSync(join(dir, "video.json"), JSON.stringify({bpm: 120, theme: colours, scenes}));
   write(
     soft.flatMap(leave => [
       {type: "text", title: ".", seconds: 2, background: "accent", leave},

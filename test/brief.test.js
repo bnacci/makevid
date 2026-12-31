@@ -216,6 +216,7 @@ test("before filming, there is a storyboard, and the final video waits for the f
 test("a comment about a second finds its scene, also after a change", async () => {
   const video = {
     fps: 24,
+    bpm: 120,
     format: "square",
     scenes: [
       {type: "text", title: "One", seconds: 2},

@@ -130,6 +130,7 @@ test("writes, edits, previews and renders", async () => {
   assert.ok(w.text && w.box.length === 4);
   const video = {
     format: "horizontal",
+    bpm: 120,
     theme: {accent: "#0a7a5a", logo: "assets/logo-1.svg"},
     music: {style: "bright"},
     scenes: [

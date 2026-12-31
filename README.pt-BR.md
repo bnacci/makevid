@@ -173,7 +173,7 @@ A sua escolha fica guardada no projeto, vale para o vídeo que já existe e para
 Não existe um vídeo padrão do makevid. O agente olha o assunto, propõe duas ou três direções (como cada uma abre, se move e soa), e você escolhe, mistura ou pede outra coisa. Se preferir não escolher, diga "você decide".
 
 - **As animações** são escritas para o seu vídeo: entregas desenhando as rotas, um círculo que respira, recibos que se organizam. Peça o que imaginar: "vapor subindo atrás dos títulos". Há também fundos prontos, dez entradas de título, marcações para as palavras que importam e 16 transições, do corte seco à cor que se espalha como um líquido.
-- **O som** você escolhe ouvindo: o agente faz amostras antes de montar o vídeo. A música, em onze estilos, do piano ao funk, à bossa e ao chiptune, é uma peça só, do começo ao fim. Dois vídeos nunca têm a mesma música, e ela se abre na cena que você disser que é a virada. Há 23 efeitos para momentos específicos, no tom da música, e nenhum entra sozinho. Ou use arquivos seus.
+- **O som** você escolhe ouvindo: o agente faz amostras antes de montar o vídeo. A música, em onze estilos, do piano ao funk, à bossa e ao chiptune, é uma peça só, do começo ao fim. Dois vídeos nunca têm a mesma música, os mesmos instrumentos nem o mesmo final, e ela se abre na cena que você disser que é a virada. Há 23 efeitos para momentos específicos, no tom da música, e nenhum entra sozinho. Ou use arquivos seus.
 - **O final** é o que você quiser: um endereço, seu Instagram, uma data, ou nada escrito. O agente pergunta.
 
 ## Voz e legendas
@@ -260,7 +260,7 @@ Você não precisa mexer neste arquivo: o agente escreve. Mas é um JSON comum, 
 | `position` | Onde ficam os textos e as imagens: `center` (centro, o padrão), `top`, `bottom`, `left` ou `right`. Uma cena pode ter a sua |
 | `safe` | `reels` acrescenta margens, longe dos botões e da legenda do app. O agente usa quando você pede um Reels |
 | `captions` | `highlight` (marca a palavra que está sendo dita) ou `plain` (simples). Sem isso, não há legendas |
-| `bpm`, `fps` | 70 a 160, padrão 120, ou o do estilo da música · 24, 25, 30 (padrão) ou 60. As cenas são arredondadas para a batida |
+| `bpm`, `fps` | 70 a 160. Sem ele, cada projeto tem o seu, dentro do estilo da música · 24, 25, 30 (padrão) ou 60. As cenas são arredondadas para a batida |
 | `theme.accent`, `dark`, `light`, `alert` | Cores de destaque, escura, clara e de alerta, como `#2F6BFF`, `#26f`, `rgb(…)` ou `hsl(…)` |
 | `theme.logo`, `font`, `mono`, `pointer` | Arquivos do projeto. `font` e `mono` também aceitam o nome de uma família do Google Fonts, como `"Montserrat"`, baixada uma vez só, ou um arquivo por peso: `[{ "file": "assets/a.woff2", "weight": 700 }]`. `pointer` troca a seta, por exemplo por um mascote |
 | `direction`, `decisions` | A ideia do vídeo e o que você escolheu, para o agente não esquecer |
@@ -292,7 +292,7 @@ Você não precisa mexer neste arquivo: o agente escreve. Mas é um JSON comum, 
 | `list` | Itens que entram um a um | `items`, `title`, `marker` (`check`, `number`, `cross` ou `dot`) |
 | `quote` | O que alguém disse | `quote`, `author`, `role`, `image` |
 | `words` | Uma palavra por batida | `words`, `backgrounds` |
-| `end` | Uma última frase, com o logo | `title`, `text`, `logo` (`false` tira o logo), `button` (um endereço, um @…), `style` (`plain`, `underline`, `button`) |
+| `end` | Uma última frase. Qualquer cena pode ser a última | `title`, `layout` (`center` sob o logo, `fill` no quadro todo, `corner`), `text`, `logo` (`false` tira o logo), `button` (um endereço, um @…), `style` (`plain`, `underline`, `button`) |
 
 Toda cena aceita `seconds`, `voice` (`{"file": "assets/voz.wav", "text": "O que ela diz"}`), `sounds` (`[{"at": 1.2, "sound": "ding"}]`, ou com um `file`) e `leave`, a transição dela. `id` dá um nome à cena, para alterações como `scenes[precos].title`, e `moment` diz à música o que ela é: `reveal` (a virada), `build` (cresce) ou `quiet` (recua). `graphics` põe motion graphics sobre ela: `[{"kind": "subscribe", "at": 1}]`, com `like`, `subscribe`, `follow`, `social`, `reactions`, `counter`, `comment`, `notification`, `rating`, `progress`, `bars`, `countdown`, `name`, `callout`, `sticker` e `swipe` ([os campos de cada um](guide/motion.md#motion-graphics)). Em `screen`, `focus` é onde a câmera termina: palavras da tela, como `"Exportar"`, ou `[x, y, largura, altura]`. As que têm título aceitam `motion` e `emphasis` (`{"text": "às oito", "style": "marker"}`; também `underline`, `sketch`, `circle` e `color`). Todas menos `words` aceitam `backdrop` e `background`: `accent`, `dark`, `light`, `alert` ou qualquer cor, e `color` para o texto. O [`guide.md`](guide.md), que o agente lê, explica em inglês como usar bem cada uma. [`examples/locdev`](examples/locdev) é um projeto completo.
 

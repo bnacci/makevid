@@ -393,6 +393,62 @@ export function band(next) {
           edge(t, d, 0.003, 0.08),
       ),
     );
+  // Voices that any style can borrow, so that two pieces of the same one are not the same band.
+  const marimba = (note, d = 0.9) =>
+    cached(`m${note},${d}`, () =>
+      make(
+        d,
+        t =>
+          (Math.sin(TAU * hz(note) * t) * Math.exp(-t * 6) +
+            0.3 * Math.sin(TAU * hz(note) * 3.93 * t) * Math.exp(-t * 22) +
+            0.1 * Math.sin(TAU * hz(note) * 9.2 * t) * Math.exp(-t * 60)) *
+          edge(t, d, 0.002, 0.05),
+      ),
+    );
+  const whistle = (note, d = 0.6) =>
+    cached(`w${note},${d}`, () => {
+      const breath = lowpass(make(d, noise), 3000);
+      return make(d, (t, i) => {
+        // The vibrato comes in late, as when somebody sings.
+        const bend = 0.0009 * Math.min(1, t * 3) * Math.sin(TAU * 5.4 * t);
+        return (
+          (Math.sin(TAU * hz(note) * (t + bend)) +
+            0.12 * Math.sin(2 * TAU * hz(note) * (t + bend)) +
+            breath[i] * 0.06) *
+          edge(t, d, 0.05, 0.1)
+        );
+      });
+    });
+  const organ = (note, d = 0.5) =>
+    cached(`o${note},${d}`, () =>
+      make(d, t => {
+        const f = hz(note) * t;
+        const turn = 1 + 0.12 * Math.sin(TAU * 6.2 * t);
+        return (
+          (Math.sin(TAU * f) +
+            0.6 * Math.sin(2 * TAU * f) +
+            0.35 * Math.sin(3 * TAU * f) +
+            0.2 * Math.sin(4 * TAU * f)) *
+          0.5 *
+          turn *
+          edge(t, d, 0.006, 0.04)
+        );
+      }),
+    );
+  const brass = (note, d = 0.5) =>
+    cached(`z${note},${d}`, () =>
+      lowpass(
+        make(d, t => (saw(hz(note) * 0.998, t) + saw(hz(note) * 1.003, t + 0.3)) * 0.5),
+        k => 500 + 2600 * Math.min(1, k * 6) * (1 - 0.5 * k),
+      ).map((y, i) => y * edge(i / RATE, d, 0.025, 0.06)),
+    );
+  /** The same sound, higher or lower: a drum of another size. */
+  const sized = (sound, by) =>
+    make(sound.length / RATE / by, (_, i) => {
+      const p = i * by;
+      const k = p | 0;
+      return (sound[k] ?? 0) + ((sound[k + 1] ?? 0) - (sound[k] ?? 0)) * (p - k);
+    });
   // Where the music opens up: air that rises until it, and a cymbal on it.
   const rise = d =>
     lowpass(
@@ -432,6 +488,11 @@ export function band(next) {
     shaker,
     sub,
     bell,
+    marimba,
+    whistle,
+    organ,
+    brass,
+    sized,
     rise,
     crash,
   };

@@ -17,13 +17,13 @@ import {basename, dirname, join, resolve} from "node:path";
 import {fileURLToPath, pathToFileURL} from "node:url";
 import {edit, explain, load, recordings, STYLES, Theme, Video} from "./spec.js";
 import {learn} from "./estimate.js";
-import {recent} from "./recent.js";
+import {endOf, recent} from "./recent.js";
 import {chosen, family} from "./style.js";
 import {subtitles} from "./captions.js";
 import {analyse, begin, LOW} from "./beats.js";
 import {random} from "./instruments.js";
 import {line} from "./songs.js";
-import {describe, gentle, synthesize, writeWav} from "./music.js";
+import {describe, gentle, synthesize, tempo, writeWav} from "./music.js";
 import {RATE, decode, listen, narrate} from "./voice.js";
 import {build, cover, moments, settled} from "./timeline.js";
 import {remember} from "./moment.js";
@@ -151,6 +151,8 @@ export async function plan(dir, video = load(dir)) {
       : null;
   // Without a number, the tune comes from the name of the project: each video has its own.
   video.music.seed ??= seedOf(basename(resolve(dir)));
+  // Also its own tempo. A song has the one that it has.
+  if (!song && style !== "none") video.bpm ??= tempo(style, video.music.seed, video.fps);
   const timeline = {...build(video, recordings(dir), clips, voices), animations};
   for (const s of timeline.scenes) {
     for (const image of s.source?.images ?? []) {
@@ -167,6 +169,24 @@ export async function plan(dir, video = load(dir)) {
       message: `music: the same style and seed as the video "${twin.name}", so it is the same tune`,
       suggestion: "Without seed, this video has a tune of its own. Leave it only for a series",
       edits: [{path: "music.seed"}],
+    });
+  }
+  // The same card at the end of every video is what makes them look like one.
+  const last = video.scenes.length - 1;
+  const used = recent({folder: dirname(resolve(dir)), except: basename(resolve(dir)), most: 2});
+  const same = used.find(v => v.ends === endOf(video.scenes[last]));
+  if (last > 1 && video.scenes[last].type === "end" && same) {
+    const other = ["corner", "fill", "center"].find(
+      layout => !used.some(v => v.ends === endOf({type: "end", layout})),
+    );
+    timeline.problems.push({
+      severity: "warning",
+      code: "same-ending",
+      path: `scenes[${last}]`,
+      message: `scenes[${last}] (end): it ends like the video "${same.name}"`,
+      suggestion:
+        "Better than another layout: finish the idea of this video, with the animation of the opening, the result on screen or a last frame like the first. Leave it only for a series",
+      edits: [{path: `scenes[${last}].layout`, value: other}],
     });
   }
   for (const [key, value] of changed) {

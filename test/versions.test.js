@@ -5,7 +5,8 @@ import {rmSync, writeFileSync} from "node:fs";
 import {tmpdir} from "node:os";
 import {basename, join} from "node:path";
 import {after, test} from "node:test";
-import {fix} from "../src/check.js";
+import {check, fix} from "../src/check.js";
+import {recent} from "../src/recent.js";
 import {differences} from "../src/history.js";
 import {inspect} from "../src/inspect.js";
 import {board, deliver, render, sheet} from "../src/render.js";
@@ -48,6 +49,8 @@ async function alike(a, b) {
 const short = {
   format: "square",
   fps: 24,
+  // Each style has its own pace: said here, changing the style moves no cut.
+  bpm: 120,
   music: {style: "calm"},
   theme: {accent: "#0a7a5a", transition: "push", backdrop: "waves"},
   scenes: [
@@ -219,7 +222,7 @@ test("the user can go back, and forward again", async t => {
   );
   assert.match(
     (await client.ok("guide")).text,
-    /The last videos made here[\s\S]*- back: opens with `text`, music `trap`/,
+    /The last videos made here[\s\S]*- back: opens with `text`, ends with `end, center`, music `trap`/,
   );
 });
 
@@ -239,4 +242,69 @@ test("a browser that does not open gives way to one that does", async () => {
   assert.match(browser, /Chromium \d/);
   assert.notEqual(browserPath, gone);
   assert.ok(browserTried[0].startsWith(gone));
+});
+
+test("a video that ends like the last ones is said, with a way out", async () => {
+  const folder = join(home, "ends");
+  const make = (name, last) => {
+    mkdirSync(join(folder, name), {recursive: true});
+    writeFileSync(
+      join(folder, name, "video.json"),
+      JSON.stringify({
+        bpm: 120,
+        scenes: [{type: "text", title: "a"}, {type: "text", title: "b"}, last],
+      }),
+    );
+    return join(folder, name);
+  };
+  make("one", {type: "end", title: "x"});
+  const two = make("two", {type: "end", title: "y"});
+  const code = async dir => (await check(dir)).problems.find(p => p.code === "same-ending");
+  const problem = await code(two);
+  assert.match(problem.message, /"one"/);
+  await fix(two);
+  assert.equal(
+    JSON.parse(readFileSync(join(two, "video.json"), "utf8")).scenes[2].layout,
+    "corner",
+  );
+  assert.equal(await code(two), undefined);
+  // Any other last scene is this video's own.
+  assert.equal(await code(make("three", {type: "text", title: "z"})), undefined);
+  const list = recent({folder}).map(v => v.ends);
+  assert.deepEqual(list.sort(), ["end, center", "end, corner", "text"]);
+});
+
+test("the ends as pages are whole in every format", async () => {
+  await Promise.all(
+    ["vertical", "horizontal", "square"].map(async format => {
+      const dir = join(home, format, "pages");
+      mkdirSync(dir, {recursive: true});
+      writeFileSync(
+        join(dir, "video.json"),
+        JSON.stringify({
+          format,
+          scenes: ["fill", "corner"].flatMap(layout => [
+            {type: "end", layout, title: "Nothing was lost today", seconds: 3},
+            {
+              type: "end",
+              layout,
+              title: "Bread at eight",
+              text: "12 Flower Street",
+              button: "acme.example",
+              background: "light",
+              seconds: 4,
+            },
+          ]),
+        }),
+      );
+      const {problems, scenes} = await inspect(dir);
+      assert.deepEqual(
+        problems.map(p => p.message),
+        [],
+        format,
+      );
+      assert.equal(scenes[0].texts[0].text, "Nothing was lost today");
+      assert.equal(scenes[3].texts.length, 3);
+    }),
+  );
 });

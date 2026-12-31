@@ -5,9 +5,9 @@ import {tmpdir} from "node:os";
 import {join} from "node:path";
 import {after, test} from "node:test";
 import {band, random, RATE} from "../src/instruments.js";
-import {compose, describe, synthesize} from "../src/music.js";
+import {compose, describe, synthesize, tempo} from "../src/music.js";
 import {hear, plan, suggestions} from "../src/render.js";
-import {STYLES, Video} from "../src/spec.js";
+import {ENDINGS, STYLES, Video} from "../src/spec.js";
 import {build} from "../src/timeline.js";
 
 const home = mkdtempSync(join(tmpdir(), "makevid-music-"));
@@ -119,4 +119,47 @@ test("three samples to choose from, in words too", async () => {
   assert.equal(one.about.loudness.length, 3);
   assert.equal(one.about.loudness[1], 1);
   assert.equal(one.music.seed, versions[0].seed);
+});
+
+test("two projects do not share the band, the pace, the start or the end", () => {
+  const t = build(Video.parse({scenes}));
+  for (const style of Object.keys(STYLES)) {
+    const all = Array.from({length: 40}, (_, seed) => compose(t, {style, seed}));
+    const kinds = f => new Set(all.map(p => JSON.stringify(f(p)))).size;
+    assert.ok(kinds(p => p.ending) >= 3, `${style} ends in one way`);
+    assert.ok(kinds(p => p.players) >= (style === "piano" ? 2 : 4), `${style} has one band`);
+    assert.ok(kinds(p => p.bars.map(b => b.silent)) >= 5, `${style} starts in one way`);
+    const paces = all.map((_, seed) => tempo(style, seed));
+    assert.ok(new Set(paces).size >= 4, `${style} has one pace`);
+    assert.ok(
+      paces.every(p => p >= STYLES[style].tempo[0] && p <= STYLES[style].tempo[1]),
+      style,
+    );
+    assert.ok(!all.some(p => p.ending === "loop"), "a loop is asked for");
+  }
+});
+
+test("each ending does what it says", () => {
+  const t = build(Video.parse({bpm: 120, scenes}));
+  const last = t.seconds;
+  for (const style of ["drive", "lofi", "cinematic", "piano", "chiptune", "trap"]) {
+    const sounds = Object.fromEntries(
+      ENDINGS.map(ending => [ending, synthesize(t, {style, seed: 5, ending})[0]]),
+    );
+    for (const [ending, l] of Object.entries(sounds)) {
+      assert.ok(l.every(Number.isFinite) && rms(l, 2, last - 4) > 0.01, `${style} ${ending}`);
+    }
+    const end = (name, a, b) => rms(sounds[name], last - a, last - b);
+    // The loop goes on as before until the last moment; the fade leaves; the stop is silence.
+    assert.ok(end("loop", 0.5, 0.02) > rms(sounds.loop, last - 6, last - 2) * 0.4, `${style} loop`);
+    assert.ok(end("fade", 0.4, 0) < end("fade", 5, 4) * 0.25, `${style} fade`);
+    assert.ok(end("stop", 0.3, 0) < rms(sounds.stop, last - 6, last - 2) * 0.35, `${style} stop`);
+    assert.equal(new Set(Object.values(sounds).map(l => l.slice(-96000, -48000).join())).size, 8);
+  }
+});
+
+test("the same project in another style is another tune", () => {
+  const t = build(Video.parse({scenes}));
+  const tunes = Object.keys(STYLES).map(style => compose(t, {style, seed: 77}));
+  assert.ok(new Set(tunes.map(p => `${p.pc} ${p.degrees}`)).size >= 9);
 });

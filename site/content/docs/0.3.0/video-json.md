@@ -47,6 +47,7 @@ Three more have fields of their own: [`theme`](#theme), with the colours, fonts 
 | `mode` | `major`, `minor` | major: open, happy. minor: serious, tense, melancholic. Default: major for bright, ambient, chiptune and bossa |
 | `energy` | number, 0 to 1 | How much happens: 0 almost no drums, 1 everything. The default depends on the style, from 0.2 (ambient) to 0.7 (chiptune) |
 | `seed` | integer | Another number is another tune: key, chords, rhythm and melody. Leave it out: each project gets its own. Set it only to change the tune or to keep the one the user chose |
+| `ending` | `chord`, `stop`, `cadence`, `alone`, `echo`, `swell`, `fade`, `loop` | How it ends. chord: a last chord that rings. stop: one hit, and silence. cadence: two chords that come home. alone: the tune by itself, slower. echo: a last chord that goes away in echoes. swell: a chord that grows and leaves, without a hit. fade: it goes on, lower and lower. loop: it does not end, for a video whose last frame is like the first. Default: one of its own for each project, never loop |
 | `file` | string | An audio file to use instead. The user must have the right to it |
 | `from` | number | file: second of the song at which the video starts. It wins over sync |
 | `sync` | boolean | file: true starts the song where its beats fall on the cuts, and where it opens up on the reveal. Needs bpm to be the song's: the song tool sets both |
@@ -297,3 +298,4 @@ One way to finish: a sentence, with the logo and one more line if the user wants
 | `button` | string | Only if the user wants something here: an address, a handle, a phone, a price, a date |
 | `style` | `plain`, `underline`, `button` | How it is drawn. Default plain |
 | `logo` | boolean | false leaves the logo out |
+| `layout` | `center`, `fill`, `corner` | center (default): the logo, and the sentence under it. fill: the words as large as the frame, and the logo small. corner: like a page, with the logo above at the left and the words below |

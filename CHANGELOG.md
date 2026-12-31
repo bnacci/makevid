@@ -4,7 +4,8 @@
 
 The agent measures what it delivers, changes only what you ask for, and no two videos sound the same.
 
-- **Every video has its own music.** Without a `seed`, all of them had the same tune. Now key, chords, rhythm, bass and melody come from the project, and `check` says when a seed is the one of another video. The guide shows the agent what your last videos were like, so that it does not repeat them.
+- **Every video has its own music.** Without a `seed`, all of them had the same tune. Now key, chords, rhythm, melody and tempo come from the project, and so do the instruments that play it, who comes in first and how it ends. Before, all the pieces of a style had the same band, 120 beats per minute and the same four notes at the end. `music.ending` chooses it, `loop` included. `check` says when a seed is the one of another video. The guide shows the agent what your last videos were like, so that it does not repeat them.
+- **Ends that do not repeat.** The guide decides the end with the opening, no template finishes with the same card any more, and `check` says when a video ends like one of the last two. `end` has two new layouts, `fill` and `corner`.
 - **Six more styles**: `cinematic`, `funk`, `ambient`, `chiptune`, `bossa` and `trap`. `music.mode` chooses `major` or `minor`.
 - **The music has a climax.** `moment: "reveal"` in a scene makes it hold its breath and open up exactly there; `build` and `quiet` prepare it. Only where the script asks.
 - **`listen` proposes** three different tunes by itself, can give only a few seconds around the climax, and tells the agent, which cannot hear, the key, tempo, chords and loudness of each scene.
@@ -31,7 +32,7 @@ The agent measures what it delivers, changes only what you ask for, and no two v
 - The highlighted line of a `hook` has the colour of the theme. Before, on a dark background it was always the same red.
 - A browser that does not open gives way to another Chromium of the computer, and `makevid doctor` says which were tried. Before, a wrong `MAKEVID_CHROMIUM` stopped everything.
 
-**If you render an old video again**, its tune will be another one, even with the same `seed`: the way the music is made changed. Its MP4 is not touched until then.
+**If you render an old video again**, its tune will be another one, even with the same `seed`, and its lengths can change by some tenths of a second, because each project now has its own tempo: `"bpm": 120` keeps the old one. Its MP4 is not touched until then.
 
 ## 0.2.0
 

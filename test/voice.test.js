@@ -283,22 +283,31 @@ test("the kit has the words of the voice, and they are not on screen", async () 
 });
 
 test("each style has its own sound, and energy fills it", () => {
-  const drums = (style, energy) => {
+  const drums = (style, energy, seed = 2) => {
     const t = build(
       Video.parse({music: {style}, scenes: [{type: "text", title: "x", seconds: 8}]}),
     );
-    const [l] = synthesize(t, {style, energy, seed: 2});
-    let high = 0;
-    let all = 0;
-    for (let i = 1; i < l.length; i++) {
-      high += (l[i] - l[i - 1]) ** 2;
-      all += l[i] ** 2;
+    const [l] = synthesize(t, {style, energy, seed});
+    assert.ok(l.some(y => y) && l.every(y => Number.isFinite(y)), style);
+    if (style !== "cinematic") {
+      let high = 0;
+      let all = 0;
+      for (let i = 1; i < l.length; i++) {
+        high += (l[i] - l[i - 1]) ** 2;
+        all += l[i] ** 2;
+      }
+      return high / all;
     }
-    assert.ok(all > 0 && Number.isFinite(high), style);
-    return high / all;
+    // Its drums are deep: what says that more happens is how often it gets louder at once.
+    const parts = Array.from({length: Math.floor(l.length / 960)}, (_, i) =>
+      Math.sqrt(l.subarray(i * 960, i * 960 + 960).reduce((n, y) => n + y * y, 0) / 960),
+    );
+    return parts.reduce((n, y, i) => n + Math.max(0, y - (parts[i - 1] ?? 0)), 0);
   };
   for (const style of Object.keys(STYLES)) {
-    assert.ok(drums(style, 1) > drums(style, 0) * 1.1, style);
+    // Each seed has another band: what holds is the style, and not one of its pieces.
+    const all = energy => [2, 3, 4].reduce((n, seed) => n + drums(style, energy, seed), 0);
+    assert.ok(all(1) > all(0) * 1.1, style);
   }
   assert.equal(drums("drive"), drums("drive", 0.6));
 });

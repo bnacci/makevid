@@ -43,7 +43,7 @@ Tools: `get_video`, `edit_video`, `preview`
 
 ## The end
 
-- No automatic "logo, slogan, button". Ask what the user wants there. If nothing, finish the idea: the animation comes to rest, the result stays on screen, the last sentence answers the first, or the last frame matches the first so that it loops.
+- No automatic "logo, slogan, button", and no `end` scene out of habit: if the last scene would fit another product by changing the name, it is not the end of this one. Ask what the user wants there. If nothing, finish the idea: the animation comes to rest, the result stays on screen, the last sentence answers the first, or the last frame matches the first so that it loops.
 
 ## Before rendering
 

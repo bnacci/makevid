@@ -28,7 +28,8 @@ If they said "you choose", choose, and say what you chose.
 | `none` | Only the effects, or silence | When a voice or a real sound carries it |
 
 - `energy`, from 0 to 1, is how much happens. `mode` is `major`, open and happy, or `minor`, serious and tense: it changes the feeling more than anything else. `bpm` is how fast, and also how fast the cuts can be.
-- **Every project has a tune of its own**, without asking for it: key, chords, rhythm and melody come from its name. Leave `seed` out. A `seed` is for changing the tune, or for keeping the one the user chose by ear. Never copy one from an example or from another video.
+- **Every project has a tune of its own**, without asking for it: key, chords, rhythm, melody, tempo, the instruments that play it, who comes in first and how it ends come from its name. Leave `seed` out. A `seed` is for changing the tune, or for keeping the one the user chose by ear. Never copy one from an example or from another video.
+- **How it ends** is `ending`, and it goes with the last scene. `stop`, one hit and silence: a joke, a door that closes, a cut to black. `alone`, the tune by itself and slower: a person, a memory. `cadence`, two chords that come home: something was solved. `chord`, `echo`, `swell`: it rings, goes away, or breathes. `fade`: the day goes on. `loop`: it does not end, for a last frame like the first. Without it, each project has one of its own.
 - **A real song, free to use**: `song` with `search` finds some, from labels and artists that give them, and `use` puts the chosen one in the video, cut on its own beats and opening up on the reveal. See below.
 - A song of the user goes in `music.file`, only if they have the right to it. Set `bpm` to the song's, so that the cuts fall on it. The apps' own libraries of songs are added there, when posting: in that case, suggest `style: "none"`.
 
@@ -61,7 +62,7 @@ What to tell the user, in one line each: a CC BY song has to be credited where t
 
 ## Effects
 
-**The music is one continuous piece**, from the first second to the last chord, and nothing interrupts it. By default there are no effects at all: the video is complete without them.
+**The music is one continuous piece**, from the first second to its end, and nothing interrupts it. By default there are no effects at all: the video is complete without them.
 
 Effects are for specific things, a few in the whole video. You place each one, in the `sounds` of a scene: `{"at": 1.2, "sound": "ding", "volume": 0.6}`. `at` counts from the start of the scene. Those with a pitch are played in the key of the music, so that they belong to it.
 

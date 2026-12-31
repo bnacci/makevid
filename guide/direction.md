@@ -81,7 +81,7 @@ From a page of YouTube, Instagram or TikTok, ask for a file that they may use; d
 ## Beginning and end
 
 - The first frame must say something with the sound off, and be of this subject and no other.
-- The end holds still long enough to be understood. If the user wants an address or a call to action, only one, readable twice. If not, it closes the idea: guide, "The end".
+- The end holds still long enough to be understood. If the user wants an address or a call to action, only one, readable twice. If not, it closes the idea: guide, "The end". Say in each direction how it ends, as concretely as how it opens: "it ends with the logo" is not an idea.
 
 ## Signs of a template
 

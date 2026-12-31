@@ -1372,7 +1372,8 @@
           if (s.type === "compare") await compare(s);
           if (s.type === "list") list(s);
           if (s.type === "quote") await quote(s);
-          if (s.type === "logo" || s.type === "end") {
+          if (s.type === "end" && ["fill", "corner"].includes(s.layout)) closing(s);
+          else if (s.type === "logo" || s.type === "end") {
             const g = (s.group = make(
               `<div class="fill" style="color:${s.ink}"></div>`,
               $("#texts"),
@@ -1490,6 +1491,63 @@
 
       /** How tall the logo is, in the last scene and in the one that shows it. */
       const emblem = end => (end ? 330 : 470);
+      /**
+       * An end that is a page and not a card: the words as large as they can be, from the left,
+       * and the logo as a signature. It is laid out on the real frame, whatever its shape.
+       */
+      function closing(s) {
+        const {x, y, w, h} = free(s);
+        const full = s.layout === "fill";
+        const g = (s.group = make(`<div class="fill" style="color:${s.ink}"></div>`, $("#texts")));
+        // From the frame of 1080 by 1920 in the middle to the real one.
+        s.mid = `translate(${540 - Y.width / 2}px,${960 - Y.height / 2}px)`;
+        g.style.cssText += `;width:${Y.width}px;height:${Y.height}px;right:auto;bottom:auto`;
+        s.emblem = !!T.logo && s.logo !== false;
+        const mark = s.emblem ? (full ? 110 : 150) : 0;
+        const below = [];
+        const line = (html, size, weight) => {
+          const e = make(
+            `<div class="abs" style="left:${x}px;width:${w}px;font-size:${size}px;line-height:1.2;font-weight:${weight};letter-spacing:-.02em">${html}</div>`,
+            g,
+          );
+          below.push(e);
+          return e;
+        };
+        if (s.text) s.text_ = line(esc(s.text), 54, 540);
+        if (s.button) {
+          const c = apart(T.accent, s.bg) ? T.accent : s.ink;
+          const pill = s.style === "button";
+          s.button_ = line(
+            `<div style="position:relative;display:inline-block;white-space:nowrap;${pill ? `background:${c};color:${inkOn(c)};padding:.3em .7em;border-radius:2em` : `color:${c}`}">${esc(s.button)}${s.style === "underline" ? `<i style="position:absolute;left:0;right:0;bottom:-.04em;height:.07em;border-radius:.05em;background:${c}"></i>` : ""}</div>`,
+            66,
+            640,
+          );
+          const b = s.button_.firstElementChild;
+          for (let z = 66; b.offsetWidth > w && z > 26; z -= 2) b.style.fontSize = z + "px";
+        }
+        const rest = below.reduce((n, e) => n + e.offsetHeight + 34, 0);
+        const e = (s.name_ = make(
+          `<div class="abs" style="left:${x}px;width:${w}px;line-height:1.02;letter-spacing:-.05em">${letters(s.title, s.emphasis)}</div>`,
+          g,
+        ));
+        const room = (full ? h - rest - (mark ? mark + 60 : 0) : h * 0.5 - rest) * 0.98;
+        // The largest size at which every word fits in the width, and all of them in the height.
+        for (let z = full ? 420 : 210; z > 60; z -= 4) {
+          e.style.fontSize = z + "px";
+          const widest = Math.max(...[...e.querySelectorAll(".w,.em")].map(q => q.offsetWidth));
+          if (widest <= w && e.offsetHeight <= room) break;
+        }
+        const tall = e.offsetHeight;
+        const all = tall + rest;
+        const top = full ? y + (h - all - (mark ? mark + 60 : 0)) / 2 : y + h - all;
+        e.style.top = top + "px";
+        let next = top + tall + 34;
+        for (const q of below) {
+          q.style.top = next + "px";
+          next += q.offsetHeight + 34;
+        }
+        s.mark = {x, y: full ? next + 26 : y, size: mark, w};
+      }
       /**
        * Puts a scene without a device where it goes: `a` and `b` are where its content starts and
        * ends in the frame of 1920. A wide video has room at the sides, and there it also moves.
@@ -1612,7 +1670,18 @@
         const titled = end || s.type === "logo";
         const delay = end ? 0.1 : 0;
         const v = u - delay;
-        if (show(L, titled && s.emblem)) {
+        if (show(L, titled && s.emblem) && s.mark) {
+          // A signature: it comes in last and does not dance.
+          const {x, y, size, w} = s.mark;
+          const ratio = L.naturalWidth / (L.naturalHeight || 1) || 1;
+          const hh = Math.min(size, w / ratio);
+          const k = out(seg(u, 0.9, 1.4));
+          L.style.width = hh * ratio + "px";
+          L.style.height = hh + "px";
+          L.style.transform = `translate(${x}px,${y + (1 - k) * 40}px)`;
+          L.style.opacity = k;
+          L.style.filter = "";
+        } else if (titled && s.emblem) {
           const k = spring(v, 1.7, 5);
           const big = emblem(end);
           const y = (end ? 590 : 690) + Math.sin(t * 2) * 8;

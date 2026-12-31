@@ -76,7 +76,7 @@ Your choice is kept in the project, applies to the video that exists and to the 
 There is no standard makevid video. The agent looks at the subject, proposes two or three directions (how each one opens, moves and sounds), and you choose, mix or ask for something else. If you would rather not, say "you choose".
 
 - **Animations** are written for your video: deliveries drawing their routes, a circle that breathes, receipts that sort themselves. Ask for what you imagine: "steam rising behind the titles". There are also ready-made backdrops, ten ways for titles to come in, marks for the words that matter, and 16 transitions, from a plain cut to a colour that spreads like a liquid.
-- **Sound** is chosen by you, by ear: the agent makes samples before rendering. The music, in eleven styles from piano to funk, bossa and chiptune, is one piece from beginning to end. No two videos have the same tune, and it opens up on the scene you say is the turning point. There are 23 effects for specific moments, in the key of the music, and none is there by itself. Or use files of yours.
+- **Sound** is chosen by you, by ear: the agent makes samples before rendering. The music, in eleven styles from piano to funk, bossa and chiptune, is one piece from beginning to end. No two videos have the same tune, played by the same instruments, or ended in the same way, and it opens up on the scene you say is the turning point. There are 23 effects for specific moments, in the key of the music, and none is there by itself. Or use files of yours.
 - **The end** is what you want: an address, your Instagram, a date, or nothing written. The agent asks.
 
 ## Voice and captions
@@ -163,7 +163,7 @@ You do not need to touch this file: the agent writes it. But it is plain JSON, a
 | `position` | Where texts and pictures go: `center` (default), `top`, `bottom`, `left` or `right`. A scene can have its own |
 | `safe` | `reels` adds margins, away from the buttons and the caption of the app. The agent uses it when you ask for a Reel |
 | `captions` | `highlight` (marks the word being said) or `plain`. Without it, there are none |
-| `bpm`, `fps` | 70 to 160, default 120, or the one of the music style · 24, 25, 30 (default) or 60. Scenes are rounded to the beat |
+| `bpm`, `fps` | 70 to 160. Without it, each project has its own, inside its music style · 24, 25, 30 (default) or 60. Scenes are rounded to the beat |
 | `theme.accent`, `dark`, `light`, `alert` | Colours, as `#2F6BFF`, `#26f`, `rgb(…)` or `hsl(…)` |
 | `theme.logo`, `font`, `mono`, `pointer` | Files in the project. `font` and `mono` also take the name of a Google Fonts family, such as `"Montserrat"`, downloaded once, or one file per weight: `[{ "file": "assets/a.woff2", "weight": 700 }]`. `pointer` replaces the arrow, for instance with a mascot |
 | `direction`, `decisions` | The idea of the video, and what you chose, so that the agent does not forget |
@@ -195,7 +195,7 @@ You do not need to touch this file: the agent writes it. But it is plain JSON, a
 | `list` | Items that enter one by one | `items`, `title`, `marker` (`check`, `number`, `cross` or `dot`) |
 | `quote` | What somebody said | `quote`, `author`, `role`, `image` |
 | `words` | One word per beat | `words`, `backgrounds` |
-| `end` | A last sentence, with the logo | `title`, `text`, `logo` (`false` leaves it out), `button` (an address, a handle…), `style` (`plain`, `underline`, `button`) |
+| `end` | A last sentence. Any scene can be the last one | `title`, `layout` (`center` under the logo, `fill` the frame, `corner`), `text`, `logo` (`false` leaves it out), `button` (an address, a handle…), `style` (`plain`, `underline`, `button`) |
 
 Every scene takes `seconds`, `voice` (`{"file": "assets/voice.wav", "text": "What it says"}`), `sounds` (`[{"at": 1.2, "sound": "ding"}]`, or with a `file`) and `leave`, its own transition. `id` names it, for edits such as `scenes[pricing].title`, and `moment` tells the music what it is: `reveal`, `build` or `quiet`. In `screen`, `focus` is what the camera ends on: words of the screen, such as `"Export"`, or `[x, y, width, height]`. `graphics` puts motion graphics over it: `[{"kind": "subscribe", "at": 1}]`, with `like`, `subscribe`, `follow`, `social`, `reactions`, `counter`, `comment`, `notification`, `rating`, `progress`, `bars`, `countdown`, `name`, `callout`, `sticker` and `swipe` ([their fields](../guide/motion.md#motion-graphics)). Those with a title take `motion` and `emphasis` (`{"text": "at eight", "style": "marker"}`; also `underline`, `sketch`, `circle` and `color`). All but `words` take `backdrop` and `background`: `accent`, `dark`, `light`, `alert` or any colour, and `color` for the text. [`guide.md`](../guide.md), which the agent reads, explains how to use them well. [`examples/locdev`](../examples/locdev) is a complete project.
 

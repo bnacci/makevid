@@ -23,7 +23,7 @@ The video is for Reels, TikTok, Shorts or Stories, or the user asks for somethin
 2. Look for the most visual change in the product, and build the video around it.
 3. Record at the default window, or `device: "phone"` when people use the product on a phone.
 4. Propose two or three openings that are really different, with how each one moves, sounds and ends, and wait for the choice. Ask if they want an address or a handle at the end. The first 2 s decide: the result already on screen, an animation of the subject, a photo, a number, a question.
-5. Script: the opening, 2 to 4 scenes of 2 to 3 s, `end`. The name can wait for the end.
+5. Script: the opening, 2 to 4 scenes of 2 to 3 s, and an end that belongs to the opening. In a feed the video starts again by itself: a last frame like the first, with `music.ending: "loop"`, is worth proposing.
 6. `preview` and `inspect`, correct, samples from `listen` for the user to choose, `render`.
 
 ## Preferences

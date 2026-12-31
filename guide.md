@@ -90,11 +90,20 @@ Start from the direction, and take from here the parts that serve it. None is ma
 | `list` | Two to six short items that enter one by one: steps, what is included | 3 to 6 |
 | `quote` | Real words of a real person, that the user gave or that are public on the site. Never written by you | 4 to 6 |
 | `words` | Short words, one at a time | 0.5 per word |
-| `end` | A last sentence, with the logo and, if the user wants it, one line more | 3 to 5 |
+| `end` | A last sentence as large as the frame (`layout: "fill"`), as a page (`corner`), or under the logo (`center`). One way to finish, not the way | 3 to 5 |
 
 Ways to open, among others: the result already on screen, and then how it was done; an animation of the subject; a photo and silence; a number; a client's sentence; the product in the middle of an action; a question. Choose the one that only this video could have.
 
-**The end** is not a form to fill in. Put an address, a handle or a call to action only if the user said so. Then `end` has `button` for it, `style` (`plain`, `underline`, `button`) and `logo: false` to leave the logo out. If they want nothing, finish the idea of this video, with any scene: the animation of the opening comes to rest, the result stays on screen, a sentence answers the first one, a photo and silence, or a last frame like the first, so that it loops.
+**The end** is what people notice first when it repeats, and a logo in the middle with a sentence under it is how every video ends. Decide it with the opening, as its other half:
+
+- **The opening again, now solved**: the same animation or the same place, with what changed. What fell apart is in order; the empty page is full; or it empties again, for whoever is watching.
+- **A loop**: the last frame is like the first, and `music.ending: "loop"` goes on without a last chord. Good for a feed, where the video starts again by itself.
+- **The result, still**: the finished screen, the plate on the table, the photo, and a second of nothing.
+- **The answer**: the words of the first scene, with the word that changed.
+- **A gesture of the product**: it closes, sends, saves, turns itself off.
+- **The words, alone**: `end` with `layout: "fill"` or `"corner"`.
+
+The name of the product can have appeared before, large and with a reason: it does not need a card at the end. Put an address, a handle or a call to action only if the user said so: `button` in `end`, with its `style`, or a graphic such as `link`. The end of the guide says how the last videos ended: this one ends in another way.
 
 - What the opening promises, a later scene delivers.
 - Titles are verbs or things: "Search", "Share", "On your phone". The support line says the benefit and must be true of what is on screen.
@@ -138,7 +147,7 @@ Both are the user's choice. **Never add either without being asked.** You may su
     { "type": "animation", "file": "animations/papers.js", "seconds": 4, "data": { "notes": ["dentist", "gift for Ana", "rent"] }, "sounds": [{ "at": 2.5, "sound": "page", "volume": 0.4 }] },
     { "type": "screen", "id": "search", "recording": "search", "title": "Search", "text": "Finds words inside pictures too", "background": "accent", "result": "success", "focus": "3 results", "moment": "reveal" },
     { "type": "screen", "recording": "share", "title": "Share", "text": "A link, and it is done", "background": "light" },
-    { "type": "end", "seconds": 5, "title": "Nothing lost today", "emphasis": { "text": "Nothing", "style": "underline" } }
+    { "type": "animation", "file": "animations/papers.js", "seconds": 4, "data": { "tidy": true }, "title": "Nothing lost today" }
   ],
   "decisions": ["Ends without an address", "No voice, no captions"]
 }

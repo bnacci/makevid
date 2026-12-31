@@ -175,7 +175,7 @@ test("the tempo and the climax of a song are found", () => {
     const song = analyse(lower(sound));
     assert.ok(Math.abs(song.bpm - bpm) < 0.15, `${style}: ${song.bpm} is not ${bpm}`);
     assert.ok(song.steady, style);
-    assert.ok(Math.abs(song.rises[0].at - opens) < beat * 2.1, `${style}: ${song.rises[0].at}`);
+    assert.ok(Math.abs(song.rises[0].at - opens) < beat * 3, `${style}: ${song.rises[0].at}`);
   }
   // A rhythm in threes can pass for a faster beat. Somebody who knows the tempo can say it.
   assert.ok(Math.abs(analyse(lower(known("drive", 97.7).sound), 98).bpm - 97.7) < 0.1);

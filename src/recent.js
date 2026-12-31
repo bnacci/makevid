@@ -3,10 +3,13 @@ import {existsSync, readFileSync, readdirSync, statSync} from "node:fs";
 import {join} from "node:path";
 import {home} from "./spec.js";
 
+/** How a last scene looks, in a word or two: two ends with the same one look alike. */
+export const endOf = s => (s?.type === "end" ? `end, ${s.layout ?? "center"}` : (s?.type ?? ""));
+
 /**
  * The last videos and the choices that make one look and sound like another.
  * @param {{folder?: string, except?: string, most?: number}} [options] `except`: the name of a project
- * @returns {{name: string, music: string, seed?: number, backdrop?: string, motion?: string, transition?: string, opens: string}[]}
+ * @returns {{name: string, music: string, seed?: number, backdrop?: string, motion?: string, transition?: string, opens: string, ends: string}[]}
  */
 export function recent({folder = home(), except, most = 5} = {}) {
   if (!existsSync(folder)) return [];
@@ -29,6 +32,7 @@ export function recent({folder = home(), except, most = 5} = {}) {
             motion: theme.motion,
             transition: theme.transition,
             opens: scenes?.[0]?.type ?? "",
+            ends: endOf(scenes?.at(-1)),
           },
         ];
       } catch {
@@ -42,7 +46,7 @@ export function earlier() {
   const list = recent();
   if (!list.length) return "";
   const line = v =>
-    `- ${v.name}: opens with \`${v.opens}\`, music \`${v.music}\`${[
+    `- ${v.name}: opens with \`${v.opens}\`, ends with \`${v.ends}\`, music \`${v.music}\`${[
       ["backdrop", v.backdrop],
       ["motion", v.motion],
       ["transition", v.transition],
@@ -50,5 +54,5 @@ export function earlier() {
       .filter(([, x]) => x)
       .map(([k, x]) => `, ${k} \`${x}\``)
       .join("")}`;
-  return `\n\n## The last videos made here\n\nDo not make the next one like them, unless the user wants a series. What repeats because the user keeps choosing it is their taste: offer to keep it with \`preferences\`.\n\n${list.map(line).join("\n")}\n`;
+  return `\n\n## The last videos made here\n\nDo not make the next one like them, unless the user wants a series. Look above all at how they end: it is what people notice first when it repeats. What repeats because the user keeps choosing it is their taste: offer to keep it with \`preferences\`.\n\n${list.map(line).join("\n")}\n`;
 }

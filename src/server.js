@@ -933,7 +933,7 @@ export function createServer() {
       const made = [
         ...(await hear(dir, versions, a.seconds)).map(
           ({file, music, about}) =>
-            `${file}\n  music: ${JSON.stringify(music)}${about ? `\n  ${about.key}, ${about.bpm} BPM, ${about.chords.join(" ")}; ${about.opensUpAt.length ? `opens up at ${about.opensUpAt.join(", ")} s` : "no climax: no scene is the reveal"}; last chord at ${about.lastChordAt} s. Loudness by scene: ${about.loudness.join(" ")}` : ""}`,
+            `${file}\n  music: ${JSON.stringify(music)}${about ? `\n  ${about.key}, ${about.bpm} BPM, ${about.chords.join(" ")}; ${about.opensUpAt.length ? `opens up at ${about.opensUpAt.join(", ")} s` : "no climax: no scene is the reveal"}; played by ${about.instruments.join(", ")}; it ends with \`${about.ending}\` from ${about.endsAt} s. Loudness by scene: ${about.loudness.join(" ")}` : ""}`,
         ),
         ...(a.sounds
           ? [
