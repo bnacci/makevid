@@ -1,0 +1,107 @@
+# Claude's directory
+
+Anthropic's directory refuses a plugin with a local MCP server when the organisation that sends it is not **Verified** ([rule](https://code.claude.com/docs/en/plugins/publish#submit-to-anthropics-directory)). So there are two editions, from this same repository:
+
+| | Full: `plugins/makevid` | Community: `plugins/makevid-community` |
+| --- | --- | --- |
+| For | Your own computer, by this repository's marketplace | Anthropic's directory |
+| Contents | 16 skills, the launcher of the MCP server, manifests for each agent | 12 skills in Markdown, the manifest and an icon |
+| Runs something | Yes, the makevid server | No |
+| Films, renders an MP4 | Yes | No |
+| Scripts, storyboards, captions, posts, editing specs, `video.json` | Yes, by using the product | Yes, from what the user says and shares |
+| Reviews a video | Project, with `preview` | Frames, script, storyboard or `video.json` shared in the chat |
+| Works in the chat of claude.ai | No | Yes |
+
+`setup` is the only skill left out of Community: it only installs programs.
+
+## Installing the full one
+
+```text
+/plugin marketplace add bnacci/makevid
+/plugin install makevid@bnacci
+```
+
+This does not depend on the directory. The MCP server alone, for any agent: `npm install -g @triooo/makevid` and `makevid install`. See [Installation](installation.md). Whoever has the full plugin does not need Community.
+
+## Submitting Community
+
+Anthropic's pages, read in December 2026: [who can submit](https://claude.com/docs/directory/publish), [steps](https://claude.com/docs/plugins/submit), [checklist](https://claude.com/docs/plugins/pre-submission-checklist), [policy](https://support.claude.com/en/articles/13145358-anthropic-software-directory-policy).
+
+You need:
+
+- a paid claude.ai plan (Pro, Max, Ultra, Team or Enterprise; in the last two, to be an Owner);
+- the GitHub account that can push to `bnacci/makevid` connected on claude.ai;
+- the folder on the branch that is submitted. The portal reads GitHub, not your computer.
+
+Before: `pnpm validate:community`. Then, at [claude.ai/directory/manage](https://claude.ai/directory/manage), **Submit new → Plugin bundle**:
+
+| Field | Value |
+| --- | --- |
+| Repository | `https://github.com/bnacci/makevid` |
+| Plugin path | `plugins/makevid-community` |
+| Branch or tag | `main` |
+
+Or paste the address of the folder, which fills in the three: `https://github.com/bnacci/makevid/tree/main/plugins/makevid-community`
+
+Select **Validate**, and go on if nothing is **Blocking**.
+
+**Listing details** come from `plugin.json` and the plugin's `README.md`. To change them, change those and validate again:
+
+| | |
+| --- | --- |
+| Name | Makevid Community (`makevid-community`). The identifier cannot change after it is published |
+| Short description | Plan and review product videos |
+| Long description | Plans and reviews videos of your website or app: scripts, storyboards, shot lists, captions, posts and editing specs, and notes on footage you share. It writes text and video.json files. Recording and MP4 rendering are not included: they need the makevid MCP server, installed separately. |
+| Documentation | `https://github.com/bnacci/makevid/blob/main/docs/claude-directory.md` |
+| Support | `https://github.com/bnacci/makevid/issues` |
+| Privacy | `https://github.com/bnacci/makevid/blob/main/docs/privacy.md` |
+| Category | The form described today has none. If it asks, **Design**; then **Marketing** |
+
+**Data handling.** What is true of this plugin; read each question as it is written:
+
+| Question | Answer |
+| --- | --- |
+| Reads or stores personal data? | No. It has only instructions. The user may share pictures in the chat, and the skills ask for sample data in place of personal data |
+| Sends data to other services? | No |
+| How long is data kept? | It keeps none |
+| Meant for people under 18? | No |
+
+**Compliance.** A contact e-mail that you read, and the four acknowledgements, which only you can make.
+
+**Review and submit.** The push webhook or the scheduled check, as you prefer.
+
+## Example prompts
+
+- "Plan a 20-second reel of the new search in my app."
+- "Write a storyboard for a one-minute demo of our booking system, with camera moves."
+- "Turn this changelog into a release video plan and give me the video.json."
+- "Is this video ready to post? Here are the frames."
+
+## Limits of Community
+
+- It does not record, edit video files, make music or produce an MP4.
+- It judges only what it is shown. From still frames, neither sound nor pace.
+- A `video.json` it writes points to footage the user has to supply under those names.
+- If the makevid server is already connected, the skills can use its tools, with the user's permission. They never install it.
+
+## Changing it
+
+| Part | Where |
+| --- | --- |
+| Skills, their guides and `README.md` | By hand, in `plugins/makevid-community` |
+| Manifest, icon, `LICENSE` and each `references/video-json.md` | Generated by `pnpm sync`, from `package.json`, `branding/`, `LICENSE` and `src/spec.js` |
+| What may be in the folder | `SKILLS` in [`scripts/community.mjs`](../scripts/community.mjs). A new file has to be added there |
+
+| Command | What it does |
+| --- | --- |
+| `pnpm build:community` | Generates, validates and makes `dist/makevid-community-claude.zip`, to try in claude.ai with **Add → Upload plugin**, and the ZIP for [OpenAI](directories.md) |
+| `pnpm validate:community` | Checks the folder and, if Claude Code is installed, runs `claude plugin validate --profile directory --strict` |
+| `pnpm check` | Includes the same check; so do CI and `test/community.test.js` |
+
+The check covers the list of files, types, permissions and links; the manifest's fields and version; commands, scripts, servers and hooks; UTF-8 and invisible characters; the icon; the front matter; that every `video.json` is accepted by makevid; that no skill depends on the server; and sizes. **Passing it does not mean being approved**: the directory also has its own validation, a security scan and, sometimes, a person.
+
+**A new version.** The version is the one in `package.json`. Raise it, `pnpm sync`, and push to the branch that was submitted. The directory takes each new commit, checks it, and publishes it by the option chosen in the portal.
+
+## When the organisation is Verified
+
+In the portal: **Submissions → Help and appeals → Request verified**. It asks for a paid plan and a domain you prove to own, and a person at Anthropic decides. With it, `plugins/makevid` can be submitted, as another submission, because the folder of one cannot change. Already in place: exact versions, no install scripts, a `README.md` of its own that says what it runs, and the privacy page. To expect: the launcher runs JavaScript and gets a package from npm, so it will be held for a person to read. The two names, `makevid` and `makevid-community`, can live together; Community can later be withdrawn or stay for those who only use the chat.

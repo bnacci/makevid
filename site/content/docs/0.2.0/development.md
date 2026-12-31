@@ -17,13 +17,10 @@ JavaScript, no build step: plugins and npm run these files as they are. The type
 | `pnpm lint` | Checks the format and the types |
 | `pnpm sync` | Writes the manifests from `package.json` |
 | `pnpm check` | Whether manifests, skills and changelog agree with it |
-| `pnpm check:schemas` | The manifests against the schemas their stores publish. Needs the network |
-| `pnpm check:licenses` | Whether the dependencies have a license that is allowed; in `site/`, `node ../scripts/licenses.mjs` |
-| `pnpm coverage` | The tests, and how much of `src/` they run. Fails below the minimum in `.c8rc.json` |
 | `pnpm build:community` | Generates, validates and packs the [Community edition](claude-directory.md) |
 | `pnpm validate:community` | Validates it, also with Claude Code if it is installed |
 | `pnpm bundle` | The files of a release, in `dist/` |
-| `node test/clients.mjs <folder>` | Installs the package, renders a two-second video with it and connects it to the real Claude Code, Codex, Gemini CLI and OpenCode, in a temporary home. The folder has them in `node_modules/.bin`; `ci.yml` shows how |
+| `node test/clients.mjs <folder>` | Installs the package and connects it to the real Claude Code, Codex, Gemini CLI and OpenCode, in a temporary home. The folder has them in `node_modules/.bin`; `ci.yml` shows how |
 | `MAKEVID_TEST_DESKTOP=1 node --test test/desktop.test.js` | Moves the real mouse |
 
 To use this folder in your own agents, `node src/cli.js install`. It points to this copy.
