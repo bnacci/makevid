@@ -21,10 +21,12 @@ import {bare, describeProduct, known, learnProduct, product} from "../src/produc
 import {advice, studyVideo} from "../src/reference.js";
 import {render, storyboard} from "../src/render.js";
 import {synthesize, writeWav} from "../src/music.js";
-import {ffmpeg} from "../src/tools.js";
+import {ffmpeg, ffmpegPath} from "../src/tools.js";
 import {connect} from "./client.js";
 
 const home = mkdtempSync(join(tmpdir(), "makevid-brief-"));
+// Found before the folder changes: it may be installed in the real one.
+process.env.MAKEVID_FFMPEG = await ffmpegPath();
 process.env.MAKEVID_HOME = home;
 after(() => rmSync(home, {recursive: true, force: true, maxRetries: 5}));
 const save = (name, video) => {

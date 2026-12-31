@@ -15,6 +15,8 @@ import {ffmpegPath, probe, run} from "../src/tools.js";
 import {connect} from "./client.js";
 
 const home = mkdtempSync(join(tmpdir(), "makevid-versions-"));
+// Found before the folder changes: it may be installed in the real one.
+process.env.MAKEVID_FFMPEG = await ffmpegPath();
 process.env.MAKEVID_HOME = home;
 after(() => rmSync(home, {recursive: true, force: true, maxRetries: 5}));
 const project = (name, video) => {
