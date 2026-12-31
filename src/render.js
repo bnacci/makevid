@@ -778,8 +778,10 @@ function pieces(dir, timeline, how) {
       while ((frames.at(-1) ?? 0) < total - 1) frames.push(frames.at(-1) + 1);
     // A transition shows the neighbours too.
     const seen = [scenes[i - 1], s, scenes[i + 1]].map(drawn);
+    // A bar of how much is left depends on the length of the whole video, and only it does.
+    const whole = seen.some(x => x && JSON.stringify(x).includes('"timebar"')) ? seconds : 0;
     return {
-      key: hash(JSON.stringify([common, seen, frames[0], frames.length])).slice(0, 32),
+      key: hash(JSON.stringify([common, seen, frames[0], frames.length, whole])).slice(0, 32),
       frames,
     };
   });

@@ -228,11 +228,10 @@ export async function verify(dir) {
       const lost = found.filter(([, at]) => at < 0).map(([w]) => `"${w}"`);
       if (lost.length) return say("not", `${lost.join(", ")} is not written in any scene`);
       const last = script.scenes.length - 1;
-      if (
-        i.topic === "ending" &&
-        !found.some(([w]) => written[last].some(x => x.includes(same(w))))
-      ) {
-        return say("not", "it is written, but not in the last scene");
+      const early = found.filter(([w]) => !written[last].some(x => x.includes(same(w))));
+      if (i.topic === "ending" && early.length) {
+        const what = early.map(([w]) => `"${w}"`).join(", ");
+        return say("not", `${what} is written, but not in the last scene`);
       }
       return say(
         "met",

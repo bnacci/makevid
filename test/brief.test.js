@@ -282,3 +282,17 @@ test("an agent uses all of it", async t => {
     /does not exist/,
   );
 });
+
+test("everything that was asked for the end is in the last scene", async () => {
+  const dir = save("both", {
+    scenes: [
+      {type: "text", title: "12 Flower Street", seconds: 2},
+      {type: "text", title: "@bread", seconds: 2},
+    ],
+  });
+  const words = ["@bread", "12 Flower Street"];
+  update(dir, {items: [{topic: "ending", text: "Handle and address", said: "both", words}]});
+  const [one] = (await verify(dir)).results;
+  assert.equal(one.state, "not");
+  assert.match(one.why, /"12 Flower Street"/);
+});

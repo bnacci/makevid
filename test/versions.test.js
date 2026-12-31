@@ -308,3 +308,20 @@ test("the ends as pages are whole in every format", async () => {
     }),
   );
 });
+
+test("a bar of the whole video is drawn again when the video grows", async () => {
+  const script = seconds => ({
+    ...short,
+    scenes: [
+      {type: "text", title: "One", seconds: 1.5, graphics: [{kind: "timebar"}]},
+      {type: "text", title: "Two", seconds: 1.5},
+      {type: "text", title: "Three", seconds: 1.5},
+      {type: "text", title: "Four", seconds},
+    ],
+  });
+  const dir = project("bar", script(1.5));
+  await render(dir, {draft: true});
+  writeFileSync(join(dir, "video.json"), JSON.stringify(script(3)));
+  // The last one is longer, its neighbour sees it, and the bar goes slower in the first two.
+  assert.equal((await render(dir, {draft: true})).reused, 0);
+});
