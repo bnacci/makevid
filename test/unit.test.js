@@ -5,7 +5,7 @@ import {readFileSync} from "node:fs";
 import {parseAndroid} from "../src/drivers/phone.js";
 import {themeOf, visible} from "../src/drivers/web.js";
 import {synthesize} from "../src/music.js";
-import {edit, explain, issues, Video} from "../src/spec.js";
+import {edit, explain, issues, STYLES, Video} from "../src/spec.js";
 import {build, contrast, direct, moments} from "../src/timeline.js";
 
 const recording = {
@@ -64,6 +64,73 @@ test("the direction stays inside the picture and in order", () => {
       assert.ok(shots.at(-1)[0] > clicks[1][0] && shots.at(-1)[0] < length);
     }
   }
+});
+
+test("the camera goes to words that are on the screen", () => {
+  const elements = [
+    {text: "Export everything", box: [10, 10, 200, 40]},
+    {text: "Export", box: [700, 600, 90, 40]},
+  ];
+  const end = focus => {
+    const t = build(
+      Video.parse({
+        theme: {logo: "a.svg"},
+        scenes: [{type: "screen", title: "x", recording: "a", focus}],
+      }),
+      {a: {...recording, elements}},
+    );
+    const [, x, y, w] = t.scenes[0].camera.at(-1);
+    return {t, near: 745 > x && 745 < x + w && 620 > y};
+  };
+  const words = end("export!");
+  assert.ok(words.near);
+  assert.deepEqual(words.t.scenes[0].camera, end([700, 600, 90, 40]).t.scenes[0].camera);
+  const [lost] = end("Import").t.problems;
+  assert.deepEqual([lost.code, lost.edits], ["no-such-element", [{path: "scenes[0].focus"}]]);
+  assert.match(lost.suggestion, /"Export"/);
+});
+
+test("the highlight has the colour of the user, and can be read", () => {
+  const alarm = (theme, background) =>
+    build(
+      Video.parse({theme, scenes: [{type: "hook", lines: ["a", "b"], highlight: 1, background}]}),
+    ).scenes[0];
+  assert.equal(alarm({accent: "#ffd400"}).alarm, "#ffd400");
+  assert.equal(alarm({accent: "#ffd400", alert: "#ff0000"}).alarm, "#ff0000");
+  assert.equal(
+    alarm({accent: "#ffd400"}, "accent").alarm,
+    alarm({accent: "#ffd400"}, "accent").ink,
+  );
+  for (const accent of ["#101030", "#ffd400", "#888888"]) {
+    for (const background of ["dark", "light"]) {
+      const s = alarm({accent}, background);
+      assert.ok(contrast(s.alarm, s.bg) >= 3, `${accent} on ${background}`);
+    }
+  }
+});
+
+test("moments, ids and backdrops that cannot be are said", () => {
+  const t = build(
+    Video.parse({
+      theme: {backdrop: "chat"},
+      scenes: [
+        {type: "text", title: "a", moment: "reveal"},
+        {type: "text", title: "b", moment: "reveal", backdrop: "logo"},
+      ],
+    }),
+  );
+  assert.deepEqual(
+    t.problems.map(p => [p.code, p.edits]),
+    [
+      ["many-reveals", [{path: "scenes[1].moment"}]],
+      ["empty-backdrop", [{path: "theme.backdrop", value: "none"}]],
+      ["empty-backdrop", [{path: "scenes[1].backdrop", value: "none"}]],
+    ],
+  );
+  assert.throws(
+    () => Video.parse({scenes: [1, 2].map(() => ({type: "text", id: "same", title: "a"}))}),
+    /already the id/,
+  );
 });
 
 test("mistakes are explained", () => {
@@ -132,7 +199,7 @@ test("a wrong field gets the right one", () => {
   const at = path => found.find(i => i.path === path);
   assert.match(at("scenes[2].title").message, /50 characters; the most is 40/);
   assert.deepEqual(at("scenes[2].zzz").edits, [{path: "scenes[2].zzz"}]);
-  assert.match(at("scenes[2].zzz").suggestion, /^Fields: type, seconds/);
+  assert.match(at("scenes[2].zzz").suggestion, /^Fields: type, id, moment, graphics, seconds/);
   const next = edit(
     data,
     found.flatMap(i => i.edits ?? []),
@@ -215,7 +282,7 @@ test("edits change, insert, remove and refuse", () => {
 
 test("music has the length of the video, never clips and is repeatable", () => {
   const t = build(video(), {a: recording});
-  for (const style of ["drive", "bright", "calm", "lofi", "piano"]) {
+  for (const style of Object.keys(STYLES)) {
     const [l, r] = synthesize(t, {style, seed: 4});
     assert.equal(l.length, Math.round(t.seconds * 48000));
     const peak = Math.max(
@@ -253,5 +320,30 @@ test("the example is valid and only uses files that exist", async () => {
       .replace(/^\/([A-Z]:)/, "$1")
       .replace(/\/$/, ""),
   );
-  assert.deepEqual([timeline.seconds, timeline.problems, timeline.notes], [30, [], []]);
+  assert.deepEqual(timeline.problems, []);
+  // On the beats of its own tempo.
+  assert.ok(Math.abs(timeline.seconds - 30) < 1.5, String(timeline.seconds));
+});
+
+test("a picture that the browser could not take is asked again", async () => {
+  const {shoot} = await import("../src/render.js");
+  const page = (times, message) => {
+    let asked = 0;
+    return {
+      asked: () => asked,
+      screenshot: async () => {
+        if (asked++ < times) throw new Error(message);
+        return "picture";
+      },
+    };
+  };
+  const busy = "Protocol error (Page.captureScreenshot): Unable to capture screenshot";
+  const once = page(2, busy);
+  assert.equal(await shoot(once, {}), "picture");
+  assert.equal(once.asked(), 3);
+  // Not for ever, and not what asking again does not solve.
+  await assert.rejects(shoot(page(9, busy), {}), /Unable to capture/);
+  const closed = page(1, "Target page has been closed");
+  await assert.rejects(shoot(closed, {}), /closed/);
+  assert.equal(closed.asked(), 1);
 });

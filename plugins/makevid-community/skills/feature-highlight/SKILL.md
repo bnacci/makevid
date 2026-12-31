@@ -10,7 +10,7 @@ One feature, one moment, one line.
 
 ## Steps
 
-1. Write the feature as what a person does with it, in up to eight words.
+1. Before anything else, ask if the user has pictures, videos, music, a logo or other files for the video, unless they already said it. Plan around what they have. Write the feature as what a person does with it, in up to eight words.
 2. Find the single moment in which its value is visible, and what the screen looks like just before.
 3. Script: the problem or the "before" (2 s), the moment (4 to 7 s, a single shot), the line and the address (2 to 4 s).
 4. Describe the shot exactly: first picture, action, what moves, where the picture ends, how long it holds.

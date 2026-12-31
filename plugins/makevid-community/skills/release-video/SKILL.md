@@ -10,7 +10,7 @@ What changed, said by what people can do now.
 
 ## Steps
 
-1. Read the changelog or the notes the user shared. Leave out what nobody sees: refactoring, dependencies, internal fixes.
+1. Before anything else, ask if the user has pictures, videos, music, a logo or other files for the video, unless they already said it. Plan around what they have. Read the changelog or the notes the user shared. Leave out what nobody sees: refactoring, dependencies, internal fixes.
 2. Choose one main novelty and at most three others. Rewrite each as something a person can now do.
 3. For each, choose the moment that shows it: before and after, or the first use.
 4. Script of 20 to 35 s: the old annoyance, name and version, the main novelty with the most seconds, the others in 2 to 3 s each, where to get it.

@@ -63,7 +63,7 @@ test("the guide and the schema are enough to start", async () => {
   example.scenes = example.scenes.filter(s => !s.clip);
   write(example);
   copyFileSync(join(root, "test/fixtures/logo.svg"), join(dir, "assets/logo-1.svg"));
-  for (const file of ["desk.jpg", "search.png"]) {
+  for (const file of ["desk.jpg", "desk-tidy.jpg", "search.png"]) {
     copyFileSync(join(root, "branding/makevid-icon-128.png"), join(dir, "assets", file));
   }
   const found = await check();

@@ -8,7 +8,7 @@ import {after, test} from "node:test";
 import {animate} from "../src/animation.js";
 import {synthesize, writeWav} from "../src/music.js";
 import {plan, sheet, soundtrack} from "../src/render.js";
-import {BACKDROPS, MOTIONS, SOUNDS, TRANSITIONS, Video} from "../src/spec.js";
+import {BACKDROPS, MOTIONS, SOUNDS, STYLES, TRANSITIONS, Video} from "../src/spec.js";
 import {build} from "../src/timeline.js";
 import {launchBrowser} from "../src/tools.js";
 import {ALWAYS, body} from "../src/skills.js";
@@ -66,7 +66,9 @@ test("the guides name what exists, and their animation works", async () => {
   const sound = read("guide/sound.md");
   for (const b of BACKDROPS) assert.ok(motion.includes(`\`${b}\``), b);
   for (const m of [...MOTIONS, ...TRANSITIONS]) assert.ok(motion.includes(`\`${m}\``), m);
-  for (const s of SOUNDS) assert.ok(sound.includes(`\`${s}\``), s);
+  for (const s of [...SOUNDS, ...Object.keys(STYLES)]) {
+    assert.ok(sound.includes(`\`${s}\``), s);
+  }
   assert.ok(
     (
       await animate(home, "routes", motion.match(/```js\n([\s\S]*?)\n```/)[1], {
@@ -186,6 +188,7 @@ test("the agent draws, shows and lets the user hear", async t => {
   t.after(() => client.close());
   assert.match((await client.ok("guide", {topic: "motion"})).text, /^# Motion/);
   assert.match((await client.ok("guide", {topic: "sound"})).text, /^# Sound/);
+  await client.ok("brief", {project: "shop", material: "No, nothing"});
   assert.match(
     (
       await client.ok("save_video", {
@@ -248,17 +251,17 @@ test("the music never stops at a scene, and nothing sounds uninvited", () => {
     const t = build(Video.parse({music: {style, ...more}, scenes: list}));
     return [t, synthesize(t, {style, seed: 2, ...more})[0]];
   };
-  for (const style of ["drive", "bright", "calm", "lofi", "piano"]) {
+  for (const style of Object.keys(STYLES)) {
     const [t, sound] = make(style, scenes);
     const [plain, same] = make(style, [{type: "text", title: "x", seconds: t.seconds}]);
     assert.equal(t.seconds, plain.seconds);
     assert.deepEqual(sound, same, `${style} changes with the scenes`);
-    // From second to second, no hole until the last bar.
+    // From second to second, no hole until the last bar. Some pieces start without the drums.
     const second = Array.from({length: Math.floor(t.seconds) - 3}, (_, k) =>
       Math.hypot(...Array.from({length: 480}, (_, i) => sound[k * 48000 + i * 100])),
     );
     assert.ok(
-      Math.min(...second) > Math.max(...second) * 0.35,
+      Math.min(...second) > Math.max(...second) * 0.2,
       `${style} ${second.map(x => x.toFixed(1))}`,
     );
   }
@@ -303,7 +306,7 @@ test("both scenes are on screen in a transition, and none is left over", async (
   const soft = TRANSITIONS.filter(x => !["cut", "square", "circle", "bars", "curtain"].includes(x));
   mkdirSync(dir);
   const write = scenes =>
-    writeFileSync(join(dir, "video.json"), JSON.stringify({theme: colours, scenes}));
+    writeFileSync(join(dir, "video.json"), JSON.stringify({bpm: 120, theme: colours, scenes}));
   write(
     soft.flatMap(leave => [
       {type: "text", title: ".", seconds: 2, background: "accent", leave},
@@ -373,6 +376,8 @@ test("every agent reads the skills that keep a video good", async t => {
     assert.ok(main.includes(line), name);
     assert.ok(!other.includes(line), name);
   }
+  assert.match(main.split("\n\n")[1], /^\*\*Before anything else[\s\S]*pictures, videos, music/);
+  await client.ok("brief", {project: "kept", material: "No"});
   await client.ok("save_video", {
     project: "kept",
     video: {

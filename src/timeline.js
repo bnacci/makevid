@@ -3,7 +3,7 @@
 // draws it and the music only plays it. No browser and no files here, so it is fast to test.
 
 import {align, fromSubtitles, group, words} from "./captions.js";
-import {hex} from "./spec.js";
+import {GRAPHICS, hex, STYLES} from "./spec.js";
 
 /**
  * Where things go in each format, in pixels. The stage stacks a title and what goes under it, and
@@ -94,6 +94,17 @@ export const TAIL = 0.35; // silence around a voice
 /** Characters a second that are still read at ease. */
 const READ = 16;
 
+/** Seconds after which a graphic is pressed. engine/graphics.js draws it then. */
+const PRESSED = {
+  like: 0.45,
+  subscribe: 1,
+  follow: 1.1,
+  profile: 1.3,
+  button: 1,
+  toggle: 0.95,
+  install: 1,
+};
+
 /** Border and padding around the picture of a window, in pixels. */
 const FRAME = 16; // border and padding around the picture
 
@@ -124,6 +135,17 @@ export const contrast = (a, b) => {
   const [hi, lo] = [luminance(a), luminance(b)].sort((x, y) => y - x);
   return (hi + 0.05) / (lo + 0.05);
 };
+
+/** What is `k` of the way, from 0 to 1, between two #rrggbb colours. */
+const blend = (a, b, k) =>
+  `#${[1, 3, 5]
+    .map(i => [a, b].map(c => parseInt(c.slice(i, i + 2), 16)))
+    .map(([x, y]) =>
+      Math.round(x + (y - x) * k)
+        .toString(16)
+        .padStart(2, "0"),
+    )
+    .join("")}`;
 
 /**
  * Splits a recording into what it shows at first and one group per action, with the images that
@@ -274,8 +296,27 @@ export function direct(recording, length, aspect, {zoom = true, focus} = {}) {
   return {shots, clicks, camera, idle};
 }
 
+/**
+ * Where some words are on the last screen of a recording.
+ * @param {{text: string, box: number[]}[]} elements
+ * @param {string} words
+ * @returns {number[] | undefined}
+ */
+export function seek(elements, words) {
+  const want = same(words);
+  if (!want.trim()) return;
+  // The whole text wins over a part of it, and among those the shortest.
+  const list = elements.filter(e => same(e.text).includes(want));
+  list.sort(
+    (a, b) =>
+      Number(same(b.text) === want) - Number(same(a.text) === want) ||
+      a.text.length - b.text.length,
+  );
+  return list[0]?.box;
+}
+
 /** Every text inside a value, with its path: [["scenes[0].title", "Hi"], …]. */
-const texts = (value, path) =>
+export const texts = (value, path) =>
   typeof value === "string"
     ? [[path, value]]
     : value && typeof value === "object"
@@ -300,8 +341,10 @@ const typedAt = (scene, chars) =>
 export function build(video, recordings = {}, clips = {}, voices = {}) {
   const reels = video.safe === "reels" && video.format === "vertical";
   const layout = reels ? REELS : LAYOUTS[video.format];
-  const beat = 60 / (video.bpm ?? {lofi: 84, piano: 92}[video.music?.style] ?? 120);
+  const beat = 60 / (video.bpm ?? STYLES[video.music?.style]?.bpm ?? 120);
   const labels = LABELS[video.language?.slice(0, 2).toLowerCase()] ?? ["Before", "After"];
+  // The highlight of a hook is the colour of the user, whichever they gave.
+  const alarm = video.theme.alert ? "alert" : "accent";
   const theme = {
     accent: "#5B5BF6",
     dark: "#121216",
@@ -324,6 +367,15 @@ export function build(video, recordings = {}, clips = {}, voices = {}) {
         ? theme.light
         : theme.dark;
     return {bg, ink: contrast(bg, ink) < 3 ? (luminance(bg) > 0.18 ? "#000000" : "#FFFFFF") : ink};
+  };
+  /** A colour that can be read on `bg`: the same one, only lighter or darker if it has to be. */
+  const legible = (colour, bg) => {
+    const to = luminance(bg) > 0.18 ? "#000000" : "#ffffff";
+    for (let k = 0; k < 1; k += 0.05) {
+      const c = blend(colour, to, k);
+      if (contrast(c, bg) >= 3) return c;
+    }
+    return to;
   };
   // Captions are the user's choice, never ours.
   const captioned = Boolean(video.captions) && video.captions !== "none";
@@ -372,8 +424,8 @@ export function build(video, recordings = {}, clips = {}, voices = {}) {
         );
       }
     } else if (s.type === "screen") {
-      if ([s.recording, s.image, s.clip].filter(Boolean).length !== 1) {
-        throw new Error(`${where}: give exactly one of recording, image or clip`);
+      if ([s.recording, s.image, s.clip, s.sketch].filter(Boolean).length !== 1) {
+        throw new Error(`${where}: give exactly one of recording, image, clip or sketch`);
       }
       if (s.recording) {
         recording = recordings[s.recording];
@@ -386,6 +438,13 @@ export function build(video, recordings = {}, clips = {}, voices = {}) {
           throw new Error(`${where}: the recording "${s.recording}" has no image`);
         }
         natural = clamp(2 + 0.75 * groups(recording.steps).list.length, 2.5, 6);
+      } else if (s.sketch) {
+        recording = s.device === "phone" ? {width: 390, height: 844} : {width: 1000, height: 900};
+        recording.steps = [];
+        natural = 3;
+        warn("sketch", `${at}.sketch`, `${where}: "${s.sketch}" is still to be filmed`, {
+          suggestion: "Record it, and put the recording in the place of sketch",
+        });
       } else {
         const size = clips[s.image ?? s.clip] ?? {width: 1000, height: 900};
         recording = {...size, steps: s.image ? [{image: s.image}] : []};
@@ -405,6 +464,29 @@ export function build(video, recordings = {}, clips = {}, voices = {}) {
     } else if (s.type === "quote") natural = 1.4 + s.quote.length / READ;
     else if (s.type === "end") natural = s.button ? 4.5 : 3.5;
     else if (s.type === "text") natural = 2 + (s.text ? 1 : 0);
+    else if (s.type === "graphic") natural = 3.5;
+    else if (s.type === "photos")
+      natural =
+        s.layout === "cut" ? s.images.length * Math.max(beat * 2, 0.8) : 3 + s.images.length * 0.35;
+    else if (s.type === "video") {
+      const size = clips[s.clip] ?? {width: 1920, height: 1080};
+      const rest = ((size.seconds ?? 4) - (s.from ?? 0)) / (s.speed ?? 1);
+      natural = clamp(rest, 1, 6);
+      s.source = {width: size.width, height: size.height, images: [], moves: []};
+      if (s.seconds > rest + 0.3) {
+        warn(
+          "clip-ends",
+          `${at}.seconds`,
+          `${where}: the clip has ${round(Math.max(0, rest))} s from there, and then it stays still`,
+          {
+            suggestion: `Give it ${round(Math.max(1, Math.floor(rest / beat) * beat))} s, or a lower speed`,
+            edits: [
+              {path: `${at}.seconds`, value: round(Math.max(1, Math.floor(rest / beat) * beat))},
+            ],
+          },
+        );
+      }
+    }
     // 2. The voice: when it sounds, and when each word is said.
     const heard = voices[index];
     const first = heard?.segments[0][0];
@@ -461,10 +543,12 @@ export function build(video, recordings = {}, clips = {}, voices = {}) {
         to: round(Math.min(s.length, x.to + shift)),
       });
       spoken = told.map(move);
-      if (told.length && captioned) {
-        s.captions = group(told, reels ? 22 : video.format === "horizontal" ? 40 : 24)
+      if (told.length) {
+        // For a file beside the video. On screen, only if the user asked for them.
+        s.subtitles = group(told, reels ? 22 : video.format === "horizontal" ? 40 : 24)
           .map(g => ({...move(g), words: g.words.map(move)}))
           .filter(g => g.from < s.length);
+        if (captioned) s.captions = s.subtitles;
       }
     }
     if (s.seconds && Math.abs(s.seconds - s.length) > 0.01) {
@@ -477,8 +561,14 @@ export function build(video, recordings = {}, clips = {}, voices = {}) {
     // 3. Colours. Screens take turns with the theme's, so that a cut is always seen.
     s.b = time + s.length;
 
-    if (s.type === "hook") Object.assign(s, paint(s.background, "dark", s.color));
-    else if (s.type === "logo" || s.type === "end") {
+    if (s.type === "hook") {
+      Object.assign(s, paint(s.background, "dark", s.color));
+      // On its own colour it would not be seen: then the text's, and the words say it.
+      s.alarm =
+        contrast(theme[alarm], s.bg) < 1.3 && alarm === "accent"
+          ? s.ink
+          : legible(theme[alarm], s.bg);
+    } else if (s.type === "logo" || s.type === "end") {
       Object.assign(s, paint(s.background, "dark", s.color));
     } else if (s.type === "words") {
       s.colours = s.words.map((_, i) =>
@@ -539,6 +629,7 @@ export function build(video, recordings = {}, clips = {}, voices = {}) {
       }
       const start = s.length * 0.36;
       s.sweep = [start, start + Math.min(1.1, s.length * 0.3)];
+      events.push({at: s.a + start, type: "turn"});
       if (
         s.before.width &&
         Math.abs(Math.log(s.before.width / s.before.height / (s.after.width / s.after.height))) >
@@ -583,6 +674,41 @@ export function build(video, recordings = {}, clips = {}, voices = {}) {
           {suggestion: "Copy the words from there", edits: [{path: `${at}.emphasis`}]},
         );
       }
+    }
+    // Motion graphics: when each one is there, and whether it has what it shows.
+    if (s.graphics) {
+      s.graphics = s.graphics.map((g, i) => {
+        const lacks = GRAPHICS[g.kind].filter(k => g[k] === undefined);
+        if (lacks.length) {
+          throw new Error(`${where}: graphics[${i}] (${g.kind}) needs ${lacks.join(" and ")}`);
+        }
+        const from = g.at ?? 0.3;
+        // A countdown lasts what it counts.
+        const own = g.kind === "countdown" ? Math.round(g.value ?? 3) * beat : s.length;
+        const long = Math.min(g.for ?? own, s.length - from);
+        if (long < 1) {
+          const value = Math.max(0, round(s.length - 2));
+          warn(
+            "late-graphic",
+            `${at}.graphics[${i}].at`,
+            `${where}: graphics[${i}] (${g.kind}) has ${round(Math.max(0, long))} s, and it is not seen`,
+            value + 1 < s.length && value < from
+              ? {
+                  suggestion: `Start it at ${value} s`,
+                  edits: [{path: `${at}.graphics[${i}].at`, value}],
+                }
+              : {suggestion: "Give the scene more seconds", ...longer(from + 2)},
+          );
+        }
+        if (from < s.length) {
+          const press = PRESSED[g.kind];
+          events.push({at: s.a + from, type: "item"});
+          if (press && long > press) events.push({at: s.a + from + press, type: "tap"});
+        }
+        // The rest of its time goes on after the cut, for the transitions.
+        const stays = from + long >= s.length - 0.01;
+        return {...g, at: from, until: stays ? null : round(from + long)};
+      });
     }
     // 6. The sounds that the script asks for, on the clock of the video.
     for (const [i, x] of (s.sounds ?? []).entries()) {
@@ -632,6 +758,7 @@ export function build(video, recordings = {}, clips = {}, voices = {}) {
         }
         if (times.length === s.items.length && times.at(-1) < s.length - 0.4) s.enters = times;
       }
+      s.enters.forEach(at => events.push({at: s.a + at, type: "item"}));
       if (!heard) {
         unread(
           s.items.join("").length + (s.title?.length ?? 0),
@@ -683,6 +810,25 @@ export function build(video, recordings = {}, clips = {}, voices = {}) {
       const aspect = phone
         ? recording.width / recording.height
         : (ww - FRAME * 2) / (wh - FRAME * 2);
+      if (typeof s.focus === "string") {
+        const words = s.focus;
+        const elements = recording.elements ?? [];
+        s.focus = seek(elements, words);
+        if (!s.focus) {
+          const near = elements.slice(0, 12).map(e => `"${e.text}"`);
+          warn(
+            "no-such-element",
+            `${at}.focus`,
+            `${where}: "${words}" is not on the last screen of the recording, so the camera chooses`,
+            {
+              suggestion: near.length
+                ? `There is ${near.join(", ")}`
+                : "This recording did not keep its words: record it again, or give [x, y, width, height]",
+              edits: [{path: `${at}.focus`}],
+            },
+          );
+        }
+      }
       const auto = direct(recording, s.length, aspect, {zoom: s.zoom ?? !phone, focus: s.focus});
       const images = s.source.images.length;
       for (const [, n] of s.shots ?? []) {
@@ -736,6 +882,43 @@ export function build(video, recordings = {}, clips = {}, voices = {}) {
   });
   if (video.safe && !reels) {
     notes.push({code: "not-vertical", path: "safe", message: "safe only changes vertical videos"});
+  }
+  // What the `screen` backdrop shows: a picture of this scene, or of the nearest one that has any.
+  const seen = scenes.filter(s => s.source?.images.length || s.image);
+  for (const s of scenes) {
+    if (s.backdrop !== "screen" || !seen.length) continue;
+    const near = seen.reduce((a, b) =>
+      Math.abs(b.index - s.index) < Math.abs(a.index - s.index) ? b : a,
+    );
+    s.still = near.source?.images.at(-1) ?? near.image;
+  }
+  const reveals = scenes.filter(s => s.moment === "reveal");
+  if (reveals.length > 1) {
+    warn(
+      "many-reveals",
+      `scenes[${reveals[1].index}].moment`,
+      `${reveals.length} scenes are the reveal, so none of them is`,
+      {
+        suggestion: "Keep it in the one that matters",
+        edits: reveals.slice(1).map(s => ({path: `scenes[${s.index}].moment`})),
+      },
+    );
+  }
+  for (const s of scenes) {
+    const lacks = {
+      logo: !theme.logo && "theme.logo is not set",
+      screen: !seen.length && "no scene has a recording or a picture",
+      terminal: !theme.snippets?.length && "theme.snippets has no commands",
+      chat: !theme.snippets?.length && "theme.snippets has no messages",
+    }[s.backdrop];
+    if (!lacks) continue;
+    const own = video.scenes[s.index].backdrop;
+    const path = own ? `scenes[${s.index}].backdrop` : "theme.backdrop";
+    if (problems.some(p => p.path === path)) continue;
+    warn("empty-backdrop", path, `${path}: ${lacks}, so "${s.backdrop}" has nothing to show`, {
+      suggestion: "Set it, or choose another backdrop",
+      edits: [{path, value: "none"}],
+    });
   }
   const needsLogo = scenes.some(s => s.type === "logo");
   if (needsLogo && !theme.logo) {
@@ -796,12 +979,54 @@ export function build(video, recordings = {}, clips = {}, voices = {}) {
 }
 
 /** A text without case, punctuation or extra spaces, to look for one inside another. */
-const same = x =>
+export const same = x =>
   ` ${x
     .toLowerCase()
     .replace(/[^\p{L}\p{N}\s]/gu, "")
     .replace(/\s+/g, " ")
     .trim()} `;
+
+/** When a scene is at rest: everything is in, and the next one has not begun to come. */
+export const settled = s =>
+  Math.round((s.a + Math.max(s.length * 0.5, Math.min(s.length * 0.82, s.length - 0.45))) * 100) /
+  100;
+
+/**
+ * Moments one after the other in a scene, to see it move: from its cut to the next one.
+ * @param {any} timeline
+ * @param {number | string} which Its number, or its id
+ * @param {number} [count]
+ * @returns {number[]}
+ */
+export function strip(timeline, which, count = 12) {
+  const s = timeline.scenes.find(x => x.index === Number(which) || x.id === which);
+  if (!s) {
+    throw new Error(
+      `There is no scene ${which}: they go from 0 to ${timeline.scenes.length - 1}, or by id`,
+    );
+  }
+  return Array.from({length: count}, (_, i) => round(s.a + ((i + 0.5) * s.length) / count));
+}
+
+/**
+ * The second whose frame stands for the video: what the script says, the reveal, or the first
+ * scene with something to look at.
+ * @param {any} timeline
+ * @param {number} [chosen] `cover` of video.json
+ * @returns {number}
+ */
+export function cover(timeline, chosen) {
+  if (chosen !== undefined) return Math.min(chosen, timeline.seconds - 0.05);
+  const {scenes} = timeline;
+  const s =
+    scenes.find(x => x.moment === "reveal" && x.type !== "words") ??
+    scenes.find(x =>
+      ["screen", "image", "video", "photos", "animation", "compare"].includes(x.type),
+    ) ??
+    scenes.find(x => x.type !== "words") ??
+    scenes[0];
+  return round(s.a + s.length * 0.75);
+}
 
 /**
  * Moments worth looking at: every scene once settled, and its result.
@@ -815,7 +1040,7 @@ export const moments = timeline =>
         ? s.words.map((_, i) => s.a + ((i + 0.6) * s.length) / s.words.length)
         : s.type === "hook"
           ? [s.a + s.length * (s.effect === "typed" ? 0.72 : 0.85)]
-          : s.type === "animation"
+          : ["animation", "graphic"].includes(s.type)
             ? [0.2, 0.55, 0.9].map(k => s.a + s.length * k)
             : s.type === "compare"
               ? [s.a + s.sweep[0] * 0.85, s.a + s.length * 0.92]

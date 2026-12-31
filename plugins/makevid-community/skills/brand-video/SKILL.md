@@ -10,7 +10,7 @@ One idea about the brand, and rules that keep every video recognisable.
 
 ## Steps
 
-1. Gather what exists: colours, fonts, logo, texts, pictures. What the user gives wins over anything else. Do not guess a colour's code from its name without saying so.
+1. Before anything else, ask if the user has pictures, videos, music, a logo or other files for the video, unless they already said it. Plan around what they have. Gather what exists: colours, fonts, logo, texts, pictures. What the user gives wins over anything else. Do not guess a colour's code from its name without saying so.
 2. Write one belief the brand can prove, and the proof. Without the proof, choose another.
 3. Set the rules in a short table: main colour and backgrounds, titles and text, size and place of the logo, one transition, mood of the music, words to use and to avoid.
 4. Script of 20 to 45 s: a tension the audience recognises, what the brand does about it, two to four proofs, the name, the closing.

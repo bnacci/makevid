@@ -10,7 +10,7 @@ One task that the viewer can repeat afterwards.
 
 ## Steps
 
-1. Write what the viewer will be able to do, and what they need before starting.
+1. Before anything else, ask if the user has pictures, videos, music, a logo or other files for the video, unless they already said it. Plan around what they have. Write what the viewer will be able to do, and what they need before starting.
 2. List every step as it happens on screen, using the exact names of buttons and fields. If you have not seen the screens, ask for them or mark the names "to confirm".
 3. Group into three to seven steps. Each has a number, one action, the result to expect and the mistake people make there.
 4. For each step: where the picture is, what is pointed at, the line on screen, the narration, the seconds. Leave time to read and to find the button, about 4 to 8 s.

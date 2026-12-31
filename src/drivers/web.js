@@ -249,6 +249,47 @@ class Web {
   }
 
   /**
+   * The texts in view and where they are. Without what was hidden, and without what was written in
+   * the fields: only their labels.
+   * @returns {Promise<{text: string, box: number[]}[]>}
+   */
+  words() {
+    return this.page.evaluate(() => {
+      const list = [];
+      const q = "button,a,h1,h2,h3,h4,label,p,li,td,th,span,div,input,textarea,[role],[aria-label]";
+      for (const e of /** @type {NodeListOf<HTMLElement>} */ (document.querySelectorAll(q))) {
+        const field = e.matches("input,textarea,select,[contenteditable]");
+        // The words of its own, unless it is something to click, which counts whole.
+        const own = [...e.childNodes].some(n => n.nodeType === 3 && n.textContent.trim());
+        const whole = e.matches("button,a,[role=button],[role=link],[role=tab],[role=menuitem]");
+        const text = (
+          e.getAttribute("aria-label") ??
+          (field ? e.getAttribute("placeholder") : own || whole ? e.innerText : "") ??
+          ""
+        )
+          .replace(/\s+/g, " ")
+          .trim();
+        if (!text || text.length > 80) continue;
+        const b = e.getBoundingClientRect();
+        if (b.width < 4 || b.height < 4 || b.right <= 0 || b.bottom <= 0) continue;
+        if (b.left >= innerWidth || b.top >= innerHeight) continue;
+        if (!e.checkVisibility({opacityProperty: true, visibilityProperty: true})) continue;
+        // Something blurred on it, inside it or around it.
+        const blurred = x => /blur/.test(getComputedStyle(x).filter);
+        let up = e;
+        while (up && !blurred(up)) up = up.parentElement;
+        if (up || [...e.querySelectorAll("*")].some(blurred)) continue;
+        const box = [b.left, b.top, b.width, b.height].map(Math.round);
+        if (!list.some(x => x.text === text && x.box.every((v, i) => Math.abs(v - box[i]) < 8))) {
+          list.push({text, box});
+        }
+        if (list.length === 80) break;
+      }
+      return list;
+    });
+  }
+
+  /**
    * The element with a ref or a text. Among several, what is meant to be clicked wins; with
    * `field`, only what can be written in.
    */

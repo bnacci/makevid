@@ -22,7 +22,9 @@ Tell the user the idea in one sentence before drawing it, inside the directions 
 
 Good for what is not the centre of attention. Choose with a reason, and vary between videos.
 
-- `theme.backdrop`, or `backdrop` in one scene: `none`, `glow` (soft light), `grid` (a floor that advances), `dots`, `waves`, `particles`, `rays`, `rings` (on the beat), `streaks` (speed), `grain` (film), `confetti` (a real celebration), `shapes`, `code` (with real `snippets`). A busy screen asks for `none`.
+- `theme.backdrop`, or `backdrop` in one scene: `none`, `glow` (soft light), `grid` (a floor that advances), `dots`, `waves`, `particles`, `rays`, `rings` (on the beat), `streaks` (speed), `grain` (film), `confetti` (a real celebration), `shapes`, `aurora` (curtains of light), `paper` (fibres and a fold), `pulse` (dots that answer the beat), `code` (with real `snippets`). A busy screen asks for `none`.
+- Backdrops made of the product: `logo` and `screen` (its logo and its own screens, huge and out of focus), `terminal` and `chat` (your `snippets`, as commands that are typed or messages that arrive). Identity without drawing anything. `snippets` are real ones.
+- `orb` is one large shape that crosses the whole video, and takes the colour of each scene. All the backdrops follow the clock of the video, so with the same one in two scenes a cut does not move it: that continuity is what tells a film from a set of slides.
 - `theme.motion`, how titles come in, or `motion` in one scene (`effect` in a `hook`):
 
   | | |
@@ -35,10 +37,15 @@ Good for what is not the centre of attention. Choose with a reason, and vary bet
   | `stamp` | Words that hit, hard |
   | `flip` | Letters that turn, like a departures board |
   | `wave` | Letters that bounce: children, parties, food |
+  | `drop` | Words that fall, hit the line and settle: weight, humour |
   | `scramble` | Decoded: data, security, games |
 
-- `emphasis` in a scene marks words of its title once they are in: `marker` (default), `underline`, `circle`, `color`. For the word that carries the message.
+- `emphasis` in a scene marks words of its title once they are in: `marker` (default), `underline`, `sketch` (two strokes of a pen), `circle`, `color`. For the word that carries the message.
 - `theme.depth`: 0 keeps the screens flat and still, 1 turns them in 3D. Sober brands, tutorials and small text ask for little.
+
+## Motion graphics
+
+There are more than sixty ready-made: likes, follow and subscribe buttons, conversations, prices, counters, charts, steps, names, arrows, confetti. They go over a scene, in its `graphics`, or alone in a scene of `type: "graphic"`. The topic `graphics` has them all, with their fields and how to use them honestly; `gallery` shows them.
 
 ## From one scene to the next
 
@@ -56,6 +63,7 @@ Good for what is not the centre of attention. Choose with a reason, and vary bet
 | `light` | A memory, a sunset | Travel, weddings, food. Once |
 | `morph` | One thing becomes another | The next colour spreads like a liquid from the point that matters: the reveal, a change of state |
 | `melt` | The same thing, another mood | The background turns from one colour into the other while the content changes. Keep the same layout on both sides |
+| `turn` | The other side of it | The scene turns like a card, and the next one is on its back: before and after, a question and its answer |
 | `square`, `circle`, `bars`, `curtain` | Graphic, playful | Brands with flat shapes |
 
 One for the video and one more for its turning point is enough. Calm subjects: `fade` or `mask` for the titles, `melt` or `fade` between scenes, little depth. Urgent ones: `stamp`, `cut`. They should agree with each other and with the music.
@@ -102,6 +110,7 @@ function draw(ctx, s) {
 | `data`, `images` | What the scene gives: words and numbers; pictures, for `ctx.drawImage` |
 | `seg(v, from, to)`, `clamp(v)` | `v` between two moments, as 0 to 1; `v` kept between 0 and 1 |
 | `ease.in`, `ease.out`, `ease.inOut`, `spring(seconds)`, `mix(a, b, k)` | Curves, a spring that settles at 1, and what is between two values |
+| `snippets`, `logo` | `theme.snippets`, and the logo as a picture, or `null` |
 | `random(n)` | A number from 0 to 1, always the same for the same `n` |
 | `pointer`, `fonts.text`, `fonts.mono` | Where the pointer is, and the video's fonts for `ctx.font` |
 
@@ -118,5 +127,7 @@ What makes it good:
 - Three or four elements that move with intention beat two hundred that float. Enter with `ease.out` or `spring`, one after the other, not all together.
 - Its numbers and words are true, like everywhere else. It illustrates; it never pretends to be the product's screen.
 - Put a sound where something lands: `sounds` in the scene. See the topic `sound`.
+
+`preview` with `scene` shows twelve moments of a scene in a row, its transitions included: use it to judge movement, which one picture does not show. From a terminal, `makevid preview <project> --scene 2`.
 
 Look at the six moments: is it understood without explanation, is it legible, is anything outside `area`, is the first moment empty for too long? Correct it, with the same name. Two or three rounds are normal.

@@ -78,6 +78,7 @@ test("the user's colours and fonts win and stay", async t => {
   t.after(() => client.close());
   const read = () => JSON.parse(readFileSync(join(home, project, "video.json"), "utf8")).theme;
   await client.ok("set_style", {project, accent: "rgb(47, 107, 255)", dark: "#123"});
+  await client.ok("brief", {project, material: "Only the colours"});
   await client.ok("save_video", {project, video: {scenes}});
   assert.match(
     (await client.ok("save_video", {project, video: {scenes, theme: {accent: "#ff0000"}}})).text,

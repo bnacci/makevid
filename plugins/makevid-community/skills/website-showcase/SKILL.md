@@ -10,7 +10,7 @@ A visit with a guide, not a page that scrolls.
 
 ## Steps
 
-1. Look at the page or the screenshots the user shares. Write what it promises, to whom, and the action it wants.
+1. Before anything else, ask if the user has pictures, videos, music, a logo or other files for the video, unless they already said it. Plan around what they have. Look at the page or the screenshots the user shares. Write what it promises, to whom, and the action it wants.
 2. Choose three to five stops: the first screen, the strongest proof, one interaction, the action. Skip the rest.
 3. For each: section, how to arrive (a cut or one smooth scroll), what to stop on, seconds, line on screen.
 4. Say how to film: a narrow window so that text is large, no cookie notice, no chat bubble, pictures loaded.

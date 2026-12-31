@@ -287,6 +287,7 @@
       <div id="wipe" class="abs"></div>
       <div id="pointer" class="abs"></div>
       <div id="dot" class="abs"></div>
+      <canvas id="graphics" class="abs"></canvas>
       <div id="caption" class="abs"></div>
     </div>
     <!-- The light of the `light` transition, over both scenes. -->
@@ -400,6 +401,24 @@
             );
           });
         }
+        if (how === "drop") {
+          return W().forEach((w, i) => {
+            // It falls, touches the line, and bounces less each time.
+            const v = t - i * 0.1;
+            const g = 0.3;
+            const k = v < g ? 1 - (v / g) ** 2 : 0;
+            const hop = (from, long, high) =>
+              v > from && v < from + long
+                ? 4 * high * ((v - from) / long) * (1 - (v - from) / long)
+                : 0;
+            const up = k * 420 + hop(g, 0.22, 46) + hop(g + 0.22, 0.14, 14);
+            const flat = Math.exp(-(((v - g) / 0.035) ** 2)) * 0.16;
+            w.querySelectorAll(".ch").forEach(open);
+            w.style.opacity = cl(v / 0.08);
+            w.style.transformOrigin = "50% 90%";
+            w.style.transform = `translateY(${-up}px) rotate(${k * (i % 2 ? 9 : -9)}deg) scale(${1 + flat * 0.6},${1 - flat})`;
+          });
+        }
         if (how === "flip") {
           return C().forEach((c, i) => {
             const v = t - i * step;
@@ -448,6 +467,17 @@
         }
         if (how === "underline") {
           i.style.cssText = `left:-.03em;right:-.03em;bottom:-.02em;height:.09em;border-radius:.06em;background:${c};clip-path:inset(0 ${(1 - k) * 100}% 0 0)`;
+        } else if (how === "sketch") {
+          // Two strokes of a pen, never the same line twice.
+          i.style.cssText = `left:-.06em;right:-.06em;bottom:-.2em;height:.32em;z-index:1`;
+          i.innerHTML = [0, 1]
+            .map(n => {
+              const w = j => rnd(s.index * 17 + n * 5 + j) * 7 - 3.5;
+              const y = 9 + n * 9;
+              const path = `M${2 + n * 9} ${y + w(1)}C${30 + w(2)} ${y - 8 + w(3)},${64 + w(4)} ${y + 6 + w(5)},${98 - n * 14} ${y - 3 + w(6)}`;
+              return `<svg class="abs" width="100%" height="100%" viewBox="0 0 100 28" preserveAspectRatio="none" fill="none" stroke="${c}" stroke-width=".075em" stroke-linecap="round" style="overflow:visible;clip-path:inset(-60% ${100 - cl(k * 2 - n) * 104}% -60% -4%)"><path vector-effect="non-scaling-stroke" d="${path}"/></svg>`;
+            })
+            .join("");
         } else if (how === "circle") {
           i.style.cssText = `left:-.22em;right:-.22em;top:-.06em;bottom:-.12em;border:.075em solid ${c};border-radius:50%;transform:rotate(-2.5deg);-webkit-mask-image:conic-gradient(from -70deg,#000 ${k * 100}%,transparent ${k * 100}%)`;
         } else {
@@ -518,6 +548,9 @@
         return pics.get(path);
       };
 
+      /** Whether a scene is a picture of the user from edge to edge, with its title over it. */
+      const OVER = s =>
+        ["image", "video"].includes(s.type) || (s.type === "photos" && s.layout === "cut");
       /** The space for the content of a scene: inside the margins, and above the captions. */
       const free = s => ({
         x: Y.left,
@@ -540,7 +573,13 @@
       function beside(s) {
         const phone = s.type === "screen" && s.device === "phone";
         const side = ["left", "right"].includes(s.position);
-        if (!Y.beside || !s.head || ["text", "image"].includes(s.type) || !(phone || side)) return;
+        if (
+          !Y.beside ||
+          !s.head ||
+          ["text", "image", "video", "photos"].includes(s.type) ||
+          !(phone || side)
+        )
+          return;
         const gap = side ? 60 : 90;
         const w = phone ? Y.phone : Y.beside.window[0];
         const all = Y.beside.head + gap + w;
@@ -848,7 +887,16 @@
         const custom = /^animations\//.test(s.backdrop || "");
         const ready = window.BACKDROPS[s.backdrop];
         const own = s.type === "animation";
-        if (!show(c, custom || (!!ready && !["words", "image"].includes(s.type)) || own)) return;
+        if (
+          !show(
+            c,
+            custom ||
+              (!!ready && !["words", "image", "video"].includes(s.type)) ||
+              own ||
+              s.type === "photos",
+          )
+        )
+          return;
         if (c.width !== Y.width) {
           c.width = Y.width;
           c.height = Y.height;
@@ -880,6 +928,9 @@
           },
           data: s.data || {},
           images: s.pictures || [],
+          snippets: T.snippets || [],
+          logo: T.logo ? $("#logo") : null,
+          still: s.stillPicture || null,
           pointer,
           random: i => rnd(i),
           clamp: cl,
@@ -902,7 +953,279 @@
         };
         if (custom) run(animation(s.backdrop), s.backdrop);
         else if (ready) run(ready, s.backdrop);
+        if (s.type === "photos") {
+          const [, , , ph] = area(s);
+          const room = s.layout === "cut" ? null : area(s);
+          run(
+            (g, i) =>
+              window.PHOTOS[s.layout](g, s, s.pictures, {
+                ...i,
+                zone: room,
+                spring,
+                seg,
+                ease: i.ease,
+                tall: ph,
+              }),
+            "photos",
+          );
+        }
         if (own) run(animation(s.file), s.file);
+      }
+
+      /** What the buttons say, by language. */
+      const WORDS = {
+        en: ["Subscribe", "Subscribed", "Follow", "Following", "Live", "Get", "Open", "Done"],
+        pt: [
+          "Inscrever-se",
+          "Inscrito",
+          "Seguir",
+          "Seguindo",
+          "Ao vivo",
+          "Obter",
+          "Abrir",
+          "Pronto",
+        ],
+        es: [
+          "Suscribirse",
+          "Suscrito",
+          "Seguir",
+          "Siguiendo",
+          "En vivo",
+          "Obtener",
+          "Abrir",
+          "Listo",
+        ],
+        fr: ["S’abonner", "Abonné", "Suivre", "Suivi", "En direct", "Obtenir", "Ouvrir", "Terminé"],
+        de: ["Abonnieren", "Abonniert", "Folgen", "Gefolgt", "Live", "Laden", "Öffnen", "Fertig"],
+        it: [
+          "Iscriviti",
+          "Iscritto",
+          "Segui",
+          "Segui già",
+          "In diretta",
+          "Ottieni",
+          "Apri",
+          "Fatto",
+        ],
+        ja: ["登録する", "登録済み", "フォロー", "フォロー中", "ライブ", "入手", "開く", "完了"],
+      };
+      /** The texts of the graphics of this frame, for window.texts. */
+      let WRITTEN = [];
+      /** Whether the letters are left out, for window.blank. */
+      let MUTE = false;
+      /** Draws the motion graphics of a scene, at its second u. See engine/graphics.js. */
+      function overlay(s, u) {
+        const c = $("#graphics");
+        WRITTEN = [];
+        const now = (s.graphics || []).filter(x => u >= x.at && (!x.until || u < x.until + 0.35));
+        if (!show(c, now.length > 0)) return;
+        if (c.width !== Y.width) {
+          c.width = Y.width;
+          c.height = Y.height;
+        }
+        const g = c.getContext("2d");
+        g.reset();
+        const lang = V.language || "en";
+        const words = WORDS[lang.slice(0, 2).toLowerCase()] || WORDS.en;
+        const bg = OVER(s) ? "#222222" : s.bg || T.dark;
+        const ink = OVER(s) ? "#ffffff" : s.ink || T.light;
+        const room = free(s);
+        // On its own scene they are one under the other. Over another, each one has its place.
+        const alone = s.type === "graphic";
+        const all = s.graphics.map(x => {
+          const type = window.GRAPHICS[x.kind];
+          const font = (size, weight) => `${weight} ${size}px Text, "Text fallback", sans-serif`;
+          const wide = (text, size, weight, mono) => {
+            g.font = mono
+              ? `${weight} ${size}px Mono, "Mono fallback", monospace`
+              : font(size, weight);
+            g.letterSpacing = mono ? "0px" : `${-0.03 * size}px`;
+            return g.measureText(text).width;
+          };
+          const color = x.color || (apart(T.accent, bg) ? T.accent : ink);
+          const o = {
+            ...x,
+            color,
+            ink,
+            logo: T.logo ? $("#logo") : null,
+            words: {
+              subscribe: words[0],
+              subscribed: words[1],
+              follow: words[2],
+              following: words[3],
+              live: words[4],
+              get: words[5],
+              open: words[6],
+              ready: words[7],
+            },
+            on: inkOn,
+            beat: B,
+            ease: {in: inn, out, inOut: io},
+            spring,
+            seg,
+            mix,
+            random: rnd,
+            // The whole frame, the part of it that is free, and the clock of the video.
+            width: Y.width,
+            height: Y.height,
+            zone: [room.x, room.y, room.w, room.h],
+            t: s.a + u,
+            seconds: V.seconds,
+            back: bg,
+            pictures: x.pictures || [],
+            /** A number with what goes before and after it: R$ 49,90 or 87%. */
+            amount: (v, digits = 0) => `${x.prefix ?? ""}${o.number(v, digits)}${x.suffix ?? ""}`,
+            wide,
+            /** The width of a number whose digits are all as wide as a zero. */
+            even: (text, size, weight) =>
+              [...text].reduce((n, ch) => n + wide(/\d/.test(ch) ? "0" : ch, size, weight), 0),
+            number: (v, digits = 0) =>
+              new Intl.NumberFormat(lang, {
+                minimumFractionDigits: digits,
+                maximumFractionDigits: digits,
+              }).format(v),
+            /** A text in lines of at most `most` pixels. */
+            lines(text, size, most, weight) {
+              const rows = [];
+              // Languages without spaces break between any two letters.
+              const parts = /[\u3040-\u9fff\u0e00-\u0e7f]/.test(text)
+                ? [...text]
+                : text.split(/(?<= )/);
+              for (const part of parts) {
+                if (rows.length && wide(rows.at(-1) + part.trimEnd(), size, weight) <= most) {
+                  rows[rows.length - 1] += part;
+                } else rows.push(part);
+              }
+              return rows.map(r => r.trim());
+            },
+            /**
+             * Writes a line around y. `most`: it gets smaller to fit there. `even`: every digit as
+             * wide as the others. `quiet`: a letter that is only decoration.
+             */
+            say(
+              text,
+              px,
+              py,
+              size,
+              {ink: i = ink, weight = 600, align = "center", most, even, quiet, mono} = {},
+            ) {
+              text = String(text);
+              let w = wide(text, size, weight, mono);
+              if (most && w > most) {
+                size *= most / w;
+                w = wide(text, size, weight, mono);
+              }
+              const cell = even ? wide("0", size, weight) : 0;
+              const widths = even
+                ? [...text].map(ch => (/\d/.test(ch) ? cell : wide(ch, size, weight)))
+                : [];
+              if (even) w = widths.reduce((a, b) => a + b, 0);
+              const left = align === "left" ? px : px - w / 2;
+              g.fillStyle = i;
+              g.textBaseline = "alphabetic";
+              const base = py + size * 0.355;
+              if (!MUTE) {
+                g.textAlign = "left";
+                if (!even) g.fillText(text, left, base);
+                else {
+                  let at = left;
+                  [...text].forEach((ch, n) => {
+                    g.fillText(ch, at + (widths[n] - wide(ch, size, weight)) / 2, base);
+                    at += widths[n];
+                  });
+                }
+              }
+              if (!quiet) {
+                const m = g.getTransform();
+                const k = Math.hypot(m.a, m.b);
+                const p = m.transformPoint({x: left, y: py - size * 0.36});
+                WRITTEN.push({
+                  path: `scenes[${s.index}].graphics[${s.graphics.indexOf(x)}]`,
+                  scene: s.index,
+                  text,
+                  box: [p.x, p.y, w * k, size * 0.72 * k].map(Math.round),
+                  size: Math.round(size * k),
+                  colour: i,
+                  seen: Math.round(g.globalAlpha * 100) / 100,
+                });
+              }
+            },
+          };
+          return {x, type, o, box: type.full ? [0, 0] : type.size(o)};
+        });
+        const zone = alone ? area(s) : [room.x, room.y, room.w, room.h];
+        const gap = 70;
+        // What covers the whole frame takes no place among the others.
+        const placed = all.filter(({type}) => !type.full);
+        const tall = placed.reduce((n, {x, box}) => n + box[1] * (x.size || 1) + gap, -gap);
+        // On its own scene, a graphic is as large as the frame lets it be, within reason.
+        const widest = Math.max(1, ...placed.map(({x, box}) => box[0] * (x.size || 1)));
+        const fitting = alone
+          ? Math.min(1.6, zone[2] / widest, (zone[3] * (tall > zone[3] ? 1 : 0.86)) / tall)
+          : 1;
+        let top = zone[1] + Math.max(0, (zone[3] - tall * fitting) / 2);
+        for (const {x, type, o, box} of all) {
+          if (type.full) {
+            if (!now.includes(x)) continue;
+            g.save();
+            const gone = x.until ? inn(seg(u, x.until, x.until + 0.35)) : 0;
+            if (o.to) o.to = [o.to[0] * Y.width, o.to[1] * Y.height];
+            g.globalAlpha = 1;
+            // Its own way out, or none: it only becomes transparent.
+            c.style.opacity = "";
+            try {
+              if (gone && !["spotlight", "ticker"].includes(x.kind)) {
+                const layer = new OffscreenCanvas(Y.width, Y.height);
+                const under = layer.getContext("2d");
+                type.draw(under, o, u - x.at, gone);
+                g.globalAlpha = 1 - gone;
+                g.drawImage(layer, 0, 0);
+              } else type.draw(g, o, u - x.at, gone);
+            } catch (e) {
+              throw new Error(`${x.kind} in scenes[${s.index}]: ${e.message}`);
+            }
+            g.restore();
+            continue;
+          }
+          const [w, h] = box;
+          const k = Math.min(fitting * (x.size || 1), zone[2] / w, zone[3] / h);
+          let cx = zone[0] + zone[2] / 2;
+          let cy = zone[1] + zone[3] / 2;
+          if (alone && !x.position) {
+            cy = top + (h * k) / 2;
+            top += h * k + gap * fitting;
+          } else {
+            const where =
+              x.position ||
+              {notification: "top", name: "bottom-left", reactions: "bottom-right"}[x.kind] ||
+              "center";
+            if (where.includes("left")) cx = zone[0] + (w * k) / 2;
+            if (where.includes("right")) cx = zone[0] + zone[2] - (w * k) / 2;
+            if (where.startsWith("top")) cy = zone[1] + (h * k) / 2;
+            if (where.startsWith("bottom")) cy = zone[1] + zone[3] - (h * k) / 2;
+          }
+          if (!now.includes(x)) continue;
+          const v = u - x.at;
+          const gone = x.until ? inn(seg(u, x.until, x.until + 0.35)) : 0;
+          // Those that draw their own entrance come in as they are.
+          const come = type.own ? 1 : spring(v, 2.1, 7);
+          g.save();
+          g.globalAlpha = 1;
+          if (type.from === "top") {
+            g.translate(cx, cy - (1 - come) * (cy + h * k) - gone * (cy + h * k));
+          } else g.translate(cx, cy);
+          const z = k * (type.from === "top" ? 1 : Math.max(0.001, come * (1 - gone)));
+          g.scale(z, z);
+          // In the units of the graphic, from its middle.
+          if (o.to) o.to = [(o.to[0] * Y.width - cx) / k, (o.to[1] * Y.height - cy) / k];
+          try {
+            type.draw(g, o, v);
+          } catch (e) {
+            throw new Error(`${x.kind} in scenes[${s.index}]: ${e.message}`);
+          }
+          g.restore();
+        }
+        overlay.again = () => overlay(s, u);
       }
 
       /** Loads fonts, logo and pictures, and builds the elements of every scene, hidden. */
@@ -954,6 +1277,16 @@
           e.onerror = () => no(new Error("backdrops.js is missing"));
           document.head.append(e);
         });
+        // In this order: the second one uses what the first one leaves.
+        for (const name of ["graphics.js", "collection.js"]) {
+          await new Promise((ok, no) => {
+            const e = document.createElement("script");
+            e.src = `${base}/${name}`;
+            e.onload = ok;
+            e.onerror = () => no(new Error(`${name} is missing`));
+            document.head.append(e);
+          });
+        }
         if (T.logo) {
           $("#logo").src = T.logo;
           await $("#logo").decode();
@@ -982,13 +1315,23 @@
         $("#shapes").innerHTML = Array.from({length: 16}, () => `<div class="abs"></div>`).join("");
         for (const s of S) {
           if (
-            ["screen", "text", "image", "compare", "list", "animation"].includes(s.type) &&
+            [
+              "screen",
+              "text",
+              "image",
+              "video",
+              "photos",
+              "compare",
+              "list",
+              "animation",
+              "graphic",
+            ].includes(s.type) &&
             (s.title || s.text)
           ) {
             const solo = s.type === "text";
-            const over = s.type === "image";
+            const over = OVER(s);
             const h = (s.head = make(
-              `<div class="abs head" style="color:${s.type === "image" ? "#fff" : s.ink}"><h1>${s.title ? letters(s.title, s.emphasis) : ""}</h1>${s.text ? `<p>${esc(s.text)}</p>` : ""}</div>`,
+              `<div class="abs head" style="color:${over ? "#fff" : s.ink}"><h1>${s.title ? letters(s.title, s.emphasis) : ""}</h1>${s.text ? `<p>${esc(s.text)}</p>` : ""}</div>`,
               $("#heads"),
             ));
             const side = beside(s);
@@ -1019,11 +1362,18 @@
             await Promise.all(s.source.images.map(picture));
           }
           if (s.type === "image") await picture(s.image);
+          if (s.type === "photos") s.pictures = await Promise.all(s.images.map(picture));
+          for (const g of s.graphics || []) {
+            if (g.image) g.picture = await picture(g.image);
+            g.pictures = await Promise.all((g.images || []).map(picture));
+          }
+          if (s.still) s.stillPicture = await picture(s.still);
           if (s.images) s.pictures = await Promise.all(s.images.map(picture));
           if (s.type === "compare") await compare(s);
           if (s.type === "list") list(s);
           if (s.type === "quote") await quote(s);
-          if (s.type === "logo" || s.type === "end") {
+          if (s.type === "end" && ["fill", "corner"].includes(s.layout)) closing(s);
+          else if (s.type === "logo" || s.type === "end") {
             const g = (s.group = make(
               `<div class="fill" style="color:${s.ink}"></div>`,
               $("#texts"),
@@ -1084,7 +1434,7 @@
             ));
             s.rows_ = s.lines.map((l, i) =>
               make(
-                `<div class="abs" style="left:80px;white-space:nowrap;line-height:1.08;letter-spacing:-.05em;transform-origin:0 50%${i === s.highlight ? `;color:${luma(s.bg) < 0.25 ? "#FF5A4F" : T.alert}` : ""}">${letters(l, s.emphasis)}</div>`,
+                `<div class="abs" style="left:80px;white-space:nowrap;line-height:1.08;letter-spacing:-.05em;transform-origin:0 50%${i === s.highlight ? `;color:${s.alarm}` : ""}">${letters(l, s.emphasis)}</div>`,
                 g,
               ),
             );
@@ -1142,6 +1492,63 @@
       /** How tall the logo is, in the last scene and in the one that shows it. */
       const emblem = end => (end ? 330 : 470);
       /**
+       * An end that is a page and not a card: the words as large as they can be, from the left,
+       * and the logo as a signature. It is laid out on the real frame, whatever its shape.
+       */
+      function closing(s) {
+        const {x, y, w, h} = free(s);
+        const full = s.layout === "fill";
+        const g = (s.group = make(`<div class="fill" style="color:${s.ink}"></div>`, $("#texts")));
+        // From the frame of 1080 by 1920 in the middle to the real one.
+        s.mid = `translate(${540 - Y.width / 2}px,${960 - Y.height / 2}px)`;
+        g.style.cssText += `;width:${Y.width}px;height:${Y.height}px;right:auto;bottom:auto`;
+        s.emblem = !!T.logo && s.logo !== false;
+        const mark = s.emblem ? (full ? 110 : 150) : 0;
+        const below = [];
+        const line = (html, size, weight) => {
+          const e = make(
+            `<div class="abs" style="left:${x}px;width:${w}px;font-size:${size}px;line-height:1.2;font-weight:${weight};letter-spacing:-.02em">${html}</div>`,
+            g,
+          );
+          below.push(e);
+          return e;
+        };
+        if (s.text) s.text_ = line(esc(s.text), 54, 540);
+        if (s.button) {
+          const c = apart(T.accent, s.bg) ? T.accent : s.ink;
+          const pill = s.style === "button";
+          s.button_ = line(
+            `<div style="position:relative;display:inline-block;white-space:nowrap;${pill ? `background:${c};color:${inkOn(c)};padding:.3em .7em;border-radius:2em` : `color:${c}`}">${esc(s.button)}${s.style === "underline" ? `<i style="position:absolute;left:0;right:0;bottom:-.04em;height:.07em;border-radius:.05em;background:${c}"></i>` : ""}</div>`,
+            66,
+            640,
+          );
+          const b = s.button_.firstElementChild;
+          for (let z = 66; b.offsetWidth > w && z > 26; z -= 2) b.style.fontSize = z + "px";
+        }
+        const rest = below.reduce((n, e) => n + e.offsetHeight + 34, 0);
+        const e = (s.name_ = make(
+          `<div class="abs" style="left:${x}px;width:${w}px;line-height:1.02;letter-spacing:-.05em">${letters(s.title, s.emphasis)}</div>`,
+          g,
+        ));
+        const room = (full ? h - rest - (mark ? mark + 60 : 0) : h * 0.5 - rest) * 0.98;
+        // The largest size at which every word fits in the width, and all of them in the height.
+        for (let z = full ? 420 : 210; z > 60; z -= 4) {
+          e.style.fontSize = z + "px";
+          const widest = Math.max(...[...e.querySelectorAll(".w,.em")].map(q => q.offsetWidth));
+          if (widest <= w && e.offsetHeight <= room) break;
+        }
+        const tall = e.offsetHeight;
+        const all = tall + rest;
+        const top = full ? y + (h - all - (mark ? mark + 60 : 0)) / 2 : y + h - all;
+        e.style.top = top + "px";
+        let next = top + tall + 34;
+        for (const q of below) {
+          q.style.top = next + "px";
+          next += q.offsetHeight + 34;
+        }
+        s.mark = {x, y: full ? next + 26 : y, size: mark, w};
+      }
+      /**
        * Puts a scene without a device where it goes: `a` and `b` are where its content starts and
        * ends in the frame of 1920. A wide video has room at the sides, and there it also moves.
        */
@@ -1173,7 +1580,7 @@
 
         // Backdrop: code lit around the pointer on dark scenes, drifting squares on the others
         const dark = luma(colour) < 0.25;
-        const quiet = ["words", "image"].includes(s.type);
+        const quiet = ["words", "image", "video"].includes(s.type) || s.layout === "cut";
         const coded = s.backdrop === "code" && dark && !quiet && s.type !== "hook";
         const c = $("#code");
         if (show(c, coded)) {
@@ -1194,14 +1601,24 @@
             e.style.cssText = `width:${z}px;height:${z}px;left:${rnd(i + 40) * Y.width - z / 2}px;top:${((rnd(i + 60) * H - ((t * sp) % H) + H) % H) - 120}px;background:${dark ? T.accent : s.ink};opacity:${dark ? 0.16 : 0.08};transform:rotate(${t * 20 * (rnd(i) - 0.5)}deg)`;
           });
         }
-        if (show($("#photo"), s.type === "image")) {
+        // Behind everything: a photo that comes closer, a video of the user, or only the shade that
+        // a title needs over their photos.
+        const wall = s.layout === "cut" && !!s.head;
+        if (show($("#photo"), s.type === "image" || s.type === "video" || wall)) {
           const i = $("#photo img");
-          if (i.dataset.path !== s.image) {
-            i.src = s.image;
-            i.dataset.path = s.image;
+          const n = s.clip
+            ? Math.max(1, Math.min(s.source.frames, Math.floor(u * V.fps * (s.speed || 1)) + 1))
+            : 0;
+          const path = s.clip
+            ? `${FRAMES}/clip-${s.index}-${String(n).padStart(5, "0")}.jpg`
+            : s.image;
+          show(i, !wall);
+          if (path && i.dataset.path !== path) {
+            i.src = path;
+            i.dataset.path = path;
             await i.decode();
           }
-          i.style.transform = `scale(${mix(1.02, 1.14, u / s.length)})`;
+          i.style.transform = s.clip ? "" : `scale(${mix(1.02, 1.14, u / s.length)})`;
           if (show($("#shade"), !!s.head)) {
             $("#shade").style.background =
               {
@@ -1235,7 +1652,7 @@
           h.innerHTML = shown
             .map(
               (l, i) =>
-                `<span style="display:inline-block;transform:translateX(${s.from[i] - off * (1100 + i * 160) + (i === s.highlight && u > hit && u < hit + 0.3 ? Math.sin(u * 90) * 9 : 0)}px)${i === s.highlight ? `;color:${dark ? "#FF5A4F" : T.alert}` : ""}">${esc(l) || " "}</span>`,
+                `<span style="display:inline-block;transform:translateX(${s.from[i] - off * (1100 + i * 160) + (i === s.highlight && u > hit && u < hit + 0.3 ? Math.sin(u * 90) * 9 : 0)}px)${i === s.highlight ? `;color:${s.alarm}` : ""}">${esc(l) || " "}</span>`,
             )
             .join("\n");
           const li = shown.length - 1;
@@ -1253,7 +1670,18 @@
         const titled = end || s.type === "logo";
         const delay = end ? 0.1 : 0;
         const v = u - delay;
-        if (show(L, titled && s.emblem)) {
+        if (show(L, titled && s.emblem) && s.mark) {
+          // A signature: it comes in last and does not dance.
+          const {x, y, size, w} = s.mark;
+          const ratio = L.naturalWidth / (L.naturalHeight || 1) || 1;
+          const hh = Math.min(size, w / ratio);
+          const k = out(seg(u, 0.9, 1.4));
+          L.style.width = hh * ratio + "px";
+          L.style.height = hh + "px";
+          L.style.transform = `translate(${x}px,${y + (1 - k) * 40}px)`;
+          L.style.opacity = k;
+          L.style.filter = "";
+        } else if (titled && s.emblem) {
           const k = spring(v, 1.7, 5);
           const big = emblem(end);
           const y = (end ? 590 : 690) + Math.sin(t * 2) * 8;
@@ -1417,7 +1845,45 @@
             if (bar) g.drawImage(i, 0, 0, i.naturalWidth, 1, 0, 0, W, bar + 1);
             g.globalAlpha = 1;
           };
-          if (s.clip) {
+          if (s.sketch) {
+            // Nothing that could pass for the product: a box with a cross, and what goes there.
+            g.fillStyle = "#e9e7e2";
+            g.fillRect(0, 0, W, H);
+            g.strokeStyle = "#17171b2e";
+            g.lineWidth = 5;
+            g.beginPath();
+            g.moveTo(0, 0);
+            g.lineTo(W, H);
+            g.moveTo(W, 0);
+            g.lineTo(0, H);
+            g.stroke();
+            g.setLineDash([34, 24]);
+            g.strokeStyle = "#17171b70";
+            g.strokeRect(34, 34, W - 68, H - 68);
+            g.setLineDash([]);
+            const size = Math.min(76, W / 12);
+            g.font = `650 ${size}px Text, "Text fallback", sans-serif`;
+            g.textAlign = "center";
+            g.textBaseline = "middle";
+            const rows = [];
+            for (const word of s.sketch.split(" ")) {
+              const next = rows.length ? `${rows.at(-1)} ${word}` : word;
+              if (rows.length && g.measureText(next).width <= W * 0.72)
+                rows[rows.length - 1] = next;
+              else rows.push(word);
+            }
+            const tall = rows.length * size * 1.25;
+            const most = Math.max(...rows.map(r => g.measureText(r).width));
+            g.fillStyle = "#e9e7e2";
+            g.fillRect(
+              (W - most) / 2 - size,
+              (H - tall) / 2 - size * 0.7,
+              most + size * 2,
+              tall + size * 1.4,
+            );
+            g.fillStyle = "#17171b";
+            rows.forEach((r, i) => g.fillText(r, W / 2, (H - tall) / 2 + (i + 0.5) * size * 1.25));
+          } else if (s.clip) {
             const f = Math.min(s.source.frames, Math.floor(u * V.fps * (s.speed || 1)) + 1);
             const i = new Image();
             i.src = `${FRAMES}/clip-${s.index}-${String(f).padStart(5, "0")}.jpg`;
@@ -1505,6 +1971,8 @@
           W.innerHTML = `<span style="line-height:.95;font-size:${s.sizes[i]}px;transform:scale(${mix(1.7, 1, out(cl(v / 0.2))) + v * 0.06}) rotate(${mix(-7, -3, out(cl(v / 0.25)))}deg)">${s.words[i].split(" ").map(esc).join("<br>")}</span>`;
         }
 
+        overlay(s, t - s.a);
+
         // What the voice says
         const C = $("#caption");
         const said = s.captions?.find(g => u >= g.from && u < g.to);
@@ -1558,6 +2026,7 @@
         light: 0.8,
         morph: 0.85,
         melt: 0.8,
+        turn: 0.75,
       };
       /** The cursor of a typed opening becomes the logo: that is its transition. */
       const grows = s =>
@@ -1660,6 +2129,20 @@
           w.style.zIndex = 1;
           w.style.transform = `translateY(${(1 - e) * H}px)`;
           w.style.boxShadow = "0 -30px 90px #0006";
+        } else if (how === "turn") {
+          // One card: the old scene on one side, the new one on the other.
+          const far = 1 - Math.sin(Math.PI * k) * 0.24;
+          const first = e < 0.5;
+          document.body.style.background = `color-mix(in oklab,${last(a)},${tone(b)} ${k * 100}%)`;
+          const flip = d => `perspective(${W * 2.4}px) scale(${far}) rotateY(${d}deg)`;
+          g.style.visibility = first ? "" : "hidden";
+          w.style.visibility = first ? "hidden" : "";
+          g.style.transform = flip(e * 180);
+          w.style.transform = flip(e * 180 - 180);
+          for (const el of [g, w]) {
+            el.style.borderRadius = `${Math.sin(Math.PI * k) * 60}px`;
+            el.style.filter = `brightness(${1 - 0.35 * Math.sin(Math.PI * e)})`;
+          }
         } else if (how === "push") {
           g.style.transform = `translateX(${-e * W}px)`;
           w.style.transform = `translateX(${(1 - e) * W}px)`;
@@ -1710,6 +2193,67 @@
           g.style.opacity = 1 - seg(k, 0, 0.6);
           g.style.transform = `scale(${1 - 0.03 * k})`;
           g.style.filter = `blur(${k * 10}px)`;
+        }
+      };
+      /**
+       * What is written on the frame that was just drawn, for src/inspect.js: where each text is,
+       * how large, in which colour, how visible, and its field in video.json.
+       */
+      window.texts = t => {
+        const s = S.find(x => t < x.b) || S.at(-1);
+        const at = `scenes[${s.index}]`;
+        const parts = [
+          ["title", s.head?.querySelector("h1")],
+          ["text", s.head?.querySelector("p")],
+          [s.type === "end" ? "title" : "name", s.name_],
+          ["badge", s.badge_],
+          ["text", s.text_],
+          ["button", s.button_?.firstElementChild],
+          ...(s.rows_ || []).map((e, i) => [`lines[${i}]`, e]),
+          ["lines", s.type === "hook" && s.effect === "typed" ? $("#hook") : null],
+          ...(s.rows || []).map((e, i) => [`items[${i}]`, e.lastElementChild]),
+          ["quote", s.parts?.[1]],
+          ["author", s.parts?.[2]],
+          ["before.text", s.panels?.[0].lastElementChild],
+          ["after.text", s.panels?.[1].lastElementChild],
+          ["words", s.type === "words" ? $("#word").firstElementChild : null],
+          ["voice.text", $("#caption").offsetParent ? $("#caption").firstElementChild : null],
+        ];
+        return parts
+          .filter(([, e]) => e && e.textContent.trim())
+          .map(([field, e]) => {
+            const r = document.createRange();
+            r.selectNodeContents(e);
+            const b = r.getBoundingClientRect();
+            let seen = 1;
+            for (let x = e; x && x !== document.body; x = x.parentElement) {
+              seen *= Number(getComputedStyle(x).opacity);
+            }
+            const letter = e.querySelector(".ch, .w") || e;
+            // The scale of the frame of the scenes without a device counts in the size.
+            const zoom = e.offsetWidth ? e.getBoundingClientRect().width / e.offsetWidth : 1;
+            return {
+              path: `${at}.${field}`,
+              scene: s.index,
+              text: e.textContent.replace(/\s+/g, " ").trim(),
+              box: [b.left, b.top, b.width, b.height].map(Math.round),
+              size: Math.round(parseFloat(getComputedStyle(letter).fontSize) * zoom),
+              colour: getComputedStyle(letter).color,
+              seen: Math.round(seen * 100) / 100,
+            };
+          })
+          .concat(WRITTEN.filter(x => x.scene === s.index));
+      };
+      /** Hides every letter, and only the letters, to see what is behind them. */
+      window.blank = on => {
+        document.querySelector("#blank")?.remove();
+        MUTE = on;
+        if ($("#graphics").offsetParent !== null) overlay.again?.();
+        if (on) {
+          make(
+            `<style id="blank">*,*::before,*::after{color:transparent!important;-webkit-text-fill-color:transparent!important;text-shadow:none!important}</style>`,
+            document.head,
+          );
         }
       };
     </script>

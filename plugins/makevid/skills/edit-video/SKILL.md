@@ -11,7 +11,7 @@ metadata:
 
 The smallest change that does what was asked, and nothing else.
 
-Tools: `get_video`, `edit_video`, `set_style`, `preview`, `render`, `render_status`, `render_cancel`, `open`, `record`, `add_file`, `guide`
+Tools: `get_video`, `at_second`, `brief`, `edit_video`, `set_style`, `history`, `listen`, `song`, `preview`, `inspect`, `render`, `render_status`, `render_cancel`, `open`, `record`, `add_file`, `guide`
 
 ## When to use
 
@@ -19,9 +19,9 @@ There is a makevid project and the user wants it different.
 
 ## Steps
 
-1. `get_video` with the project; without its name, `get_video` alone lists them.
-2. Turn the request into edits: words → `lines`, `title`, `text`, `button`; colours, fonts and logo → `set_style`; pace → `seconds`; order → remove and insert with `scenes[n]+`; tune → `music.seed`; shape → `format`.
-3. `edit_video` once with all of them, `preview`.
+1. If the conversation starts here, ask if the user has new pictures, videos or music for it; `add_file` brings them. `get_video` with the project; without its name, `get_video` alone lists them.
+2. A comment about a second of the video goes to `at_second`. Something new that they want goes in `brief`. Turn the request into edits: words → `lines`, `title`, `text`, `button`; colours, fonts and logo → `set_style`; pace → `seconds`; order → remove and insert with `scenes[n]+`; another tune → `listen`, and the chosen `music` with its `seed`; shape → `format`. "It was better before" → `history` with `go: "undo"`.
+3. `edit_video` once with all of them. Its answer says what changed: nothing else should be there. Then `preview`.
 4. Record again only if the screens themselves must change, under the same name.
 5. If a render is going on, `render_cancel` first. Then `render`.
 6. Say what changed, and only that.
@@ -36,7 +36,7 @@ There is a makevid project and the user wants it different.
 
 - A program is missing: makevid asks for it. Pass the question on, and call `setup` with `user_agreed` only after a yes.
 - A tool answers with an error: it says what to do. Correct that one thing; do not start again.
-- `video.previous.json`, in the project's folder, is the version before the last save.
+- `history` has the versions before this one, and `go: "undo"` brings them back.
 - A video made with another program can only enter as a `clip`, with `add_file`.
 
 ## Before delivering

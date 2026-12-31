@@ -337,6 +337,8 @@ async function doctor(o) {
   Object.assign(report, {
     ffmpeg: programs.ffmpeg,
     browser: programs.browser,
+    browserPath: programs.browserPath,
+    browserTried: programs.browserTried,
     optional: programs.optional,
   });
   for (const n of ["ffmpeg", "browser"]) {
@@ -344,6 +346,15 @@ async function doctor(o) {
       wrong(
         programs[`${n}Problem`] ?? `${n} is missing. The first video asks to install it`,
         "makevid setup",
+      );
+    }
+  }
+  if (programs.browser && process.env.MAKEVID_CHROMIUM) {
+    const asked = programs.browserTried?.find(x => x.startsWith(process.env.MAKEVID_CHROMIUM));
+    if (asked) {
+      wrong(
+        `MAKEVID_CHROMIUM does not open (${asked}). Meanwhile ${programs.browserPath} is used`,
+        "Correct MAKEVID_CHROMIUM, or remove it",
       );
     }
   }

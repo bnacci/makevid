@@ -84,6 +84,21 @@ class Phone {
       .join("\n");
   }
 
+  /**
+   * The texts on the screen and where they are, without the ones of password fields.
+   * @this {any}
+   * @returns {Promise<{text: string, box: number[]}[]>}
+   */
+  async words() {
+    await this.look();
+    return this.elements
+      .filter(
+        e => !e.secret && !/edittext|textfield|securetext/i.test(e.role) && e.name.length <= 80,
+      )
+      .slice(0, 80)
+      .map(e => ({text: e.name, box: e.box.map(Math.round)}));
+  }
+
   /** Where to tap: at x and y, or in the middle of the element with that ref or text. */
   async find(a) {
     if (a.x !== undefined && a.y !== undefined) return {click: [a.x, a.y]};

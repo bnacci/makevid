@@ -10,7 +10,7 @@ Everything someone needs to film and edit the video, decided and written down.
 
 ## Steps
 
-1. Find out what the product does, for whom, and where the video will be posted. Take it from the request, and from pages, files and pictures the user shares. Ask only what is missing and would change the video, in one message.
+1. Before anything else, ask if the user has pictures, videos, music, a logo or other files for the video, unless they already said it. Plan around what they have. Find out what the product does, for whom, and where the video will be posted. Take it from the request, and from pages, files and pictures the user shares. Ask only what is missing and would change the video, in one message.
 2. Write the message in one sentence: what the viewer should know or do afterwards. A scene that does not serve it goes out.
 3. Choose format and length: vertical, 15 to 30 s, for Reels, TikTok, Shorts and Stories; square or vertical, 15 to 30 s, for a feed; horizontal, 30 to 60 s, for YouTube, a site or a pitch.
 4. Propose two or three directions that differ in idea, each with its opening, its movement and its sound, recommend one, and let the user choose. Skip this if they gave the direction or asked you to decide.

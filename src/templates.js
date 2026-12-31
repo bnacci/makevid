@@ -1,6 +1,3 @@
-/** What goes with it (an address, a handle, nothing) is for the user to say. */
-const end = {type: "end", title: "<The last thing to remember>"};
-
 /** By name: when it fits, what it needs, a note for each scene, and the video itself. */
 export const TEMPLATES = {
   launch: {
@@ -13,7 +10,7 @@ export const TEMPLATES = {
       "The second one. Record something that changes on screen",
       "Only if there is a third as good as these",
       "Three words that sum it up",
-      "Closes the idea. An address, a contact or a call to action only if the user wants it",
+      "One way to close. A better one is of this video only: the opening again, now solved. An address or a call to action only if the user wants it",
     ],
     video: {
       format: "vertical",
@@ -43,7 +40,7 @@ export const TEMPLATES = {
           background: "dark",
         },
         {type: "words", words: ["<One.>", "<Two.>", "<Three.>"]},
-        end,
+        {type: "end", layout: "corner", title: "<The last thing to remember>"},
       ],
     },
   },
@@ -55,7 +52,7 @@ export const TEMPLATES = {
       "The same screen in both, with the same data",
       "Only with numbers that the user gave or that you measured",
       "The new one in use",
-      "Closes the idea. An address, a contact or a call to action only if the user wants it",
+      "The new one, whole and still. Nothing else is needed, unless the user wants an address",
     ],
     video: {
       format: "vertical",
@@ -83,7 +80,7 @@ export const TEMPLATES = {
           background: "light",
           result: "success",
         },
-        end,
+        {type: "image", image: "assets/after.png", title: "<How it feels now>"},
       ],
     },
   },
@@ -96,7 +93,7 @@ export const TEMPLATES = {
       "One step per scene. The title is the step",
       "The same words as the buttons on screen",
       "The result, still long enough to be recognised",
-      "Closes the idea. An address, a contact or a call to action only if the user wants it",
+      "The finished thing, still. Where to get help only if the user wants it",
     ],
     video: {
       format: "vertical",
@@ -131,7 +128,7 @@ export const TEMPLATES = {
           background: "light",
           result: "success",
         },
-        end,
+        {type: "screen", recording: "step-3", title: "<Done>", zoom: false, background: "dark"},
       ],
     },
   },
@@ -144,7 +141,7 @@ export const TEMPLATES = {
       "A picture that proves it",
       "What can be asked of them. Only what they really offer",
       "Real words from a client, or remove this scene",
-      "Closes the idea. An address, a contact or a call to action only if the user wants it",
+      "Another picture of the work, with an address or a contact only if the user wants it",
     ],
     video: {
       format: "vertical",
@@ -165,7 +162,7 @@ export const TEMPLATES = {
           role: "<Who they are>",
           background: "dark",
         },
-        end,
+        {type: "image", image: "assets/work-2.jpg", title: "<What to do next>"},
       ],
     },
   },
@@ -177,7 +174,7 @@ export const TEMPLATES = {
       "Exact words, never improved. The strongest sentence is enough",
       "What the person talks about, on screen",
       "Only a number that was really measured, or remove this scene",
-      "Closes the idea. An address, a contact or a call to action only if the user wants it",
+      "Answers the first scene, in the same words",
     ],
     video: {
       format: "vertical",
@@ -204,7 +201,7 @@ export const TEMPLATES = {
           after: {text: "<New number>"},
           background: "dark",
         },
-        end,
+        {type: "end", layout: "fill", logo: false, title: "<The answer to the doubt>"},
       ],
     },
   },
@@ -215,7 +212,7 @@ export const TEMPLATES = {
       "The promise, with the number of tips",
       "All of them, one by one",
       "The best one, in detail or on screen",
-      "Closes the idea. An address, a contact or a call to action only if the user wants it",
+      "A question that people want to answer, or the first sentence again",
     ],
     video: {
       format: "vertical",
@@ -235,7 +232,7 @@ export const TEMPLATES = {
           text: "<Why it works>",
           background: "accent",
         },
-        end,
+        {type: "text", title: "<Which one will you try?>", seconds: 4},
       ],
     },
   },

@@ -11,7 +11,7 @@ metadata:
 
 The app on its own device: phone frame for phones, window for desktop.
 
-Tools: `guide`, `add_file`, `open`, `look`, `act`, `record`, `set_style`, `save_video`, `edit_video`, `preview`, `render`, `render_status`
+Tools: `guide`, `brief`, `add_file`, `open`, `look`, `act`, `record`, `set_style`, `save_video`, `edit_video`, `preview`, `render`, `render_status`
 
 ## When to use
 
@@ -19,7 +19,7 @@ What will be filmed is an Android, iOS, Electron or desktop program. For somethi
 
 ## Steps
 
-1. Call `guide`: its table says how to `open` each kind of program and what each one needs.
+1. Ask first if the user has pictures, videos, music, a logo or anything else for the video, unless they already said it: `add_file` brings what they send, and `brief` keeps the answer in `material`. Then call `guide`: its table says how to `open` each kind of program and what each one needs.
 2. Find the app: package name (Android), bundle id (iOS), executable or folder (Electron), part of the window's title (desktop).
 3. Prepare the device: sample account, notifications off, the right language and theme.
 4. Record 3 to 5 gestures that change the screen. `ref` when `look` lists elements; `x` and `y` when it does not.

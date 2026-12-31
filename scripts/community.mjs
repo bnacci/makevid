@@ -8,7 +8,7 @@ import {fileURLToPath} from "node:url";
 import {crc32} from "node:zlib";
 import spawn from "cross-spawn";
 import * as z from "zod/v4";
-import {BACKDROPS, Video} from "../src/spec.js";
+import {BACKDROPS, FAMILIES, GRAPHICS, Video} from "../src/spec.js";
 
 const root = fileURLToPath(new URL("..", import.meta.url));
 
@@ -122,7 +122,18 @@ export function reference() {
     "mono",
     "$schema",
   ]);
-  const common = ["seconds", "voice", "leave", "sounds", "backdrop", "background", "color"];
+  const common = [
+    "id",
+    "moment",
+    "graphics",
+    "seconds",
+    "voice",
+    "leave",
+    "sounds",
+    "backdrop",
+    "background",
+    "color",
+  ];
   /** @type {any} */
   const schema = z.toJSONSchema(Video, {io: "input"});
   const kind = p => {
@@ -140,12 +151,15 @@ export function reference() {
         )
         .join(", ")}`;
     }
+    if (p.prefixItems) return p.prefixItems.map(kind).join(" and ");
     if (p.type === "array") return `list of ${p.minItems ?? 0} to ${p.maxItems}: ${kind(p.items)}`;
     if (p.type === "string") {
       return p.pattern?.includes("animations")
         ? BACKDROPS.join(", ")
         : p.pattern
-          ? "colour"
+          ? p.pattern.includes("hsl")
+            ? "colour"
+            : "letters and digits, without spaces"
           : p.maxLength
             ? `text, up to ${p.maxLength} characters`
             : "file in the project";
@@ -189,9 +203,20 @@ ${table(music)}
 
 ## scenes
 
-A list of ${scenes.minItems} to ${scenes.maxItems}. Each one has a \`type\`, and can have these (\`words\`, only the first four):
+A list of ${scenes.minItems} to ${scenes.maxItems}. Each one has a \`type\`, and can have these (\`words\`, only the first seven):
 
 ${table({properties: Object.fromEntries(common.map(k => [k, scenes.items.oneOf[0].properties[k]]))})}
+
+### graphics
+
+Motion graphics over the scene, or alone in a \`graphic\`. What each \`kind\` cannot do without is in brackets. Their numbers, names and comments are true, and come from the user.
+
+${Object.entries(FAMILIES)
+  .map(
+    ([family, kinds]) =>
+      `- ${family}: ${kinds.map(k => `\`${k}\`${GRAPHICS[k].length ? ` (${GRAPHICS[k].join(", ")})` : ""}`).join(", ")}`,
+  )
+  .join("\n")}
 
 ${scenes.items.oneOf
   .filter(s => s.properties.type.const !== "animation")

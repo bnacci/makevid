@@ -11,7 +11,7 @@ metadata:
 
 An honest opinion, scene by scene, with the correction for each problem.
 
-Tools: `guide`, `get_video`, `preview`, `edit_video`, `add_file`
+Tools: `guide`, `get_video`, `brief`, `inspect`, `preview`, `edit_video`, `add_file`
 
 ## When to use
 
@@ -20,7 +20,7 @@ The user wants an opinion on a makevid video, or to know if it can be posted.
 ## Steps
 
 1. `guide` with topic `review`: it has the order and the criteria.
-2. `get_video` for the script; `preview` without times for every scene.
+2. `get_video` for the script; `inspect` for what can be measured; `preview` without times for every scene.
 3. `preview` with one to three times where something is in doubt.
 4. Answer with what works, then the problems by importance: scene, reason, suggested edit.
 5. Apply them with `edit_video` only if the user agrees or had asked for it.

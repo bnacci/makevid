@@ -8,16 +8,27 @@ import {
   statSync,
   writeFileSync,
 } from "node:fs";
+import {execFileSync} from "node:child_process";
 import {homedir} from "node:os";
 import {basename, extname, join, resolve} from "node:path";
 import {download} from "./deps.js";
 
 /** The only files that can be added to a project. */
-const KINDS =
-  /^\.(svg|png|jpe?g|webp|gif|mp4|mov|mkv|webm|avi|mp3|wav|m4a|aac|ogg|flac|woff2?|ttf|otf)$/i;
+export const KINDS =
+  /^\.(svg|png|jpe?g|hei[cf]|webp|gif|mp4|m4v|mov|mkv|webm|avi|mp3|wav|m4a|aac|ogg|flac|woff2?|ttf|otf)$/i;
 
 /** Whether a file name is that of a font. */
 export const isFont = file => /\.(woff2?|ttf|otf)$/i.test(file);
+
+/**
+ * The file that a user means, with ~ for their folder.
+ * @param {string} from
+ */
+export function localPath(from) {
+  const path = resolve(from.replace(/^~(?=[\\/])/, homedir()));
+  if (!existsSync(path) || !statSync(path).isFile()) throw new Error(`${path} does not exist`);
+  return path;
+}
 
 /**
  * Copies a file, from this computer or an address, into the project's assets.
@@ -43,12 +54,26 @@ export async function bring(dir, from, name) {
     mkdirSync(folder, {recursive: true});
     writeFileSync(to, data);
   } else {
-    const path = resolve(from.replace(/^~(?=[\\/])/, homedir()));
-    if (!existsSync(path) || !statSync(path).isFile()) throw new Error(`${path} does not exist`);
+    const path = localPath(from);
     mkdirSync(folder, {recursive: true});
+    if (/\.hei[cf]$/i.test(file)) return photo(path, folder, file);
     if (path !== to) copyFileSync(path, to);
   }
   return `assets/${file}`;
+}
+
+/** An iPhone photo as a JPEG. Only macOS can open them without another program. */
+function photo(path, folder, file) {
+  if (process.platform !== "darwin") {
+    throw new Error(
+      `${basename(path)} is an iPhone photo (HEIC), which only a Mac converts by itself. Ask the user for a JPEG: sent by e-mail or exported, it becomes one`,
+    );
+  }
+  const jpeg = file.replace(/\.hei[cf]$/i, ".jpg");
+  execFileSync("sips", ["-s", "format", "jpeg", path, "--out", join(folder, jpeg)], {
+    stdio: "ignore",
+  });
+  return `assets/${jpeg}`;
 }
 
 /** The name of a font family as part of a file name. */

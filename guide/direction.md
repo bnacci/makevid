@@ -44,7 +44,15 @@ Then say which one you would follow, and why, and ask: one of these, a mixture, 
 - Do not ask about each detail. Directions before recording, sound with the preview, and changes after. Those are the moments to stop.
 - If they said "you choose" or cannot answer, follow the one you recommended, and say so in one line.
 
+**Show them, if words are not enough.** Once there are screens or pictures, `compare_versions` draws two to four versions on one image, a row each: write a short `video` for each idea, or `edits` over the one that exists. They must open differently, move differently and have another order. The same script in three colours is one version. Nothing is saved until the user chooses.
+
 The chosen one goes in `direction`, in `save_video`. When in doubt later, it decides.
+
+## A video that they like
+
+"Something like this one" says more than ten adjectives. With the file, `reference` measures it: how long the shots are, how they change, how much moves, the colours, the tempo. Look at its frames too. Then say in two lines what you take (the pace, the light, the energy) and what you do not (its images, its words, its music, its jokes, its brand), and ask what they like in it: it may be the voice, and not the cuts.
+
+From a page of YouTube, Instagram or TikTok, ask for a file that they may use; do not download it. A page that they only want to describe is enough with words.
 
 ## Choose what to show
 
@@ -55,7 +63,7 @@ The chosen one goes in `direction`, in `save_video`. When in doubt later, it dec
 ## Frame and camera
 
 - One subject per scene. If the title says "Search", the camera ends on the results, not on the page.
-- The automatic camera goes to where the action was. Leave it alone unless `preview` shows it wrong; then `focus` first.
+- The automatic camera goes to where the action was. Leave it alone unless `preview` shows it wrong; then `focus` first, with the words it should get close to: `"focus": "Total"`. `record` and `get_video` say which words the last screen has.
 - Movement needs a reason: to follow a click or to make something legible. If most scenes already move in, let one or two rest with `zoom: false`.
 
 ## Words
@@ -67,12 +75,13 @@ The chosen one goes in `direction`, in `save_video`. When in doubt later, it dec
 ## Rhythm
 
 - Cuts already fall on the beat. Vary the lengths: short proof, short proof, then the one that matters a little longer.
+- Decide where the turning point is, and give that scene `moment: "reveal"`: the music opens up on it. Topic `sound`.
 - Movement and sound are chosen for the direction: topics `motion` and `sound`.
 
 ## Beginning and end
 
 - The first frame must say something with the sound off, and be of this subject and no other.
-- The end holds still long enough to be understood. If the user wants an address or a call to action, only one, readable twice. If not, it closes the idea: guide, "The end".
+- The end holds still long enough to be understood. If the user wants an address or a call to action, only one, readable twice. If not, it closes the idea: guide, "The end". Say in each direction how it ends, as concretely as how it opens: "it ends with the logo" is not an idea.
 
 ## Signs of a template
 

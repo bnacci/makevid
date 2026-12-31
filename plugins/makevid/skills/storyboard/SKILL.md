@@ -11,7 +11,7 @@ metadata:
 
 The video on paper, cheap to change.
 
-Tools: `guide`, `open`, `look`, `act`, `brand`, `save_video`, `preview`
+Tools: `guide`, `brief`, `add_file`, `open`, `look`, `act`, `brand`, `save_video`, `preview`
 
 ## When to use
 
@@ -19,7 +19,7 @@ The user wants to discuss or approve the plan before recording, or only wants th
 
 ## Steps
 
-1. Call `guide`, and `guide` with topic `direction`.
+1. Ask first if the user has pictures, videos, music, a logo or anything else for the video, unless they already said it: `add_file` brings what they send, and `brief` keeps the answer in `material`. Then call `guide`, and `guide` with topic `direction`.
 2. `open` the product and use it, without recording. Plan only what you saw working.
 3. Write goal, audience, place and total length in one line each.
 4. A table with one row per scene: number, type, seconds, what is on screen and the action to record, title and support line, where the camera ends, background.

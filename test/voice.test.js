@@ -1,13 +1,13 @@
 // Narration files, captions, before and after, and templates.
 import assert from "node:assert/strict";
-import {mkdirSync, mkdtempSync, rmSync, writeFileSync} from "node:fs";
+import {mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync} from "node:fs";
 import {tmpdir} from "node:os";
 import {join} from "node:path";
 import {after, test} from "node:test";
 import {align, fromSubtitles, group, subtitles, words} from "../src/captions.js";
 import {synthesize, writeWav} from "../src/music.js";
-import {plan, soundtrack} from "../src/render.js";
-import {Video} from "../src/spec.js";
+import {deliver, plan, soundtrack} from "../src/render.js";
+import {STYLES, Video} from "../src/spec.js";
 import {catalogue, TEMPLATES} from "../src/templates.js";
 import {build} from "../src/timeline.js";
 import {listen} from "../src/voice.js";
@@ -255,23 +255,59 @@ test("templates are valid and ask to be filled in", () => {
   }
 });
 
+test("the kit has the words of the voice, and they are not on screen", async () => {
+  const dir = join(home, "kit");
+  mkdirSync(dir);
+  hum(join(dir, "one.wav"), 2, [
+    [0.2, 0.8],
+    [1.1, 1.8],
+  ]);
+  writeFileSync(
+    join(dir, "video.json"),
+    JSON.stringify({
+      format: "square",
+      fps: 24,
+      scenes: [
+        {type: "text", title: "a", seconds: 1},
+        {type: "text", title: "b", voice: {file: "one.wav", text: "Hot bread. At eight."}},
+      ],
+    }),
+  );
+  const {files, timeline} = await deliver(dir);
+  assert.ok(files.some(f => f.endsWith("kit.srt")));
+  const [first, ...rest] = subtitles(readFileSync(join(dir, "out/kit.srt"), "utf8"));
+  assert.match([first, ...rest].map(c => c.text).join(" "), /^Hot bread\. At eight\.$/);
+  // On the clock of the video: the first scene lasts one second.
+  near(first.from, 1.2, 0.1);
+  assert.equal(timeline.scenes[1].captions, undefined);
+});
+
 test("each style has its own sound, and energy fills it", () => {
-  const drums = (style, energy) => {
+  const drums = (style, energy, seed = 2) => {
     const t = build(
       Video.parse({music: {style}, scenes: [{type: "text", title: "x", seconds: 8}]}),
     );
-    const [l] = synthesize(t, {style, energy, seed: 2});
-    let high = 0;
-    let all = 0;
-    for (let i = 1; i < l.length; i++) {
-      high += (l[i] - l[i - 1]) ** 2;
-      all += l[i] ** 2;
+    const [l] = synthesize(t, {style, energy, seed});
+    assert.ok(l.some(y => y) && l.every(y => Number.isFinite(y)), style);
+    if (style !== "cinematic") {
+      let high = 0;
+      let all = 0;
+      for (let i = 1; i < l.length; i++) {
+        high += (l[i] - l[i - 1]) ** 2;
+        all += l[i] ** 2;
+      }
+      return high / all;
     }
-    assert.ok(all > 0 && Number.isFinite(high), style);
-    return high / all;
+    // Its drums are deep: what says that more happens is how often it gets louder at once.
+    const parts = Array.from({length: Math.floor(l.length / 960)}, (_, i) =>
+      Math.sqrt(l.subarray(i * 960, i * 960 + 960).reduce((n, y) => n + y * y, 0) / 960),
+    );
+    return parts.reduce((n, y, i) => n + Math.max(0, y - (parts[i - 1] ?? 0)), 0);
   };
-  for (const style of ["drive", "bright", "calm", "lofi", "piano"]) {
-    assert.ok(drums(style, 1) > drums(style, 0) * 1.1, style);
+  for (const style of Object.keys(STYLES)) {
+    // Each seed has another band: what holds is the style, and not one of its pieces.
+    const all = energy => [2, 3, 4].reduce((n, seed) => n + drums(style, energy, seed), 0);
+    assert.ok(all(1) > all(0) * 1.1, style);
   }
   assert.equal(drums("drive"), drums("drive", 0.6));
 });
