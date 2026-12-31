@@ -1,5 +1,118 @@
 [
   {
+    "version": "0.3.1",
+    "date": null,
+    "groups": [
+      {
+        "title": "Start",
+        "pages": [
+          {
+            "slug": "getting-started",
+            "title": "Getting started"
+          },
+          {
+            "slug": "making-videos",
+            "title": "Making videos"
+          },
+          {
+            "slug": "video-json",
+            "title": "video.json reference"
+          },
+          {
+            "slug": "installation",
+            "title": "Installation"
+          },
+          {
+            "slug": "skills",
+            "title": "Skills"
+          },
+          {
+            "slug": "cli",
+            "title": "Commands"
+          },
+          {
+            "slug": "troubleshooting",
+            "title": "Troubleshooting"
+          },
+          {
+            "slug": "privacy",
+            "title": "Privacy and security"
+          }
+        ]
+      },
+      {
+        "title": "Your agent",
+        "pages": [
+          {
+            "slug": "claude-code",
+            "title": "Claude Code"
+          },
+          {
+            "slug": "claude-desktop",
+            "title": "Claude Desktop"
+          },
+          {
+            "slug": "codex",
+            "title": "Codex"
+          },
+          {
+            "slug": "cursor",
+            "title": "Cursor"
+          },
+          {
+            "slug": "gemini-cli",
+            "title": "Gemini CLI"
+          },
+          {
+            "slug": "vscode",
+            "title": "VS Code with GitHub Copilot"
+          },
+          {
+            "slug": "windsurf",
+            "title": "Windsurf (Devin Desktop)"
+          },
+          {
+            "slug": "cline",
+            "title": "Cline"
+          },
+          {
+            "slug": "opencode",
+            "title": "OpenCode"
+          },
+          {
+            "slug": "mcp",
+            "title": "Any MCP client"
+          }
+        ]
+      },
+      {
+        "title": "The project",
+        "pages": [
+          {
+            "slug": "development",
+            "title": "Development"
+          },
+          {
+            "slug": "plugin-development",
+            "title": "Plugins"
+          },
+          {
+            "slug": "publishing",
+            "title": "Publishing"
+          },
+          {
+            "slug": "claude-directory",
+            "title": "Claude's directory"
+          },
+          {
+            "slug": "directories",
+            "title": "Other directories"
+          }
+        ]
+      }
+    ]
+  },
+  {
     "version": "0.3.0",
     "date": null,
     "groups": [

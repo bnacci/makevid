@@ -1,6 +1,6 @@
 {
   "name": "makevid",
-  "version": "0.3.0",
+  "version": "0.3.1",
   "description": "Give your AI agent a video studio",
   "mcpServers": {
     "makevid": {

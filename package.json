@@ -1,6 +1,6 @@
 {
   "name": "@triooo/makevid",
-  "version": "0.3.0",
+  "version": "0.3.1",
   "mcpName": "io.github.bnacci/makevid",
   "description": "Give your AI agent a video studio: it opens your website or app, records it, animates it and renders an MP4 with original music. MCP server, plugins and skills.",
   "keywords": [

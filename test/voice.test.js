@@ -311,3 +311,16 @@ test("each style has its own sound, and energy fills it", () => {
   }
   assert.equal(drums("drive"), drums("drive", 0.6));
 });
+
+test("what is left of a template is said, and code is not taken for it", () => {
+  const found = scene =>
+    build(Video.parse({scenes: [scene]})).problems.filter(p => p.code === "placeholder").length;
+  for (const title of ["<Product>", "Meet <version>", "<Nome do produto>", "<What it does> now"]) {
+    assert.equal(found({type: "text", title}), 1, title);
+  }
+  for (const title of ["The <picture> tag", '<img src="a.svg">', "</b>", "<br />", "1 < 2 > 0"]) {
+    assert.equal(found({type: "text", title}), 0, title);
+  }
+  const items = ["<picture>", '  <img src="./banner.svg">', "Array<User name>"];
+  assert.equal(found({type: "graphic", graphics: [{kind: "code", items}]}), 0);
+});

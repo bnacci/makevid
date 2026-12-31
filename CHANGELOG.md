@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.3.1
+
+- Code on screen, such as `<picture>`, is no longer taken for a part of a template that was left to fill in. The video was right, but `check` warned about it and the score of `inspect` went down.
+
 ## 0.3.0
 
 The agent measures what it delivers, changes only what you ask for, and no two videos sound the same.

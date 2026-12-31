@@ -4,6 +4,7 @@
 
 import {align, fromSubtitles, group, words} from "./captions.js";
 import {GRAPHICS, hex, STYLES} from "./spec.js";
+import {TEMPLATES} from "./templates.js";
 
 /**
  * Where things go in each format, in pixels. The stage stacks a title and what goes under it, and
@@ -328,6 +329,19 @@ export const texts = (value, path) =>
 /** The second at which each character of a typed hook appears. */
 const typedAt = (scene, chars) =>
   Array.from({length: chars}, (_, i) => scene.a + (scene.typing * (i + 1)) / chars);
+
+/** What the templates ask to fill in, such as <Product>. */
+const BLANKS = new Set(JSON.stringify(TEMPLATES).match(/<[^<>]+>/g));
+
+/**
+ * Whether a text still has a part to fill in: one of the templates, or some words between < and >,
+ * in any language. A tag of HTML, such as <picture> or <img src="…">, is something to show.
+ * @param {string} text
+ */
+const unfilled = text =>
+  (text.match(/<[^<>]+>/g) ?? []).some(
+    part => BLANKS.has(part) || (/\s/.test(part.slice(1, -1).trim()) && !/[=/]/.test(part)),
+  );
 
 /**
  * The timeline of a video. It is pure: the files were read before, and what is wrong with the
@@ -938,7 +952,10 @@ export function build(video, recordings = {}, clips = {}, voices = {}) {
   }
   // What is left of a template: <Name of the product>.
   for (const [path, text] of texts(video.scenes, "scenes")) {
-    if (/<[^<>]+>/.test(text)) {
+    const [, scene, graphic] = path.match(/^scenes\[(\d+)\]\.graphics\[(\d+)\]/) ?? [];
+    // Code is shown as it is.
+    if (graphic && video.scenes[scene].graphics[graphic].kind === "code") continue;
+    if (unfilled(text)) {
       warn("placeholder", path, `${path}: "${text}" still has a part of the template to fill in`, {
         suggestion: "Write what is true of this product",
       });
