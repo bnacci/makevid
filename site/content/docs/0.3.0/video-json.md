@@ -113,6 +113,7 @@ The real interface in a 3D frame, with moving camera and pointer
 | `clip` | string | Or a video file (a phone's or desktop's own screen recording) |
 | `from` | number | clip: second to start at |
 | `speed` | number, 0.25 to 8 | clip: playback speed |
+| `sketch` | string | Or, before filming, what will be seen: a drawing with these words takes its place in previews and drafts. The final video refuses it |
 | `device` | `window`, `phone` | Frame. Default: from the recording |
 | `result` | `success`, `error` | Sound when the last state appears |
 | `focus` | list of values or string | What the camera ends on: words that are on the screen of the recording, such as "Export", or [x, y, width, height] in its units |
