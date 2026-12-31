@@ -229,6 +229,60 @@ const sounds = z
   .optional()
   .describe("Sound effects where something happens. See the guide, topic sound");
 
+/** The motion graphics, drawn by engine/graphics.js, with what each one cannot do without. */
+export const GRAPHICS = {
+  like: [],
+  subscribe: [],
+  follow: ["title"],
+  social: [],
+  reactions: [],
+  counter: ["value"],
+  comment: ["title", "text"],
+  notification: ["title"],
+  rating: ["value"],
+  progress: ["value"],
+  bars: ["data"],
+  countdown: [],
+  name: ["title"],
+  callout: ["text", "to"],
+  sticker: ["text"],
+  swipe: [],
+};
+const graphics = z
+  .array(
+    z.strictObject({
+      kind: z.enum(Object.keys(GRAPHICS)),
+      at: z.number().min(0).optional().describe("Second in the scene. Default 0.3"),
+      for: z.number().min(0.5).optional().describe("Seconds. Default: until the scene ends"),
+      title: z.string().min(1).max(40).optional(),
+      text: z.string().min(1).max(120).optional(),
+      done: z.string().max(30).optional().describe("subscribe, follow: the button once pressed"),
+      value: z.number().optional().describe("A true number, or one that the user gave"),
+      from: z.number().optional().describe("Where a number starts"),
+      data: z
+        .array(z.strictObject({label: z.string().max(16), value: z.number().min(0)}))
+        .min(2)
+        .max(6)
+        .optional()
+        .describe("bars"),
+      icon: z.enum(["heart", "thumb", "star", "comment", "share", "save", "bell"]).optional(),
+      image: file.optional().describe("follow, comment, notification: the picture"),
+      color: color.describe("Default: the accent"),
+      position: z
+        .enum(["center", "top", "bottom", "top-left", "top-right", "bottom-left", "bottom-right"])
+        .optional(),
+      size: z.number().min(0.4).max(2).optional().describe("Default 1"),
+      to: z
+        .tuple([z.number().min(0).max(1), z.number().min(0).max(1)])
+        .optional()
+        .describe("callout: the point, as a part of the width and of the height"),
+    }),
+  )
+  .min(1)
+  .max(5)
+  .optional()
+  .describe("Motion graphics over the scene: guide, topic motion");
+
 /** The name of a scene, for edits: scenes[pricing].title. */
 const id = z
   .string()
@@ -254,6 +308,7 @@ const scene = z.discriminatedUnion("type", [
       type: z.literal("hook"),
       id,
       moment,
+      graphics,
       effect: z
         .enum([...MOTIONS, "typed"])
         .optional()
@@ -291,6 +346,7 @@ const scene = z.discriminatedUnion("type", [
       type: z.literal("logo"),
       id,
       moment,
+      graphics,
       seconds,
       voice,
       backdrop,
@@ -310,6 +366,7 @@ const scene = z.discriminatedUnion("type", [
       type: z.literal("screen"),
       id,
       moment,
+      graphics,
       seconds,
       voice,
       backdrop,
@@ -369,6 +426,7 @@ const scene = z.discriminatedUnion("type", [
       type: z.literal("image"),
       id,
       moment,
+      graphics,
       seconds,
       voice,
       backdrop,
@@ -389,6 +447,7 @@ const scene = z.discriminatedUnion("type", [
       type: z.literal("text"),
       id,
       moment,
+      graphics,
       seconds,
       voice,
       backdrop,
@@ -408,6 +467,7 @@ const scene = z.discriminatedUnion("type", [
       type: z.literal("words"),
       id,
       moment,
+      graphics,
       seconds,
       voice,
       backdrop,
@@ -427,6 +487,7 @@ const scene = z.discriminatedUnion("type", [
       type: z.literal("animation"),
       id,
       moment,
+      graphics,
       seconds,
       voice,
       backdrop,
@@ -454,9 +515,32 @@ const scene = z.discriminatedUnion("type", [
     .describe("An animation that you wrote for this video. See the guide, topic motion"),
   z
     .strictObject({
+      type: z.literal("graphic"),
+      id,
+      moment,
+      graphics: graphics.unwrap(),
+      seconds,
+      voice,
+      backdrop,
+      position,
+      leave,
+      sounds,
+      motion,
+      emphasis,
+      background,
+      color,
+      title: z.string().max(40).optional(),
+      text: z.string().max(90).optional(),
+    })
+    .describe(
+      "Motion graphics alone, large and one under the other: a counter, a subscribe button",
+    ),
+  z
+    .strictObject({
       type: z.literal("compare"),
       id,
       moment,
+      graphics,
       seconds,
       voice,
       backdrop,
@@ -480,6 +564,7 @@ const scene = z.discriminatedUnion("type", [
       type: z.literal("list"),
       id,
       moment,
+      graphics,
       seconds,
       voice,
       backdrop,
@@ -507,6 +592,7 @@ const scene = z.discriminatedUnion("type", [
       type: z.literal("quote"),
       id,
       moment,
+      graphics,
       seconds,
       voice,
       backdrop,
@@ -532,6 +618,7 @@ const scene = z.discriminatedUnion("type", [
       type: z.literal("end"),
       id,
       moment,
+      graphics,
       seconds,
       voice,
       backdrop,
@@ -694,6 +781,27 @@ export const Music = z.strictObject({
   file: file
     .optional()
     .describe("An audio file to use instead. The user must have the right to it"),
+  from: z
+    .number()
+    .min(0)
+    .optional()
+    .describe("file: second of the song at which the video starts. It wins over sync"),
+  sync: z
+    .boolean()
+    .optional()
+    .describe(
+      "file: true starts the song where its beats fall on the cuts, and where it opens up on the reveal. Needs bpm to be the song's: the song tool sets both",
+    ),
+  credit: z
+    .strictObject({
+      title: z.string().max(120),
+      author: z.string().max(120),
+      page: z.string().max(400),
+      license: z.string().max(40),
+      licenseUrl: z.string().max(200),
+    })
+    .optional()
+    .describe("Whose song it is, written by the song tool. Do not change it"),
   effects: z
     .boolean()
     .optional()
@@ -792,6 +900,32 @@ export const Video = z.strictObject({
     }),
 });
 
+/**
+ * The same, as the tools announce it: the graphics are only named, and the guide has their fields.
+ * With all of them in every kind of scene, each agent would load them thirteen times. `Video` is
+ * what validates.
+ */
+export const VideoInput = Video.extend({
+  scenes: z
+    .array(
+      z.discriminatedUnion(
+        "type",
+        /** @type {any} */ (
+          scene.options.map(o => {
+            const short = z
+              .array(z.looseObject({kind: z.enum(Object.keys(GRAPHICS))}))
+              .describe("Motion graphics. Fields of each kind: guide, topic motion");
+            return o
+              .extend({graphics: o.shape.type.value === "graphic" ? short : short.optional()})
+              .describe(o.description ?? "");
+          })
+        ),
+      ),
+    )
+    .min(1)
+    .max(30),
+});
+
 /** The folder with every project: ~/makevid, or MAKEVID_HOME. */
 export const home = () => resolve(process.env.MAKEVID_HOME || join(homedir(), "makevid"));
 
@@ -880,10 +1014,12 @@ export function issues(error, data) {
             ? Music.shape
             : first === "scenes" && deeper === undefined
               ? types[at?.type]?.shape
-              : i.path.length === 3
-                ? (types[data.scenes[i.path[1]]?.type]?.shape[deeper]?.unwrap?.().shape ??
-                  (["before", "after"].includes(deeper) ? side.shape : undefined))
-                : undefined;
+              : deeper === "graphics" && i.path.length === 4
+                ? graphics.unwrap().element.shape
+                : i.path.length === 3
+                  ? (types[data.scenes[i.path[1]]?.type]?.shape[deeper]?.unwrap?.().shape ??
+                    (["before", "after"].includes(deeper) ? side.shape : undefined))
+                  : undefined;
       const allowed = Object.keys(shape ?? {}).filter(k => k !== "$schema");
       return i.keys.map(key => {
         const from = path ? `${path}.${key}` : key;

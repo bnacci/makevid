@@ -29,6 +29,7 @@ If they said "you choose", choose, and say what you chose.
 
 - `energy`, from 0 to 1, is how much happens. `mode` is `major`, open and happy, or `minor`, serious and tense: it changes the feeling more than anything else. `bpm` is how fast, and also how fast the cuts can be.
 - **Every project has a tune of its own**, without asking for it: key, chords, rhythm and melody come from its name. Leave `seed` out. A `seed` is for changing the tune, or for keeping the one the user chose by ear. Never copy one from an example or from another video.
+- **A real song, free to use**: `song` with `search` finds some, from labels and artists that give them, and `use` puts the chosen one in the video, cut on its own beats and opening up on the reveal. See below.
 - A song of the user goes in `music.file`, only if they have the right to it. Set `bpm` to the song's, so that the cuts fall on it. The apps' own libraries of songs are added there, when posting: in that case, suggest `style: "none"`.
 
 ## The climax
@@ -42,6 +43,21 @@ Say which scene is the turning point, and the music follows it: `moment` in a sc
 | `quiet` | Steps back: a sentence that matters, a photo, a doubt |
 
 One `reveal` in the whole video, in the scene with the product, the result or the answer; usually in the second half, never in the first two seconds. Without it, the music is even from beginning to end, which suits a tutorial and leaves a launch flat. Calm subjects can have one too: in `piano` or `ambient` it is a door that opens, not an explosion.
+
+## Real songs
+
+`song` searches the Internet Archive's netlabels, ccMixter and Openverse, and only shows public domain, CC0 and CC BY: licenses that allow a video, also one that sells. Offer it when the user wants a real song, a voice that sings, real instruments or a genre that makevid does not make. For the rest, `listen` is faster, needs no network and no credit, and nobody else has that tune.
+
+1. `song` with `search`: one or two words in English, a genre or a mood. With `bpm`, only near that tempo; with `credit: false`, only those that do not ask to be credited. From a terminal, `makevid song <project> funk`.
+2. You cannot hear them. Choose three or four by genre, tempo and length, and give the user the page of each one, to listen. Say which ask for credit.
+3. After they choose, `song` with `use`. It sets `bpm`, `music.file`, `music.sync` and `music.credit`. Look at the new lengths with `preview`: the cuts are on the beats of the song now. The tempo is worked out from the sound and can be wrong in broken rhythms: if the user says that the cuts are off, call `use` again with the right `bpm`.
+4. ccMixter gives its files to people and not to programs: the user downloads it on its page, and you call `use` again with `from`.
+
+What to tell the user, in one line each: a CC BY song has to be credited where the video is published (`render` with `kit` writes it in the text), and platforms sometimes claim free songs too, which is answered with the page and the license.
+
+**Free is what the uploader said.** Leave out what looks like somebody else's: a famous title or artist, a cover, a film, a speech. "Royalty free" and "no copyright" on a video site are not licenses: do not download from there. A song the user names, such as a hit, is not in these libraries: they add it in the app when posting, with `music.style: "none"` here.
+
+`song` with `kind: "sound"` finds effects that need no credit, for `file` in `sounds`.
 
 ## Effects
 

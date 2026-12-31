@@ -3,7 +3,7 @@
 // draws it and the music only plays it. No browser and no files here, so it is fast to test.
 
 import {align, fromSubtitles, group, words} from "./captions.js";
-import {hex, STYLES} from "./spec.js";
+import {GRAPHICS, hex, STYLES} from "./spec.js";
 
 /**
  * Where things go in each format, in pixels. The stage stacks a title and what goes under it, and
@@ -93,6 +93,9 @@ export const TAIL = 0.35; // silence around a voice
 
 /** Characters a second that are still read at ease. */
 const READ = 16;
+
+/** Seconds after which a graphic is pressed. engine/graphics.js draws it then. */
+const PRESSED = {like: 0.45, subscribe: 1, follow: 1.1};
 
 /** Border and padding around the picture of a window, in pixels. */
 const FRAME = 16; // border and padding around the picture
@@ -446,6 +449,7 @@ export function build(video, recordings = {}, clips = {}, voices = {}) {
     } else if (s.type === "quote") natural = 1.4 + s.quote.length / READ;
     else if (s.type === "end") natural = s.button ? 4.5 : 3.5;
     else if (s.type === "text") natural = 2 + (s.text ? 1 : 0);
+    else if (s.type === "graphic") natural = 3.5;
     // 2. The voice: when it sounds, and when each word is said.
     const heard = voices[index];
     const first = heard?.segments[0][0];
@@ -633,6 +637,41 @@ export function build(video, recordings = {}, clips = {}, voices = {}) {
           {suggestion: "Copy the words from there", edits: [{path: `${at}.emphasis`}]},
         );
       }
+    }
+    // Motion graphics: when each one is there, and whether it has what it shows.
+    if (s.graphics) {
+      s.graphics = s.graphics.map((g, i) => {
+        const lacks = GRAPHICS[g.kind].filter(k => g[k] === undefined);
+        if (lacks.length) {
+          throw new Error(`${where}: graphics[${i}] (${g.kind}) needs ${lacks.join(" and ")}`);
+        }
+        const from = g.at ?? 0.3;
+        // A countdown lasts what it counts.
+        const own = g.kind === "countdown" ? Math.round(g.value ?? 3) * beat : s.length;
+        const long = Math.min(g.for ?? own, s.length - from);
+        if (long < 1) {
+          const value = Math.max(0, round(s.length - 2));
+          warn(
+            "late-graphic",
+            `${at}.graphics[${i}].at`,
+            `${where}: graphics[${i}] (${g.kind}) has ${round(Math.max(0, long))} s, and it is not seen`,
+            value + 1 < s.length && value < from
+              ? {
+                  suggestion: `Start it at ${value} s`,
+                  edits: [{path: `${at}.graphics[${i}].at`, value}],
+                }
+              : {suggestion: "Give the scene more seconds", ...longer(from + 2)},
+          );
+        }
+        if (from < s.length) {
+          const press = PRESSED[g.kind];
+          events.push({at: s.a + from, type: "item"});
+          if (press && long > press) events.push({at: s.a + from + press, type: "tap"});
+        }
+        // The rest of its time goes on after the cut, for the transitions.
+        const stays = from + long >= s.length - 0.01;
+        return {...g, at: from, until: stays ? null : round(from + long)};
+      });
     }
     // 6. The sounds that the script asks for, on the clock of the video.
     for (const [i, x] of (s.sounds ?? []).entries()) {
@@ -957,7 +996,7 @@ export const moments = timeline =>
         ? s.words.map((_, i) => s.a + ((i + 0.6) * s.length) / s.words.length)
         : s.type === "hook"
           ? [s.a + s.length * (s.effect === "typed" ? 0.72 : 0.85)]
-          : s.type === "animation"
+          : ["animation", "graphic"].includes(s.type)
             ? [0.2, 0.55, 0.9].map(k => s.a + s.length * k)
             : s.type === "compare"
               ? [s.a + s.sweep[0] * 0.85, s.a + s.length * 0.92]

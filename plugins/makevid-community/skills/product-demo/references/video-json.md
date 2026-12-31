@@ -45,17 +45,21 @@ The script of a video as makevid reads it. Unknown fields are refused, so use on
 | `energy` | 0 to 1 | How much happens: 0 almost no drums, 1 everything. The default depends on the style, from 0.2 (ambient) to 0.7 (chiptune) |
 | `seed` | whole number | Another number is another tune: key, chords, rhythm and melody. Leave it out: each project gets its own. Set it only to change the tune or to keep the one the user chose |
 | `file` | file in the project | An audio file to use instead. The user must have the right to it |
+| `from` | number | file: second of the song at which the video starts. It wins over sync |
+| `sync` | true or false | file: true starts the song where its beats fall on the cuts, and where it opens up on the reveal. Needs bpm to be the song's: the song tool sets both |
+| `credit` | object: `title` (text, up to 120 characters), `author` (text, up to 120 characters), `page` (text, up to 400 characters), `license` (text, up to 40 characters), `licenseUrl` (text, up to 200 characters) | Whose song it is, written by the song tool. Do not change it |
 | `effects` | true or false | true adds the sound of clicks, keys, results, list items and comparisons. Default false: only the music, and what is in the `sounds` of a scene |
 | `cuts` | whoosh, swish, pop, hit, tick, none | Sound of every change of scene. Default none |
 
 ## scenes
 
-A list of 1 to 30. Each one has a `type`, and can have these (`words`, only the first six):
+A list of 1 to 30. Each one has a `type`, and can have these (`words`, only the first seven):
 
 | Field | Value | What it is |
 | --- | --- | --- |
 | `id` | letters and digits, without spaces | A name of its own, such as pricing. Edits can then say scenes[pricing].title, wherever the scene is |
 | `moment` | quiet, build, reveal | What this scene is in the story, for the music to follow. reveal: the music opens up on its first frame, after holding its breath; for the product, the result or the answer, once in the video. build: it grows until the end of the scene. quiet: it steps back |
+| `graphics` | list of 1 to 5: object: `kind` (like, subscribe, follow, social, reactions, counter, comment, notification, rating, progress, bars, countdown, name, callout, sticker, swipe), `at` (number; second in the scene. Default 0.3), `for` (number; seconds. Default: until the scene ends), `title` (text, up to 40 characters), `text` (text, up to 120 characters), `done` (text, up to 30 characters; subscribe, follow: the button once pressed), `value` (number; a true number, or one that the user gave), `from` (number; where a number starts), `data` (list of 2 to 6: object: `label` (text, up to 16 characters), `value` (number); bars), `icon` (heart, thumb, star, comment, share, save, bell), `image` (file in the project; follow, comment, notification: the picture), `color` (colour; default: the accent), `position` (center, top, bottom, top-left, top-right, bottom-left, bottom-right), `size` (0.4 to 2; default 1), `to` (0 to 1 and 0 to 1; callout: the point, as a part of the width and of the height) | Motion graphics over the scene: guide, topic motion |
 | `seconds` | 0.5 to 60 | Length. Rounded to the beat; left out, it follows the content |
 | `voice` | object: `file` (file in the project; an audio file: a recording of a person, or a synthetic voice the user has the right to use), `text` (text, up to 600 characters; exactly what the file says. Captions, if the user asked for them, come from here), `captions` (file in the project; or an .srt or .vtt of that file, for exact times) | Narration of the scene. The music goes down under it, and without seconds the scene lasts as long as the voice |
 | `leave` | cut, fade, blur, slide, push, whip, zoom, wipe, light, morph, melt, square, circle, bars, curtain, turn | How this scene gives way to the next, instead of theme.transition |
@@ -140,6 +144,18 @@ Quick words, one hit each. Good right before the end.
 | --- | --- | --- |
 | `backgrounds` | list of 1 to 8: colour | Colours the words take turns with |
 | `words` (required) | list of 1 to 8: text, up to 30 characters | One per beat, full screen |
+
+### graphic
+
+Motion graphics alone, large and one under the other: a counter, a subscribe button.
+
+| Field | Value | What it is |
+| --- | --- | --- |
+| `position` | center, top, bottom, left, right | Where the content of this scene goes, instead of the position of the video |
+| `motion` | rise, fade, slide, stamp, wave, mask, flip, scramble, track, drop | How the title of this scene comes in, instead of theme.motion |
+| `emphasis` | object: `text` (text, up to 40 characters; words of the title or of the lines, exactly as they are there), `style` (marker, underline, sketch, circle, color; default marker) | Marks the words that matter, after they come in. One scene in three, at most |
+| `title` | text, up to 40 characters |  |
+| `text` | text, up to 90 characters |  |
 
 ### compare
 

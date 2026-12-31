@@ -15,7 +15,7 @@ For agents that run commands and do not have makevid's MCP tools. With the MCP s
 7. **`makevid check acme --json`.** See below. Repeat until `problems` is empty, or what is left is on purpose.
 8. **`makevid inspect acme`** draws the video and measures it: contrast, size, what is cut, what has no time to be read. It prints a score, each problem with its fix, and a picture with them in red; `--json` has everything. `makevid fix acme` applies the corrections of `check` and `inspect`.
 9. **`makevid preview acme`** draws the important moments on one image, in seconds, without rendering. It prints the path: open the image and look. Is all text readable, whole and not covered? `makevid preview acme 4.5` shows one moment, larger, and `makevid preview acme --scene 2` how a scene moves.
-10. **Sound.** `makevid listen acme lofi:0.4 piano` makes samples of the soundtrack, and without styles three different ones; give the user the paths, with your suggestion, and let them choose.
+10. **Sound.** `makevid listen acme lofi:0.4 piano` makes samples of the soundtrack, and without styles three different ones; give the user the paths, with your suggestion, and let them choose. For a real song that is free to use, `makevid song acme funk` lists some with their pages, and `--use <id>` puts the chosen one in the video.
 11. **`makevid render acme`.** With `--draft`, a small one to see it move; with `--kit`, also a cover, the text of `post` and an `.srt`. `check` said about how long it takes: tell the user first. It prints the path of the MP4. You cannot hear the music, so ask them to listen before posting.
 
 If a program is missing, ask the user before running `makevid setup --yes`: it downloads it.

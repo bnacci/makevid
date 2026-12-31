@@ -287,6 +287,7 @@
       <div id="wipe" class="abs"></div>
       <div id="pointer" class="abs"></div>
       <div id="dot" class="abs"></div>
+      <canvas id="graphics" class="abs"></canvas>
       <div id="caption" class="abs"></div>
     </div>
     <!-- The light of the `light` transition, over both scenes. -->
@@ -937,6 +938,193 @@
         if (own) run(animation(s.file), s.file);
       }
 
+      /** What the buttons say, by language. */
+      const WORDS = {
+        en: ["Subscribe", "Subscribed", "Follow", "Following"],
+        pt: ["Inscrever-se", "Inscrito", "Seguir", "Seguindo"],
+        es: ["Suscribirse", "Suscrito", "Seguir", "Siguiendo"],
+        fr: ["S’abonner", "Abonné", "Suivre", "Suivi"],
+        de: ["Abonnieren", "Abonniert", "Folgen", "Gefolgt"],
+        it: ["Iscriviti", "Iscritto", "Segui", "Segui già"],
+        ja: ["登録する", "登録済み", "フォロー", "フォロー中"],
+      };
+      /** The texts of the graphics of this frame, for window.texts. */
+      let WRITTEN = [];
+      /** Whether the letters are left out, for window.blank. */
+      let MUTE = false;
+      /** Draws the motion graphics of a scene, at its second u. See engine/graphics.js. */
+      function overlay(s, u) {
+        const c = $("#graphics");
+        WRITTEN = [];
+        const now = (s.graphics || []).filter(x => u >= x.at && (!x.until || u < x.until + 0.35));
+        if (!show(c, now.length > 0)) return;
+        if (c.width !== Y.width) {
+          c.width = Y.width;
+          c.height = Y.height;
+        }
+        const g = c.getContext("2d");
+        g.reset();
+        const lang = V.language || "en";
+        const words = WORDS[lang.slice(0, 2).toLowerCase()] || WORDS.en;
+        const bg = s.type === "image" ? "#222222" : s.bg || T.dark;
+        const ink = s.type === "image" ? "#ffffff" : s.ink || T.light;
+        const room = free(s);
+        // On its own scene they are one under the other. Over another, each one has its place.
+        const alone = s.type === "graphic";
+        const all = s.graphics.map(x => {
+          const type = window.GRAPHICS[x.kind];
+          const font = (size, weight) => `${weight} ${size}px Text, "Text fallback", sans-serif`;
+          const wide = (text, size, weight) => {
+            g.font = font(size, weight);
+            g.letterSpacing = `${-0.03 * size}px`;
+            return g.measureText(text).width;
+          };
+          const color = x.color || (apart(T.accent, bg) ? T.accent : ink);
+          const o = {
+            ...x,
+            color,
+            ink,
+            logo: T.logo ? $("#logo") : null,
+            words: {
+              subscribe: words[0],
+              subscribed: words[1],
+              follow: words[2],
+              following: words[3],
+            },
+            on: inkOn,
+            beat: B,
+            ease: {in: inn, out, inOut: io},
+            spring,
+            seg,
+            mix,
+            random: rnd,
+            wide,
+            number: (v, digits = 0) =>
+              new Intl.NumberFormat(lang, {
+                minimumFractionDigits: digits,
+                maximumFractionDigits: digits,
+              }).format(v),
+            /** A text in lines of at most `most` pixels. */
+            lines(text, size, most, weight) {
+              const rows = [];
+              // Languages without spaces break between any two letters.
+              const parts = /[\u3040-\u9fff\u0e00-\u0e7f]/.test(text)
+                ? [...text]
+                : text.split(/(?<= )/);
+              for (const part of parts) {
+                if (rows.length && wide(rows.at(-1) + part.trimEnd(), size, weight) <= most) {
+                  rows[rows.length - 1] += part;
+                } else rows.push(part);
+              }
+              return rows.map(r => r.trim());
+            },
+            /**
+             * Writes a line around y. `most`: it gets smaller to fit there. `even`: every digit as
+             * wide as the others. `quiet`: a letter that is only decoration.
+             */
+            say(
+              text,
+              px,
+              py,
+              size,
+              {ink: i = ink, weight = 600, align = "center", most, even, quiet} = {},
+            ) {
+              text = String(text);
+              let w = wide(text, size, weight);
+              if (most && w > most) {
+                size *= most / w;
+                w = wide(text, size, weight);
+              }
+              const cell = even ? wide("0", size, weight) : 0;
+              const widths = even
+                ? [...text].map(ch => (/\d/.test(ch) ? cell : wide(ch, size, weight)))
+                : [];
+              if (even) w = widths.reduce((a, b) => a + b, 0);
+              const left = align === "left" ? px : px - w / 2;
+              g.fillStyle = i;
+              g.textBaseline = "alphabetic";
+              const base = py + size * 0.355;
+              if (!MUTE) {
+                g.textAlign = "left";
+                if (!even) g.fillText(text, left, base);
+                else {
+                  let at = left;
+                  [...text].forEach((ch, n) => {
+                    g.fillText(ch, at + (widths[n] - wide(ch, size, weight)) / 2, base);
+                    at += widths[n];
+                  });
+                }
+              }
+              if (!quiet) {
+                const m = g.getTransform();
+                const k = Math.hypot(m.a, m.b);
+                const p = m.transformPoint({x: left, y: py - size * 0.36});
+                WRITTEN.push({
+                  path: `scenes[${s.index}].graphics[${s.graphics.indexOf(x)}]`,
+                  scene: s.index,
+                  text,
+                  box: [p.x, p.y, w * k, size * 0.72 * k].map(Math.round),
+                  size: Math.round(size * k),
+                  colour: i,
+                  seen: Math.round(g.globalAlpha * 100) / 100,
+                });
+              }
+            },
+          };
+          return {x, type, o, box: type.size(o)};
+        });
+        const zone = alone ? area(s) : [room.x, room.y, room.w, room.h];
+        const gap = 70;
+        const tall = all.reduce((n, {x, box}) => n + box[1] * (x.size || 1) + gap, -gap);
+        // On its own scene, a graphic is as large as the frame lets it be, within reason.
+        const widest = Math.max(...all.map(({x, box}) => box[0] * (x.size || 1)));
+        const fitting = alone
+          ? Math.min(1.6, zone[2] / widest, (zone[3] * (tall > zone[3] ? 1 : 0.86)) / tall)
+          : 1;
+        let top = zone[1] + Math.max(0, (zone[3] - tall * fitting) / 2);
+        for (const {x, type, o, box} of all) {
+          const [w, h] = box;
+          const k = Math.min(fitting * (x.size || 1), zone[2] / w, zone[3] / h);
+          let cx = zone[0] + zone[2] / 2;
+          let cy = zone[1] + zone[3] / 2;
+          if (alone && !x.position) {
+            cy = top + (h * k) / 2;
+            top += h * k + gap * fitting;
+          } else {
+            const where =
+              x.position ||
+              {notification: "top", name: "bottom-left", reactions: "bottom-right"}[x.kind] ||
+              "center";
+            if (where.includes("left")) cx = zone[0] + (w * k) / 2;
+            if (where.includes("right")) cx = zone[0] + zone[2] - (w * k) / 2;
+            if (where.startsWith("top")) cy = zone[1] + (h * k) / 2;
+            if (where.startsWith("bottom")) cy = zone[1] + zone[3] - (h * k) / 2;
+          }
+          if (!now.includes(x)) continue;
+          const v = u - x.at;
+          const gone = x.until ? inn(seg(u, x.until, x.until + 0.35)) : 0;
+          // Those that draw their own entrance come in as they are.
+          const own = ["name", "reactions", "social", "rating", "bars", "swipe"].includes(x.kind);
+          const come = own ? 1 : spring(v, 2.1, 7);
+          g.save();
+          g.globalAlpha = 1;
+          if (type.from === "top") {
+            g.translate(cx, cy - (1 - come) * (cy + h * k) - gone * (cy + h * k));
+          } else g.translate(cx, cy);
+          const z = k * (type.from === "top" ? 1 : Math.max(0.001, come * (1 - gone)));
+          g.scale(z, z);
+          // In the units of the graphic, from its middle.
+          if (o.to) o.to = [(o.to[0] * Y.width - cx) / k, (o.to[1] * Y.height - cy) / k];
+          try {
+            type.draw(g, o, v);
+          } catch (e) {
+            throw new Error(`${x.kind} in scenes[${s.index}]: ${e.message}`);
+          }
+          g.restore();
+        }
+        overlay.again = () => overlay(s, u);
+      }
+
       /** Loads fonts, logo and pictures, and builds the elements of every scene, hidden. */
       window.setup = async (v, {engine: base, frames}) => {
         V = v;
@@ -986,6 +1174,13 @@
           e.onerror = () => no(new Error("backdrops.js is missing"));
           document.head.append(e);
         });
+        await new Promise((ok, no) => {
+          const e = document.createElement("script");
+          e.src = base + "/graphics.js";
+          e.onload = ok;
+          e.onerror = () => no(new Error("graphics.js is missing"));
+          document.head.append(e);
+        });
         if (T.logo) {
           $("#logo").src = T.logo;
           await $("#logo").decode();
@@ -1014,7 +1209,9 @@
         $("#shapes").innerHTML = Array.from({length: 16}, () => `<div class="abs"></div>`).join("");
         for (const s of S) {
           if (
-            ["screen", "text", "image", "compare", "list", "animation"].includes(s.type) &&
+            ["screen", "text", "image", "compare", "list", "animation", "graphic"].includes(
+              s.type,
+            ) &&
             (s.title || s.text)
           ) {
             const solo = s.type === "text";
@@ -1051,6 +1248,7 @@
             await Promise.all(s.source.images.map(picture));
           }
           if (s.type === "image") await picture(s.image);
+          for (const g of s.graphics || []) if (g.image) g.picture = await picture(g.image);
           if (s.still) s.stillPicture = await picture(s.still);
           if (s.images) s.pictures = await Promise.all(s.images.map(picture));
           if (s.type === "compare") await compare(s);
@@ -1538,6 +1736,8 @@
           W.innerHTML = `<span style="line-height:.95;font-size:${s.sizes[i]}px;transform:scale(${mix(1.7, 1, out(cl(v / 0.2))) + v * 0.06}) rotate(${mix(-7, -3, out(cl(v / 0.25)))}deg)">${s.words[i].split(" ").map(esc).join("<br>")}</span>`;
         }
 
+        overlay(s, t - s.a);
+
         // What the voice says
         const C = $("#caption");
         const said = s.captions?.find(g => u >= g.from && u < g.to);
@@ -1806,11 +2006,14 @@
               colour: getComputedStyle(letter).color,
               seen: Math.round(seen * 100) / 100,
             };
-          });
+          })
+          .concat(WRITTEN.filter(x => x.scene === s.index));
       };
       /** Hides every letter, and only the letters, to see what is behind them. */
       window.blank = on => {
         document.querySelector("#blank")?.remove();
+        MUTE = on;
+        if ($("#graphics").offsetParent !== null) overlay.again?.();
         if (on) {
           make(
             `<style id="blank">*,*::before,*::after{color:transparent!important;-webkit-text-fill-color:transparent!important;text-shadow:none!important}</style>`,

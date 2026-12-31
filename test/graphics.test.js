@@ -1,0 +1,101 @@
+// Motion graphics: each one is drawn, says what it should and stays in the frame.
+import assert from "node:assert/strict";
+import {mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync} from "node:fs";
+import {tmpdir} from "node:os";
+import {join} from "node:path";
+import {after, test} from "node:test";
+import {inspect} from "../src/inspect.js";
+import {GRAPHICS, issues, Video, VideoInput} from "../src/spec.js";
+import {build} from "../src/timeline.js";
+
+const home = mkdtempSync(join(tmpdir(), "makevid-graphics-"));
+after(() => rmSync(home, {recursive: true, force: true, maxRetries: 5}));
+const FULL = {
+  title: "Ana",
+  text: "Bread at eight",
+  value: 4.5,
+  data: [
+    {label: "Jan", value: 1},
+    {label: "Feb", value: 3},
+  ],
+  to: [0.8, 0.8],
+};
+const needed = kind => Object.fromEntries(GRAPHICS[kind].map(k => [k, FULL[k]]));
+
+test("every graphic is drawn whole in every format, and can be read", async () => {
+  const kinds = Object.keys(GRAPHICS);
+  await Promise.all(
+    ["vertical", "horizontal"].map(async format => {
+      const dir = join(home, format);
+      mkdirSync(dir);
+      writeFileSync(
+        join(dir, "video.json"),
+        JSON.stringify({
+          format,
+          language: "pt-BR",
+          theme: {transition: "cut", accent: "#5b3df6"},
+          scenes: [
+            ...kinds.map((kind, i) => ({
+              type: "graphic",
+              seconds: 3,
+              background: i % 2 ? "light" : "dark",
+              graphics: [{kind, ...needed(kind), ...(kind === "countdown" && {for: 3})}],
+            })),
+            {
+              type: "graphic",
+              title: "Like it?",
+              seconds: 3,
+              graphics: [{kind: "like", value: 1284}, {kind: "subscribe"}],
+            },
+          ],
+        }),
+      );
+      const {problems, scenes} = await inspect(dir);
+      assert.deepEqual(
+        problems.map(p => p.message),
+        [],
+        format,
+      );
+      const said = kind => scenes[kinds.indexOf(kind)].texts.map(t => t.text).join(" ");
+      assert.equal(said("subscribe"), "Inscrito");
+      assert.match(said("follow"), /Ana Seguindo/);
+      assert.equal(said("rating"), "4,5");
+      assert.match(
+        scenes
+          .at(-1)
+          .texts.map(t => t.text)
+          .join(" "),
+        /Like it\? 1\.284 Inscrito/,
+      );
+    }),
+  );
+});
+
+test("what a graphic lacks, or has too late, is said", () => {
+  const video = graphics =>
+    Video.parse({scenes: [{type: "text", title: "x", seconds: 4, graphics}]});
+  assert.throws(() => build(video([{kind: "counter"}])), /graphics\[0\] \(counter\) needs value/);
+  assert.throws(() => build(video([{kind: "callout", text: "a"}])), /needs to/);
+  const {problems} = build(video([{kind: "like", at: 3.8}]));
+  assert.deepEqual(problems[0].edits, [{path: "scenes[0].graphics[0].at", value: 2}]);
+  const {scenes, events} = build(video([{kind: "countdown", at: 0}, {kind: "subscribe"}]));
+  assert.equal(scenes[0].graphics[0].until, 1.5);
+  assert.equal(scenes[0].graphics[1].until, null);
+  assert.ok(events.some(e => e.type === "tap" && Math.abs(e.at - 1.3) < 1e-9));
+  const data = {scenes: [{type: "text", title: "x", graphics: [{kind: "like", vaule: 3}]}]};
+  // The tools let it in, and the video does not.
+  assert.ok(VideoInput.safeParse(data).success);
+  const [wrong] = issues(Video.safeParse(data).error, data);
+  assert.match(wrong.suggestion, /Did you mean "value"/);
+});
+
+test("the guide has every graphic and every field", () => {
+  const guide = readFileSync(new URL("../guide/motion.md", import.meta.url), "utf8");
+  for (const [kind, fields] of Object.entries(GRAPHICS)) {
+    const row = guide
+      .split("\n")
+      .find(l => /^\|/.test(l) && l.split("|")[1].includes(`\`${kind}\``));
+    assert.ok(row, kind);
+    for (const f of fields) assert.ok(row.includes(`\`${f}\``), `${kind} ${f}`);
+  }
+});

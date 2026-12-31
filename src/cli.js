@@ -33,6 +33,9 @@ const HELP = `makevid: promo videos of your website or app, made by your AI agen
   makevid listen <project> [what…]   samples to hear: styles, as lofi or
                                      drive:0.8, and effects, as pop. Without
                                      them, three different ones
+  makevid song <project> <words…>    real songs that may be used for free. Then
+                                     --use <id>: downloads one and puts it in the
+                                     video, on its beats
   makevid preferences [add|remove]   what you want in every video
   makevid check <project> [--json]   what is wrong and how to fix it, and how long
                                      the render takes
@@ -231,6 +234,45 @@ try {
       console.error(`  ${JSON.stringify(music)}${about ? ` ${about.key}, ${about.bpm} BPM` : ""}`);
     }
     if (sounds.length) console.log(await hearSounds(dir, sounds));
+  } else if (command === "song") {
+    const {find, line, take} = await import("./songs.js");
+    const {projectDir, save} = await import("./spec.js");
+    const args = process.argv.slice(4);
+    const at = args.indexOf("--use");
+    if (!name || !args.length || (at >= 0 && !args[at + 1])) {
+      throw new Error("Use: makevid song <project> ambient piano, and then --use <id>");
+    }
+    const dir =
+      /[\\/]/.test(name) || existsSync(join(resolve(name), "video.json"))
+        ? resolve(name)
+        : projectDir(name);
+    if (at < 0) {
+      const {found, silent} = await find(args.join(" "));
+      for (const s of found) {
+        console.log(
+          `${s.id}\n  "${s.title}" by ${s.author}, ${s.license}${s.seconds ? `, ${s.seconds} s` : ""}${s.bpm ? `, ${s.bpm} BPM` : ""}\n  ${s.page}`,
+        );
+      }
+      if (!found.length) console.log("Nothing was found. Try one word, or another genre.");
+      for (const s of silent) console.error(s);
+    } else {
+      const {study} = await import("./render.js");
+      const {file, song} = await take(dir, args[at + 1], args[at + 2]);
+      const about = await study(join(dir, file), song.bpm);
+      const {title, author, page, license, licenseUrl} = song;
+      const music = {
+        file,
+        sync: true,
+        credit: {title, author, page, license, licenseUrl},
+      };
+      const path = join(dir, "video.json");
+      const change = {...(about.steady && {bpm: about.bpm}), music};
+      if (existsSync(path)) save(dir, {...JSON.parse(readFileSync(path, "utf8")), ...change});
+      console.log(join(dir, file));
+      console.error(
+        `${existsSync(path) ? "It is in the video." : `For video.json: ${JSON.stringify(change)}`}${song.credit ? ` Publish it with this credit: ${line(song)}` : ""}`,
+      );
+    }
   } else if (command === "brand") {
     if (!name || !value) throw new Error("Use: makevid brand <project> <address>");
     const {projectDir} = await import("./spec.js");

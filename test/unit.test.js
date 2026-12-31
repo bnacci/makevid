@@ -199,7 +199,7 @@ test("a wrong field gets the right one", () => {
   const at = path => found.find(i => i.path === path);
   assert.match(at("scenes[2].title").message, /50 characters; the most is 40/);
   assert.deepEqual(at("scenes[2].zzz").edits, [{path: "scenes[2].zzz"}]);
-  assert.match(at("scenes[2].zzz").suggestion, /^Fields: type, id, moment, seconds/);
+  assert.match(at("scenes[2].zzz").suggestion, /^Fields: type, id, moment, graphics, seconds/);
   const next = edit(
     data,
     found.flatMap(i => i.edits ?? []),

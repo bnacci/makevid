@@ -15,8 +15,9 @@ Go in this order. A problem near the top makes the ones below irrelevant.
 7. **Consistency.** One voice, one language, one set of colours and fonts; the ones from `set_style`, if there are any.
 8. **Direction.** It is the video that was agreed. The opening, the animations and the movement come from the subject; each effect belongs to something that is seen; nothing is there because it was the default.
 9. **Not made by a machine.** Go through the skill `unslop`, at the end of the main guide. The end has only what the user wanted there.
-10. **Voice and captions.** They are there only if the user asked. The text is what the voice says, no scene cuts it, and captions do not cover what matters.
-11. **Warnings.** The list in the answers of `save_video`, `edit_video` and `preview` is empty, or each one is on purpose.
+10. **Songs and graphics.** A CC BY song has its credit in what will be published. Every number, name, comment and star of a graphic is true, and nothing asks to like or subscribe unless the user wanted it.
+11. **Voice and captions.** They are there only if the user asked. The text is what the voice says, no scene cuts it, and captions do not cover what matters.
+12. **Warnings.** The list in the answers of `save_video`, `edit_video` and `preview` is empty, or each one is on purpose.
 
 Fix with the smallest change that solves it: words → `seconds` → `focus` or `zoom` → another recording. Look again only at the moments that changed, then once at the whole.
 

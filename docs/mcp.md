@@ -36,6 +36,7 @@ makevid is a local server over stdio:
 | `template` | Structures for common videos, to fill in |
 | `animation` | Keeps an animation that the agent wrote, and shows moments of it |
 | `listen` | Samples of the soundtrack and of effects, for the user to choose |
+| `song` | Finds real songs that are free to use, and puts the chosen one in the video, on its beats and with its credit |
 | `preferences` | What the user wants in every video |
 | `render`, `render_status`, `render_cancel` | The MP4. `draft`: small and fast. `kit`: also a cover, the text and an `.srt`, in one or more formats |
 

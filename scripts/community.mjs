@@ -125,6 +125,7 @@ export function reference() {
   const common = [
     "id",
     "moment",
+    "graphics",
     "seconds",
     "voice",
     "leave",
@@ -150,6 +151,7 @@ export function reference() {
         )
         .join(", ")}`;
     }
+    if (p.prefixItems) return p.prefixItems.map(kind).join(" and ");
     if (p.type === "array") return `list of ${p.minItems ?? 0} to ${p.maxItems}: ${kind(p.items)}`;
     if (p.type === "string") {
       return p.pattern?.includes("animations")
@@ -201,7 +203,7 @@ ${table(music)}
 
 ## scenes
 
-A list of ${scenes.minItems} to ${scenes.maxItems}. Each one has a \`type\`, and can have these (\`words\`, only the first six):
+A list of ${scenes.minItems} to ${scenes.maxItems}. Each one has a \`type\`, and can have these (\`words\`, only the first seven):
 
 ${table({properties: Object.fromEntries(common.map(k => [k, scenes.items.oneOf[0].properties[k]]))})}
 

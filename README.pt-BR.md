@@ -25,7 +25,8 @@ O makevid é um servidor [MCP](https://modelcontextprotocol.io). Com ele, o agen
 - **As suas telas de verdade.** Sites, apps web, `localhost`, Electron, Android, simulador de iOS e janelas do computador, ou uma gravação que você já tem.
 - **Sem editar nada.** Câmera, ponteiro, tempos e efeitos sonoros saem do que foi gravado.
 - **Qualquer formato.** Vertical para Reels, Stories, TikTok e Shorts; quadrado; ou horizontal.
-- **Música sem licença para pagar.** Ela é sintetizada para cada vídeo, que ganha uma música só dele, com o clímax na cena que importa. Ou use um arquivo seu.
+- **Música sem licença para pagar.** Ela é sintetizada para cada vídeo, que ganha uma música só dele, com o clímax na cena que importa. Ou uma música de verdade: o agente encontra as que são livres para usar, com o crédito, e corta o vídeo na batida delas. Ou um arquivo seu.
+- **Motion graphics.** Curtir, inscrever-se, contadores, avaliações, gráficos, notificações e mais, sobre uma cena ou sozinhos.
 - **No seu computador.** O makevid não tem conta, servidor nem chave. O que o seu agente vê (telas e textos das páginas) vai para o serviço de IA que ele usa.
 
 ## Conteúdo
@@ -134,6 +135,7 @@ Alterações, depois da primeira versão:
 - "Faça uma animação de café sendo servido para a abertura." "Quero ouvir dois tipos de música."
 - "Estava melhor antes, volte." "Me mostre três versões lado a lado."
 - "Quero tudo para postar: vertical e quadrado, com capa e texto."
+- "Use um funk de verdade, livre para usar." "Termine com um botão de inscrever-se." "Conte até os nossos 1.284 clientes."
 - "Outra música." "Sem música, só os sons."
 
 E outros tipos de vídeo. Há uma [skill](docs/skills.md) para cada um, que o agente escolhe sozinho:
@@ -265,6 +267,7 @@ Você não precisa mexer neste arquivo: o agente escreve. Mas é um JSON comum, 
 | `music.mode` | `major`, aberta, ou `minor`, séria. Cada estilo tem o seu |
 | `music.energy` | De 0, quase sem bateria, a 1, tudo |
 | `music.seed` | Qualquer número inteiro: outra música no mesmo estilo. Sem ele, cada projeto tem a sua |
+| `music.file` com `sync`, `from`, `credit` | Uma música: começando onde as batidas caem nos cortes, ou num segundo; e de quem ela é. O `song` escreve isso |
 | `cover`, `post` | O segundo da capa, e o texto e as hashtags da publicação: `{ "text": "…", "hashtags": ["pao"] }`. Para o `render --kit` |
 | `music.cuts` | Um som em cada troca de cena: `whoosh`, `swish`, `pop`, `hit` ou `tick`. Sem isso, nenhum |
 | `music.file`, `effects` | Um áudio seu (você precisa ter o direito de usar) · `true` acrescenta o som de cliques, teclas, resultados, itens de lista e comparações |
@@ -275,6 +278,7 @@ Você não precisa mexer neste arquivo: o agente escreve. Mas é um JSON comum, 
 | `hook` | Linhas curtas que entram uma a uma | `lines`, `highlight`, `effect` (`typed` é um cursor digitando) |
 | `logo` | O logo e o nome | `name`, `badge`, `text` |
 | `screen` | Uma gravação, imagem ou vídeo numa moldura | `title`, `text`, um entre `recording`, `image` e `clip`; `device`, `result`, `focus`, `zoom`, `from`, `speed`, `camera`, `shots`, `clicks` |
+| `graphic` | Motion graphics sozinhos | `graphics`, `title`, `text` |
 | `image` | Uma imagem em tela cheia | `image`, `title`, `text` |
 | `text` | Uma frase | `title`, `text` |
 | `compare` | Antes e depois | `before` e `after`, cada um com `image` ou `text`, e `label`; `title`, `text` |
@@ -283,7 +287,7 @@ Você não precisa mexer neste arquivo: o agente escreve. Mas é um JSON comum, 
 | `words` | Uma palavra por batida | `words`, `backgrounds` |
 | `end` | Uma última frase, com o logo | `title`, `text`, `logo` (`false` tira o logo), `button` (um endereço, um @…), `style` (`plain`, `underline`, `button`) |
 
-Toda cena aceita `seconds`, `voice` (`{"file": "assets/voz.wav", "text": "O que ela diz"}`), `sounds` (`[{"at": 1.2, "sound": "ding"}]`, ou com um `file`) e `leave`, a transição dela. `id` dá um nome à cena, para alterações como `scenes[precos].title`, e `moment` diz à música o que ela é: `reveal` (a virada), `build` (cresce) ou `quiet` (recua). Em `screen`, `focus` é onde a câmera termina: palavras da tela, como `"Exportar"`, ou `[x, y, largura, altura]`. As que têm título aceitam `motion` e `emphasis` (`{"text": "às oito", "style": "marker"}`; também `underline`, `sketch`, `circle` e `color`). Todas menos `words` aceitam `backdrop` e `background`: `accent`, `dark`, `light`, `alert` ou qualquer cor, e `color` para o texto. O [`guide.md`](guide.md), que o agente lê, explica em inglês como usar bem cada uma. [`examples/locdev`](examples/locdev) é um projeto completo.
+Toda cena aceita `seconds`, `voice` (`{"file": "assets/voz.wav", "text": "O que ela diz"}`), `sounds` (`[{"at": 1.2, "sound": "ding"}]`, ou com um `file`) e `leave`, a transição dela. `id` dá um nome à cena, para alterações como `scenes[precos].title`, e `moment` diz à música o que ela é: `reveal` (a virada), `build` (cresce) ou `quiet` (recua). `graphics` põe motion graphics sobre ela: `[{"kind": "subscribe", "at": 1}]`, com `like`, `subscribe`, `follow`, `social`, `reactions`, `counter`, `comment`, `notification`, `rating`, `progress`, `bars`, `countdown`, `name`, `callout`, `sticker` e `swipe` ([os campos de cada um](guide/motion.md#motion-graphics)). Em `screen`, `focus` é onde a câmera termina: palavras da tela, como `"Exportar"`, ou `[x, y, largura, altura]`. As que têm título aceitam `motion` e `emphasis` (`{"text": "às oito", "style": "marker"}`; também `underline`, `sketch`, `circle` e `color`). Todas menos `words` aceitam `backdrop` e `background`: `accent`, `dark`, `light`, `alert` ou qualquer cor, e `color` para o texto. O [`guide.md`](guide.md), que o agente lê, explica em inglês como usar bem cada uma. [`examples/locdev`](examples/locdev) é um projeto completo.
 
 **Para mudar a própria animação**, `makevid eject <projeto>` copia a página que desenha o vídeo para o projeto, como `stage.html`. Esse vídeo passa a usar a sua cópia.
 
@@ -302,6 +306,7 @@ Toda cena aceita `seconds`, `voice` (`{"file": "assets/voz.wav", "text": "O que 
 | `makevid new <projeto> [modelo]` | Começa um vídeo por um modelo. Sem modelo, diz quais existem |
 | `makevid animation <projeto> <nome>` | Momentos de `animations/<nome>.js`, em uma imagem |
 | `makevid listen <projeto> [o quê…]` | Amostras para ouvir: estilos, como `lofi` ou `drive:0.8`, e efeitos, como `pop`. Sem nada, três músicas diferentes |
+| `makevid song <projeto> <palavras…>` | Músicas de verdade livres para usar; `--use <id>` põe uma no vídeo, na batida dela |
 | `makevid brand <projeto> <endereço>` | Cores, fontes e logo de um site, em JSON, com um `theme` pronto para usar |
 | `makevid check <projeto> [--json]` | O que está errado, como corrigir e quanto demora para montar o vídeo |
 | `makevid preferences [add "…"\|remove <número>]` | O que você quer em todo vídeo |
@@ -326,7 +331,7 @@ makevid render makevid/examples/locdev
 
 ## Ferramentas
 
-O que o agente recebe: `guide` (como fazer um bom vídeo), `setup`, `open`, `look`, `act`, `record`, `close`, `brand` (nome, cores, fontes e logo de um site), `set_style`, `add_file`, `template` (modelos), `animation` (guarda uma que o agente escreveu, e mostra), `listen` (amostras de música e efeitos), `save_video`, `edit_video`, `get_video`, `history` (voltar e avançar), `preview`, `inspect` (mede o que é difícil de ler), `fix`, `compare_versions` (várias ideias numa imagem), `render`, `render_status`, `preferences` e `render_cancel`. Há também o prompt `make-video`, para clientes que listam prompts.
+O que o agente recebe: `guide` (como fazer um bom vídeo), `setup`, `open`, `look`, `act`, `record`, `close`, `brand` (nome, cores, fontes e logo de um site), `set_style`, `add_file`, `template` (modelos), `animation` (guarda uma que o agente escreveu, e mostra), `listen` (amostras de música e efeitos), `song` (músicas de verdade, livres para usar), `save_video`, `edit_video`, `get_video`, `history` (voltar e avançar), `preview`, `inspect` (mede o que é difícil de ler), `fix`, `compare_versions` (várias ideias numa imagem), `render`, `render_status`, `preferences` e `render_cancel`. Há também o prompt `make-video`, para clientes que listam prompts.
 
 ## Configurações
 

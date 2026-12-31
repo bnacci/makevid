@@ -66,6 +66,7 @@ Start from the direction, and take from here the parts that serve it. None is ma
 | --- | --- | --- |
 | `animation` | What a camera cannot show: a process, a feeling, a number, a metaphor. You draw it: topic `motion` | 2.5 to 6 |
 | `screen` | One idea on the real product: a title of one or two words and one line of support | 2.5 to 4 |
+| `graphic` | Motion graphics alone: a counter, a chart, a like, a subscribe button. They also go over any scene, in `graphics`: topic `motion` | 2.5 to 4 |
 | `image` | A photo of the place, the product, the people | 2 to 4 |
 | `hook` | Two to four short lines: a question, a problem, a surprise. `highlight` one of them | 2 to 3.5 |
 | `text` | One statement. Something that cannot be shown | 2 to 3 |

@@ -9,10 +9,11 @@ export const RATE = 48000;
 /**
  * Any audio file as two channels of samples.
  * @param {string} file
- * @param {{seconds?: number, loop?: boolean}} [options] At most how long, and whether to start again at the end
+ * @param {{seconds?: number, loop?: boolean, from?: number, rate?: number}} [options] At most how long, whether to start again at the end,
+ *   from which second, and samples a second
  * @returns {Promise<Float32Array<ArrayBuffer>[]>} Left and right
  */
-export async function decode(file, {seconds, loop = false} = {}) {
+export async function decode(file, {seconds, loop = false, from = 0, rate = RATE} = {}) {
   const program = await ffmpegPath();
   const data = await new Promise((done, fail) =>
     execFile(
@@ -23,6 +24,7 @@ export async function decode(file, {seconds, loop = false} = {}) {
         "-loglevel",
         "error",
         ...(loop ? ["-stream_loop", "-1"] : []),
+        ...(from ? ["-ss", String(from)] : []),
         "-i",
         file,
         ...(seconds ? ["-t", String(seconds)] : []),
@@ -30,7 +32,7 @@ export async function decode(file, {seconds, loop = false} = {}) {
         "-ac",
         "2",
         "-ar",
-        String(RATE),
+        String(rate),
         "-f",
         "f32le",
         "-",

@@ -20,7 +20,9 @@ import {learn} from "./estimate.js";
 import {recent} from "./recent.js";
 import {chosen, family} from "./style.js";
 import {subtitles} from "./captions.js";
+import {analyse, begin, LOW} from "./beats.js";
 import {random} from "./instruments.js";
+import {line} from "./songs.js";
 import {describe, gentle, synthesize, writeWav} from "./music.js";
 import {RATE, decode, listen, narrate} from "./voice.js";
 import {build, cover, moments} from "./timeline.js";
@@ -74,6 +76,7 @@ export async function plan(dir, video = load(dir)) {
       s.before?.image,
       s.after?.image,
       ...(s.images ?? []),
+      ...(s.graphics ?? []).map(g => g.image),
     ].filter(Boolean)) {
       if (!existsSync(join(dir, file))) {
         throw new Error(`scenes[${i}] (${s.type}): ${file} does not exist in the project`);
@@ -409,6 +412,39 @@ export const still = (dir, time, file) =>
     return {file, timeline};
   });
 
+/** What was heard in each song, by path, size and tempo: it does not change between renders. */
+const heard = new Map();
+
+/**
+ * What a song is like: tempo, bars and where it opens up. See src/beats.js.
+ * @param {string} path
+ * @param {number} [bpm] When it is known
+ */
+export async function study(path, bpm) {
+  const key = `${path} ${statSync(path).size} ${bpm}`;
+  if (!heard.has(key)) {
+    const [left, right] = await decode(path, {rate: LOW, seconds: 600});
+    heard.set(
+      key,
+      analyse(
+        left.map((y, i) => (y + right[i]) / 2),
+        bpm,
+      ),
+    );
+  }
+  return heard.get(key);
+}
+
+/** The second of the user's song at which the video starts. */
+async function starts(dir, timeline, music) {
+  if (music.from !== undefined || !music.sync) return music.from ?? 0;
+  const song = await study(join(dir, music.file), 60 / timeline.beat);
+  return begin(song, {
+    seconds: timeline.seconds,
+    reveal: timeline.scenes.find(s => s.moment === "reveal")?.a,
+  }).from;
+}
+
 /**
  * Music, effects and voices, as they are heard.
  * @param {string} dir
@@ -420,7 +456,12 @@ export async function soundtrack(dir, timeline, music) {
   const {seconds} = timeline;
   const said = timeline.scenes.filter(s => s.voice);
   const [own, ...sounds] = await Promise.all([
-    music.file && decode(join(dir, music.file), {seconds, loop: true}),
+    music.file &&
+      decode(join(dir, music.file), {
+        seconds,
+        loop: true,
+        from: await starts(dir, timeline, music),
+      }),
     ...said.map(s => decode(join(dir, s.voice.file))),
   ]);
   const samples = Object.fromEntries(
@@ -465,7 +506,11 @@ export const hear = (dir, versions, most) =>
     for (const [i, version] of versions.entries()) {
       const video = Video.parse({
         ...structuredClone(script),
-        music: {...script.music, file: undefined, ...version},
+        music: {
+          ...script.music,
+          ...Object.fromEntries(["file", "from", "sync", "credit"].map(k => [k, undefined])),
+          ...version,
+        },
       });
       const {timeline} = await plan(dir, video);
       const about = describe(timeline, video.music);
@@ -599,6 +644,7 @@ function pieces(dir, timeline, how) {
     how,
     hash(readFileSync(page(dir))),
     hash(readFileSync(join(ENGINE, "backdrops.js"))),
+    hash(readFileSync(join(ENGINE, "graphics.js"))),
     theme,
     [theme.logo, theme.pointer, theme.font, theme.mono]
       .flat()
@@ -622,6 +668,7 @@ function pieces(dir, timeline, how) {
       s.before?.image,
       s.after?.image,
       ...(s.images ?? []),
+      ...(s.graphics ?? []).map(g => g.image),
       ...(s.source?.images ?? []),
     ].filter(Boolean);
     return [seen, used.map(content), [s.backdrop, s.file].map(f => timeline.animations[f] ?? null)];
@@ -814,7 +861,7 @@ export const render = (dir, {file, format, draft = false, progress = () => {}, s
  * and, when there is a voice with its text, an .srt.
  * @param {string} dir
  * @param {{formats?: string[], progress?: (k: number) => void, signal?: AbortSignal}} [options]
- * @returns {Promise<{file: string, files: string[], timeline: any, scenes: number, reused: number}>} `file` is the first MP4
+ * @returns {Promise<{file: string, files: string[], timeline: any, video: any, scenes: number, reused: number}>} `file` is the first MP4
  */
 export async function deliver(dir, {formats, progress = () => {}, signal} = {}) {
   const wanted = formats?.length ? [...new Set(formats)] : [load(dir).format];
@@ -842,10 +889,12 @@ export async function deliver(dir, {formats, progress = () => {}, signal} = {}) 
     writeFileSync(`${name}.srt`, srt);
     files.push(`${name}.srt`);
   }
-  const {post} = first.video;
-  if (post) {
-    const tags = (post.hashtags ?? []).map(t => `#${t}`).join(" ");
-    writeFileSync(`${name}.txt`, `${post.text}${tags ? `\n\n${tags}` : ""}\n`);
+  const {post, music} = first.video;
+  // Without its credit, a song that asks for one cannot be used.
+  const credit = music.file && music.credit && line(music.credit);
+  if (post || credit) {
+    const tags = (post?.hashtags ?? []).map(t => `#${t}`).join(" ");
+    writeFileSync(`${name}.txt`, `${[post?.text, credit, tags].filter(Boolean).join("\n\n")}\n`);
     files.push(`${name}.txt`);
   }
   return {...first, files};

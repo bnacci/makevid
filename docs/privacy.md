@@ -10,6 +10,7 @@ makevid runs on your computer. It has no account, no server of its own, no key a
 | The addresses you ask to film | An ordinary visit | `open` |
 | Playwright, GitHub, Google, Homebrew, PyPI | Only the download | You allowed a program to be installed |
 | Google Fonts | The name of the font | You chose a font by name, or a `video.json` names one that is not in the project yet |
+| archive.org, ccmixter.org, api.openverse.org | The words of the search. Then the download of the song you chose, from them or from the site that Openverse names | You asked for a real song |
 | registry.npmjs.org | The name `@triooo/makevid` | `makevid update`; `install` with `--project` or through `npx`; and the first start of a plugin on a computer without makevid |
 
 The [Community edition](claude-directory.md) of the plugin is only instructions: it collects, keeps and sends nothing. What you share in the chat is handled by the AI service you use.

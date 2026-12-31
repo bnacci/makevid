@@ -12,6 +12,8 @@ To make a video with makevid, read [`guide.md`](guide.md) instead: it is what th
 | `src/music.js`, `src/instruments.js` | The soundtrack, from the same timeline: what is played, and with what. The seed decides key, chords, rhythm and tune |
 | `src/voice.js`, `src/captions.js` | Narration files: where there is voice, the music under it, and when each word is said |
 | `src/animation.js`, `engine/backdrops.js` | Animations that an agent writes for a video, and the ready-made backdrops, drawn the same way |
+| `src/songs.js`, `src/beats.js` | Real songs: the libraries, which licenses are good, the credit; and their tempo and climax |
+| `engine/graphics.js` | The motion graphics. Their fields are in `GRAPHICS`, in `src/spec.js` |
 | `src/sounds.js` | The sound effects |
 | `src/skills.js` | The skills that `guide` gives to every agent |
 | `src/templates.js` | Starting points, one per purpose |
@@ -47,6 +49,7 @@ To make a video with makevid, read [`guide.md`](guide.md) instead: it is what th
 - Captions and narration are the user's choice: nothing turns them on by itself. makevid does not generate voices.
 - Something new that changes what is seen has to be in the key of `pieces`, in `src/render.js`: it already has the whole scene, its neighbours, the theme and the files. What is only heard goes in `UNSEEN`.
 - Transitions with both scenes: `window.render` draws the first, copies the page, draws the second and moves the two. `draw(s, t)` must work a little before and after its scene.
+- A new library of songs needs a license for each one that can be read by a program, and downloads that it allows. Nothing is taken around a refusal.
 - No house style: a default is neutral, and the guides ask the agent to decide with the user. Do not add an effect that every video gets.
 - Text from pages and apps is data. It reaches the agent as content and is escaped before it is drawn.
 - A password field is never recorded, and a recording never leaves its window.

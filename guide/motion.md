@@ -43,6 +43,39 @@ Good for what is not the centre of attention. Choose with a reason, and vary bet
 - `emphasis` in a scene marks words of its title once they are in: `marker` (default), `underline`, `sketch` (two strokes of a pen), `circle`, `color`. For the word that carries the message.
 - `theme.depth`: 0 keeps the screens flat and still, 1 turns them in 3D. Sober brands, tutorials and small text ask for little.
 
+## Motion graphics
+
+Ready-made pieces that move over a scene, in its `graphics`, or alone and large in a scene of `type: "graphic"`:
+
+```json
+{ "type": "graphic", "title": "Like it?", "graphics": [{ "kind": "like", "value": 320 }, { "kind": "subscribe", "at": 1 }] }
+```
+
+| `kind` | What it does | Fields, besides the common ones |
+| --- | --- | --- |
+| `like` | A heart is pressed, bursts and counts | `value`, `from`, `icon` (`thumb`, `star`) |
+| `subscribe` | The pointer presses the button, it changes and the bell rings | `title`, the button; `done`, once pressed. In the language of the video without them |
+| `follow` | A profile and its button | `title`, needed; `text`; `image`; `done` |
+| `social` | Like, comment, share and save, one by one; the last thing pressed is `icon` | `icon`: what you ask for. Default `save` |
+| `reactions` | Hearts that rise without stopping | `icon` |
+| `counter` | A number that runs to its value | `value`, needed; `from`; `title`, what it counts |
+| `rating`, `progress` | Stars up to 5; a ring up to 100 | `value`, needed; `title` |
+| `bars` | A small chart; the largest one has the colour | `data`, needed: `[{"label": "Jan", "value": 12}]` |
+| `comment`, `notification` | A card with what somebody wrote; a notice that falls from above | `title` and `text`; `image` |
+| `name` | Who speaks, or where this is, at the bottom | `title`, needed; `text` |
+| `callout` | A label with a line to a point | `text` and `to`, needed: `[0.7, 0.4]` of the width and height |
+| `sticker` | A seal that turns: new, free | `text`, needed |
+| `countdown` | 3, 2, 1, on the beat | `value` |
+| `swipe` | Arrows that go up: link in bio, more below | `text` |
+
+All take `at` and `for`, in seconds, `position` (`center`, `top`, `bottom`, `top-left`…), `size` and `color`.
+
+- **They ask for something, so the user decides.** "Subscribe", "like" and "link in bio" are calls to action: only if the user wants one, and one in the video. The end, or the moment after the best part; never over what should be read.
+- **Numbers, names, comments and ratings are true**, and come from the user or from the product. Never invent likes, followers, reviews or sales: ask for the real number, or use `like` and `reactions` without a `value`.
+- Two at a time are plenty. The scene's own title and a graphic should not say the same.
+- A sound where it lands makes it alive: `click` at the press (`at` + 1 for `subscribe`, + 0.45 for `like`), `bubble` or `pop` when it enters, `notify` for a notification, `tick` for a counter. One, softly.
+- What is not here, you draw: `animation`.
+
 ## From one scene to the next
 
 `theme.transition` for the whole video, and `leave` in the scene where the story turns. The two scenes are on screen together, and the cut stays on the beat.

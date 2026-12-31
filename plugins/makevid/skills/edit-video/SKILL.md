@@ -11,7 +11,7 @@ metadata:
 
 The smallest change that does what was asked, and nothing else.
 
-Tools: `get_video`, `edit_video`, `set_style`, `history`, `listen`, `preview`, `inspect`, `render`, `render_status`, `render_cancel`, `open`, `record`, `add_file`, `guide`
+Tools: `get_video`, `edit_video`, `set_style`, `history`, `listen`, `song`, `preview`, `inspect`, `render`, `render_status`, `render_cancel`, `open`, `record`, `add_file`, `guide`
 
 ## When to use
 
