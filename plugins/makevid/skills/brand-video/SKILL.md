@@ -11,7 +11,7 @@ metadata:
 
 The brand's rules first, then everything else.
 
-Tools: `guide`, `brand`, `set_style`, `add_file`, `open`, `look`, `act`, `record`, `save_video`, `edit_video`, `preview`, `render`, `render_status`
+Tools: `guide`, `brand_profile`, `brand`, `set_style`, `add_file`, `open`, `look`, `act`, `record`, `save_video`, `edit_video`, `preview`, `render`, `render_status`
 
 ## When to use
 
@@ -19,9 +19,9 @@ The user has an identity to respect: a guide, a set of files, codes of colours, 
 
 ## Steps
 
-1. Gather the identity: files and codes from the user, then a brand folder in the project, then `brand` on the site. In that order when they disagree.
+1. `brand_profile` says if this brand is already kept: then `use` it, and go to 4. Gather the identity: files and codes from the user, then a brand folder in the project, then `brand` on the site. In that order when they disagree.
 2. `set_style` with accent, dark, light, fonts (one file per weight, if they have them) and logo; `add_file` for other pictures.
-3. Note the rules that are not colours: words to use or avoid, how the name is written, space around the logo, what must never be done.
+3. Note the rules that are not colours: words to use or avoid, how the name is written, space around the logo, what must never be done. If the user will make more videos of it, offer to keep all this with `brand_profile`.
 4. Call `guide` and go on as in create-video. Sober brands suit `theme.backdrop: "none"`, `motion: "fade"` and little `depth`; the topic `motion` has the rest.
 5. `preview`, and compare it with the brand's own material.
 

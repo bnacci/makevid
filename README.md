@@ -108,11 +108,12 @@ Ask, in any language:
 
 The agent then:
 
-1. opens the site and reads its name, colours and logo;
-2. visits it, and picks what is worth showing;
-3. records a few short scenes;
-4. writes the script and shows you a sheet with moments of the video;
-5. renders the MP4 and tells you where it is.
+1. writes down what you asked for, and asks only what would change the video;
+2. opens the site and reads its name, colours and logo;
+3. visits it, picks what is worth showing, and shows you the story in drawings;
+4. records a few short scenes;
+5. shows you a sheet with moments of the video, and compares it with what you asked;
+6. renders the MP4 and tells you where it is.
 
 A 30-second video has 900 frames. Rendering takes one to a few minutes, depending on the computer.
 
@@ -133,6 +134,8 @@ Changes, after the first version:
 - "Now a horizontal one for YouTube, and one in Spanish."
 - "Show me three ideas before you start." "I like the second, but opening like the first."
 - "Make an animation of coffee being poured for the opening." "Let me hear two kinds of music."
+- "Make it feel like this video: ~/Desktop/liked.mp4." "At 7 seconds it is too fast."
+- "Show me the story before you film." "Use the same identity as in the last video, and never say *cheap*."
 - "It was better before, go back." "Show me three versions side by side."
 - "Give me everything to post: vertical and square, with a cover and the text."
 - "Use a real funk song, free to use." "End with a subscribe button." "Count up to our 1,284 customers."
@@ -224,6 +227,7 @@ Each video is a folder in `~/makevid`:
   .history.json        the ones before it, for "go back"
   .cache/              the scenes already rendered. Delete it at will
   style.json           the colours, fonts and logo you chose
+  brief.json           what you asked for, and what the agent supposed
   screens/             what was recorded
   assets/              logo, fonts, pictures, music
   out/acme.mp4         the video
@@ -279,7 +283,7 @@ You do not need to touch this file: the agent writes it. But it is plain JSON, a
 | `animation` | An animation written for this video | `file`, `data`, `images`, `title`, `text` |
 | `hook` | Short lines that come in one by one | `lines`, `highlight`, `effect` (`typed` is a cursor writing) |
 | `logo` | The logo and the name | `name`, `badge`, `text` |
-| `screen` | A recording, picture or clip in a frame | `title`, `text`, one of `recording`, `image`, `clip`; `device`, `result`, `focus`, `zoom`, `from`, `speed`, `camera`, `shots`, `clicks` |
+| `screen` | A recording, picture or clip in a frame | `title`, `text`, one of `recording`, `image`, `clip` or, before filming, `sketch`; `device`, `result`, `focus`, `zoom`, `from`, `speed`, `camera`, `shots`, `clicks` |
 | `graphic` | Motion graphics alone | `graphics`, `title`, `text` |
 | `image` | A full-screen picture | `image`, `title`, `text` |
 | `text` | A statement | `title`, `text` |
@@ -308,6 +312,12 @@ Every scene takes `seconds`, `voice` (`{"file": "assets/voice.wav", "text": "Wha
 | `makevid new <project> [template]` | Starts a video from a template. Without one, says which there are |
 | `makevid animation <project> <name>` | Moments of `animations/<name>.js`, on one image |
 | `makevid listen <project> [what…]` | Samples to hear: styles, as `lofi` or `drive:0.8`, and effects, as `pop`. Without them, three different ones |
+| `makevid brief <project>` | What was asked for, and whether the video has it |
+| `makevid storyboard <project>` | One frame of each scene, before filming |
+| `makevid reference <project> <file>` | Measures a video that you like: pace, colours, music |
+| `makevid at <project> <second>` | What there is at a second, and how to change it |
+| `makevid product [name]` | What is known of a product, from earlier videos |
+| `makevid brand-profile [name]` | The brands that are kept; `--save <project>`, `--use <project>` |
 | `makevid song <project> <words…>` | Real songs that are free to use; `--use <id>` puts one in the video, on its beats |
 | `makevid brand <project> <address>` | Colours, fonts and logo of a website, as JSON with a `theme` ready to use |
 | `makevid check <project> [--json]` | What is wrong, how to fix it, and how long the render takes |
@@ -333,7 +343,7 @@ makevid render makevid/examples/locdev
 
 ## Tools
 
-What the agent gets: `guide` (how to make a good video), `setup`, `open`, `look`, `act`, `record`, `close`, `brand` (name, colours, fonts and logo of a site), `set_style`, `add_file`, `template`, `animation` (keeps one that the agent wrote, and shows it), `listen` (samples of music and effects), `song` (real ones, free to use), `save_video`, `edit_video`, `get_video`, `history` (back and forward), `preview`, `inspect` (measures what is hard to read), `fix`, `compare_versions` (several ideas on one image), `render`, `render_status`, `preferences` and `render_cancel`. There is also a `make-video` prompt, for clients that list prompts.
+What the agent gets: `guide` (how to make a good video), `brief` (what you asked for, and whether the video has it), `storyboard`, `reference` (a video you like, measured), `at_second` (a comment about a second), `product` and `brand_profile` (what is known for the next video), `setup`, `open`, `look`, `act`, `record`, `close`, `brand` (name, colours, fonts and logo of a site), `set_style`, `add_file`, `template`, `animation` (keeps one that the agent wrote, and shows it), `listen` (samples of music and effects), `song` (real ones, free to use), `save_video`, `edit_video`, `get_video`, `history` (back and forward), `preview`, `inspect` (measures what is hard to read), `fix`, `compare_versions` (several ideas on one image), `render`, `render_status`, `preferences` and `render_cancel`. There is also a `make-video` prompt, for clients that list prompts.
 
 ## Settings
 

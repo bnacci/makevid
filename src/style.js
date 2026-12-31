@@ -20,6 +20,16 @@ const KINDS =
 export const isFont = file => /\.(woff2?|ttf|otf)$/i.test(file);
 
 /**
+ * The file that a user means, with ~ for their folder.
+ * @param {string} from
+ */
+export function localPath(from) {
+  const path = resolve(from.replace(/^~(?=[\\/])/, homedir()));
+  if (!existsSync(path) || !statSync(path).isFile()) throw new Error(`${path} does not exist`);
+  return path;
+}
+
+/**
  * Copies a file, from this computer or an address, into the project's assets.
  * @param {string} dir
  * @param {string} from A path or an address
@@ -43,8 +53,7 @@ export async function bring(dir, from, name) {
     mkdirSync(folder, {recursive: true});
     writeFileSync(to, data);
   } else {
-    const path = resolve(from.replace(/^~(?=[\\/])/, homedir()));
-    if (!existsSync(path) || !statSync(path).isFile()) throw new Error(`${path} does not exist`);
+    const path = localPath(from);
     mkdirSync(folder, {recursive: true});
     if (path !== to) copyFileSync(path, to);
   }

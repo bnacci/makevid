@@ -25,7 +25,8 @@ import {random} from "./instruments.js";
 import {line} from "./songs.js";
 import {describe, gentle, synthesize, writeWav} from "./music.js";
 import {RATE, decode, listen, narrate} from "./voice.js";
-import {build, cover, moments} from "./timeline.js";
+import {build, cover, moments, settled} from "./timeline.js";
+import {remember} from "./moment.js";
 import {ffmpeg, launchBrowser, probe} from "./tools.js";
 
 /** The folder with the page that draws, and its fonts. */
@@ -302,15 +303,16 @@ const frame = i => `frame-${String(i).padStart(5, "0")}.jpg`;
  * @param {any} timeline
  * @param {number[]} times In seconds
  * @param {string} work A temporary folder
- * @param {{progress?: (k: number) => void, signal?: AbortSignal, quality?: number, scale?: number, drawn?: (i: number) => void}} [options]
- *   `drawn` is called with the place in the list of each one that is ready
+ * @param {{progress?: (k: number) => void, signal?: AbortSignal, quality?: number, scale?: number, drawn?: (i: number) => void, badge?: (i: number) => string}} [options]
+ *   `drawn` is called with the place in the list of each one that is ready. `badge` is what to write in the corner
+ *   of each one
  */
 async function draw(
   dir,
   timeline,
   times,
   work,
-  {progress = () => {}, signal, quality = 95, scale, drawn = () => {}} = {},
+  {progress = () => {}, signal, quality = 95, scale, drawn = () => {}, badge} = {},
 ) {
   signal?.throwIfAborted();
   const stage = await openStage(dir, timeline, work, {signal, scale, times});
@@ -327,6 +329,17 @@ async function draw(
         while (next < times.length) {
           const i = next++;
           await render(times[i]);
+          if (badge) {
+            await page.evaluate(text => {
+              document.querySelector("#badge")?.remove();
+              const e = document.createElement("div");
+              e.id = "badge";
+              e.textContent = text;
+              e.style.cssText =
+                "position:absolute;z-index:9;left:28px;bottom:28px;padding:10px 28px 14px;border-radius:24px;background:#111;color:#fff;font:700 62px sans-serif";
+              document.body.append(e);
+            }, badge(i));
+          }
           await page.screenshot({path: join(work, frame(i)), type: "jpeg", quality});
           drawn(i);
           progress(++done / times.length);
@@ -394,6 +407,32 @@ export const sheet = (dir, wanted, file = join(dir, "out", "preview.jpg"), video
       file,
     ]);
     return {file, times, timeline};
+  });
+
+/**
+ * The whole story before it is filmed: one frame of each scene, numbered and with its seconds.
+ * @param {string} dir
+ */
+export const storyboard = dir =>
+  inWorkFolder(async work => {
+    const {timeline} = await plan(dir);
+    const {scenes} = timeline;
+    const times = scenes.map(settled);
+    await draw(dir, timeline, times, work, {
+      quality: 88,
+      scale: 0.5,
+      badge: i => `${i + 1}  ·  ${Math.round(scenes[i].length * 10) / 10} s`,
+    });
+    const wide = timeline.format === "horizontal";
+    const columns = Math.min(scenes.length, wide ? 3 : timeline.format === "square" ? 4 : 5);
+    const file = join(dir, "out", "storyboard.jpg");
+    mkdirSync(dirname(file), {recursive: true});
+    await ffmpeg([
+      ...["-loglevel", "error", "-framerate", "1", "-i", join(work, "frame-%05d.jpg"), "-vf"],
+      `scale=${wide ? 500 : 300}:-2,tile=${columns}x${Math.ceil(scenes.length / columns)}:padding=10:color=0x888888`,
+      ...["-frames:v", "1", "-q:v", "3", file],
+    ]);
+    return {file, timeline};
   });
 
 /**
@@ -706,6 +745,12 @@ export const render = (dir, {file, format, draft = false, progress = () => {}, s
     const script = load(dir);
     const other = format && format !== script.format;
     const {video, timeline} = await plan(dir, other ? {...script, format} : script);
+    const unfilmed = timeline.scenes.filter(s => s.sketch);
+    if (unfilmed.length && !draft) {
+      throw new Error(
+        `Still to be filmed: ${unfilmed.map(s => `scenes[${s.index}] ("${s.sketch}")`).join(", ")}. Record them, or render a draft`,
+      );
+    }
     if (draft) timeline.fps = 15;
     const {fps, seconds} = timeline;
     const started = Date.now();
@@ -839,6 +884,8 @@ export const render = (dir, {file, format, draft = false, progress = () => {}, s
       {signal},
     );
     renameOrCopy(partial, file);
+    // In another shape the seconds are the same; what the user will speak of is this one.
+    remember(dir, timeline, JSON.parse(readFileSync(join(dir, "video.json"), "utf8")));
     // Pieces of older versions are not needed any more.
     const used = new Set(parts.map(p => `${p.key}.mp4`));
     for (const f of readdirSync(cache)) if (!used.has(f)) rmSync(join(cache, f), {force: true});

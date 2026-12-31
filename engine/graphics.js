@@ -245,7 +245,7 @@ window.GRAPHICS = (() => {
     counter: {
       size: o => [
         Math.max(
-          o.wide(o.number(o.value, digits(o.value)), 250, 700),
+          o.even(o.number(o.value, digits(o.value)), 250, 700),
           o.title ? o.wide(o.title, 58, 600) : 0,
         ),
         o.title ? 340 : 240,

@@ -5,7 +5,7 @@ import {mkdirSync} from "node:fs";
 import {dirname, join} from "node:path";
 import {ffmpeg} from "./tools.js";
 import {inWorkFolder, openStage, plan} from "./render.js";
-import {contrast, luminance} from "./timeline.js";
+import {contrast, luminance, settled} from "./timeline.js";
 
 /** Pixels, in a frame of 1080 on its short side, under which a text is hard to read on a phone. */
 const SMALL = 34;
@@ -17,10 +17,6 @@ const FAST = 22;
 const COST = {problem: 12, warning: 6, suggestion: 3};
 
 const two = x => Math.round(x * 100) / 100;
-
-/** When a scene is at rest: everything is in, and the next one has not begun to come. */
-const settled = s =>
-  two(s.a + Math.max(s.length * 0.5, Math.min(s.length * 0.82, s.length - 0.45)));
 
 /** The moments that are measured: one per scene, and one per word. */
 const instants = timeline =>

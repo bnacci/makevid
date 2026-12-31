@@ -1515,6 +1515,12 @@
                 "minimum": 0.25,
                 "maximum": 8
               },
+              "sketch": {
+                "description": "Or, before filming, what will be seen: a drawing with these words takes its place in previews and drafts. The final video refuses it",
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 90
+              },
               "device": {
                 "description": "Frame. Default: from the recording",
                 "type": "string",

@@ -391,6 +391,14 @@ const scene = z.discriminatedUnion("type", [
         .describe("Or a video file (a phone's or desktop's own screen recording)"),
       from: z.number().min(0).optional().describe("clip: second to start at"),
       speed: z.number().min(0.25).max(8).optional().describe("clip: playback speed"),
+      sketch: z
+        .string()
+        .min(1)
+        .max(90)
+        .optional()
+        .describe(
+          "Or, before filming, what will be seen: a drawing with these words takes its place in previews and drafts. The final video refuses it",
+        ),
       device: z.enum(["window", "phone"]).optional().describe("Frame. Default: from the recording"),
       result: z.enum(["success", "error"]).optional().describe("Sound when the last state appears"),
       focus: z
@@ -901,8 +909,8 @@ export const Video = z.strictObject({
 });
 
 /**
- * The same, as the tools announce it: the graphics are only named, and the guide has their fields.
- * With all of them in every kind of scene, each agent would load them thirteen times. `Video` is
+ * The same, as the tools announce it: what every kind of scene has is only named, and the guide has
+ * its fields. With all of them thirteen times, each agent would load as much as a book. `Video` is
  * what validates.
  */
 export const VideoInput = Video.extend({
@@ -912,12 +920,40 @@ export const VideoInput = Video.extend({
         "type",
         /** @type {any} */ (
           scene.options.map(o => {
-            const short = z
-              .array(z.looseObject({kind: z.enum(Object.keys(GRAPHICS))}))
-              .describe("Motion graphics. Fields of each kind: guide, topic motion");
-            return o
-              .extend({graphics: o.shape.type.value === "graphic" ? short : short.optional()})
-              .describe(o.description ?? "");
+            const has = /** @type {any} */ (o.shape);
+            const short = {
+              graphics: z
+                .array(z.looseObject({kind: z.enum(Object.keys(GRAPHICS))}))
+                .describe("Motion graphics. Fields of each kind: guide, topic motion"),
+              sounds: z
+                .array(z.looseObject({at: z.number()}))
+                .describe("{at, sound or file, volume}: guide, topic sound"),
+              voice: z
+                .looseObject({file: z.string()})
+                .describe("Only if asked for: {file, text}. Guide, topic sound"),
+              emphasis: z
+                .looseObject({text: z.string()})
+                .describe("{text, style}: marks words of the title. Guide, topic motion"),
+            };
+            /** @type {any} */
+            const lighter = Object.fromEntries(
+              Object.entries(short)
+                .filter(([k]) => has[k])
+                .map(([k, v]) => [
+                  k,
+                  k === "graphics" && has.type.value === "graphic" ? v : v.optional(),
+                ]),
+            );
+            // The names of these are in the theme, once.
+            for (const [k, words] of [
+              ["backdrop", "Instead of theme.backdrop"],
+              ["motion", "Instead of theme.motion"],
+              ["leave", "How it gives way to the next one, instead of theme.transition"],
+              ["background", "accent, dark, light, alert or any colour"],
+            ]) {
+              if (has[k]) lighter[k] = z.string().optional().describe(words);
+            }
+            return o.extend(lighter).describe(o.description ?? "");
           })
         ),
       ),

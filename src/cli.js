@@ -33,6 +33,15 @@ const HELP = `makevid: promo videos of your website or app, made by your AI agen
   makevid listen <project> [what…]   samples to hear: styles, as lofi or
                                      drive:0.8, and effects, as pop. Without
                                      them, three different ones
+  makevid brief <project>            what was asked for, in brief.json, and whether
+                                     the video has it
+  makevid storyboard <project>       one frame of each scene, before filming
+  makevid reference <project> <file> measures a video that you like: pace, colours,
+                                     music
+  makevid at <project> <second>      what there is at a second, and how to change it
+  makevid product [name]             what is known of a product, for the next video
+  makevid brand-profile [name]       the brands that are kept. --save <project>,
+                                     --use <project>
   makevid song <project> <words…>    real songs that may be used for free. Then
                                      --use <id>: downloads one and puts it in the
                                      video, on its beats
@@ -234,6 +243,54 @@ try {
       console.error(`  ${JSON.stringify(music)}${about ? ` ${about.key}, ${about.bpm} BPM` : ""}`);
     }
     if (sounds.length) console.log(await hearSounds(dir, sounds));
+  } else if (command === "product") {
+    const {describeProduct, product, products} = await import("./product.js");
+    console.log(name ? describeProduct(product(name)) : products().join("\n") || "None yet.");
+  } else if (command === "brand-profile") {
+    const {brandOf, brands, describeBrand, saveBrand, useBrand} = await import("./brands.js");
+    const {projectDir} = await import("./spec.js");
+    const target = process.argv[5];
+    if (!name) console.log(brands().join("\n") || "None yet.");
+    else {
+      if (value && (!["--save", "--use"].includes(value) || !target)) {
+        throw new Error("Use: makevid brand-profile <name> --save <project>, or --use <project>");
+      }
+      if (value === "--save") saveBrand(name, projectDir(target));
+      if (value === "--use") {
+        const {brief, write} = await import("./brief.js");
+        useBrand(name, projectDir(target));
+        write(projectDir(target), {...brief(projectDir(target)), brand: name});
+      }
+      console.log(describeBrand(brandOf(name)));
+    }
+  } else if (["brief", "storyboard", "reference", "at"].includes(command) && name) {
+    const {projectDir} = await import("./spec.js");
+    const dir =
+      /[\\/]/.test(name) || existsSync(join(resolve(name), "video.json"))
+        ? resolve(name)
+        : projectDir(name);
+    if (command === "brief") {
+      const {told, verify} = await import("./brief.js");
+      const found = await verify(dir);
+      console.log(
+        process.argv.includes("--json") ? JSON.stringify(found.results, null, 2) : told(found),
+      );
+      if (found.results.some(r => r.state === "not")) process.exitCode = 1;
+    } else if (command === "storyboard") {
+      console.log((await (await import("./render.js")).storyboard(dir)).file);
+    } else if (command === "reference") {
+      if (!value) throw new Error("Use: makevid reference <project> <video file>");
+      const {advice, studyVideo} = await import("./reference.js");
+      const {about, sheet} = await studyVideo(dir, (await import("./style.js")).localPath(value));
+      console.log(
+        `${JSON.stringify(about, null, 2)}\n\n- ${advice(about).join("\n- ")}\n\n${sheet}`,
+      );
+    } else {
+      if (!(Number(value) >= 0)) throw new Error("at needs a second, such as 7");
+      console.log(
+        JSON.stringify(await (await import("./moment.js")).moment(dir, Number(value)), null, 2),
+      );
+    }
   } else if (command === "song") {
     const {find, line, take} = await import("./songs.js");
     const {projectDir, save} = await import("./spec.js");
@@ -414,6 +471,10 @@ try {
               ? await deliver(dir, {formats, progress})
               : await render(dir, {draft: has("--draft"), progress});
       warn(done);
+      if (command === "render") {
+        const missing = await (await import("./brief.js")).pending(dir);
+        if (missing) console.error(missing);
+      }
       console.log((done.files ?? [done.file]).join("\n"));
       if (done.reused) {
         console.error(`${done.reused} of ${done.scenes} scenes had not changed`);

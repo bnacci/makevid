@@ -52,6 +52,12 @@ makevid agents --json
 | `makevid new <project> [template]` | Starts a video from a template. Without one, says which there are |
 | `makevid animation <project> <name> [backdrop]` | Moments of `animations/<name>.js`, on one image; with `backdrop`, behind a title |
 | `makevid listen <project> [what…]` | Samples to hear, in `out/`: styles, as `lofi` or `drive:0.8` (energy) or `drive:0.8:5` (seed), and effects, as `pop`. Without them, three different ones for that video |
+| `makevid brief <project> [--json]` | Compares the video with what was asked, in `brief.json`. Ends with 1 if something is not as asked |
+| `makevid storyboard <project>` | One frame of each scene, before filming |
+| `makevid reference <project> <file>` | Measures a video that you like |
+| `makevid at <project> <second>` | What there is at a second of the last rendered video, and how to change it |
+| `makevid product [name]` | What is known of a product |
+| `makevid brand-profile [name] [--save\|--use <project>]` | The identity of a brand, for all its videos |
 | `makevid song <project> <words…>` | Real songs that are free to use, with license and page. `--use <id>` downloads one and puts it in the video; `--use <id> <file>`, one that you downloaded |
 | `makevid brand <project> <address>` | Colours, fonts and logo of a website, as JSON with a `theme` ready to use |
 | `makevid check <project> [--json]` | What is wrong, how to fix it, and how long the render takes |
@@ -90,6 +96,22 @@ Each problem has `severity`, `code`, `path`, `message` and, when there is one, a
 | `--formats vertical,square,horizontal` | A kit with one MP4 and one cover for each. The scenes are laid out again for each format |
 
 Each scene is kept in the project's `.cache/`. The next render draws only the scenes in which something that is seen changed, and their neighbours, which share a transition with them. A render that was stopped goes on from the last whole scene. The music is always made again. The folder is about as large as the video, and can be deleted.
+
+### `brief`
+
+`brief.json` has the request, and one item for each thing that was asked. `said` keeps the user's words; an item without it is a guess, and is shown as one. makevid checks by itself the length, the format, the margins of a Reel, and the words that must or must not be there, also on the recorded screens. For the rest, whoever looks at the preview says which scene shows it, and that holds until the scene changes. [An example](../guide/terminal.md#briefjson).
+
+### `reference`
+
+Reads the first three minutes of a video file and says how long its shots are, how many changes are soft, how much it moves, its colours, and the tempo and climax of its music. It goes in `reference.json`, with one frame of each shot in `out/reference.jpg`. It is for the pace and the feeling: nothing of that video enters yours. It does not download from YouTube, Instagram or TikTok.
+
+### `at`
+
+The second is the one of the MP4 that was rendered last, even if the script changed since: scenes that moved are followed. It says what is there, whether it is an entrance or a transition, and the edits to make it slower, faster, closer, softer or quieter.
+
+### `product` and `brand-profile`
+
+Kept in `~/makevid/.products` and `~/makevid/.brands`, and written by the agent or by you. Of an address, only the site and the path are kept. A brand has colours, fonts, logo and pointer, with their files, how it speaks (`tone`) and words that it never says (`avoids`), which `brief` looks for in every video that uses it.
 
 ### `song`
 

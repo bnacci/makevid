@@ -11,7 +11,7 @@ metadata:
 
 The smallest change that does what was asked, and nothing else.
 
-Tools: `get_video`, `edit_video`, `set_style`, `history`, `listen`, `song`, `preview`, `inspect`, `render`, `render_status`, `render_cancel`, `open`, `record`, `add_file`, `guide`
+Tools: `get_video`, `at_second`, `brief`, `edit_video`, `set_style`, `history`, `listen`, `song`, `preview`, `inspect`, `render`, `render_status`, `render_cancel`, `open`, `record`, `add_file`, `guide`
 
 ## When to use
 
@@ -20,7 +20,7 @@ There is a makevid project and the user wants it different.
 ## Steps
 
 1. `get_video` with the project; without its name, `get_video` alone lists them.
-2. Turn the request into edits: words → `lines`, `title`, `text`, `button`; colours, fonts and logo → `set_style`; pace → `seconds`; order → remove and insert with `scenes[n]+`; another tune → `listen`, and the chosen `music` with its `seed`; shape → `format`. "It was better before" → `history` with `go: "undo"`.
+2. A comment about a second of the video goes to `at_second`. Something new that they want goes in `brief`. Turn the request into edits: words → `lines`, `title`, `text`, `button`; colours, fonts and logo → `set_style`; pace → `seconds`; order → remove and insert with `scenes[n]+`; another tune → `listen`, and the chosen `music` with its `seed`; shape → `format`. "It was better before" → `history` with `go: "undo"`.
 3. `edit_video` once with all of them. Its answer says what changed: nothing else should be there. Then `preview`.
 4. Record again only if the screens themselves must change, under the same name.
 5. If a render is going on, `render_cancel` first. Then `render`.

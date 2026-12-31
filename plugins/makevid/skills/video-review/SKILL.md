@@ -11,7 +11,7 @@ metadata:
 
 An honest opinion, scene by scene, with the correction for each problem.
 
-Tools: `guide`, `get_video`, `inspect`, `preview`, `edit_video`, `add_file`
+Tools: `guide`, `get_video`, `brief`, `inspect`, `preview`, `edit_video`, `add_file`
 
 ## When to use
 

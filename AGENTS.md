@@ -18,6 +18,9 @@ To make a video with makevid, read [`guide.md`](guide.md) instead: it is what th
 | `src/skills.js` | The skills that `guide` gives to every agent |
 | `src/templates.js` | Starting points, one per purpose |
 | `src/check.js`, `src/estimate.js` | `makevid check`: problems with their fixes, and how long a render takes |
+| `src/brief.js` | What the user asked for, and the comparison of the video with it |
+| `src/reference.js`, `src/moment.js` | A video that the user likes, measured; what there is at a second they speak of |
+| `src/product.js`, `src/brands.js` | What is kept of a product and of a brand between projects |
 | `src/inspect.js` | `makevid inspect`: what is measured on the drawn page |
 | `src/history.js` | The versions of a `video.json` |
 | `src/preferences.js`, `src/recent.js` | What the user wants in every video, and what the last ones were like |

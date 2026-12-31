@@ -11,7 +11,7 @@ metadata:
 
 A vertical video that has to earn the next second from the first one.
 
-Tools: `guide`, `open`, `look`, `act`, `record`, `brand`, `set_style`, `template`, `animation`, `listen`, `song`, `save_video`, `edit_video`, `preview`, `inspect`, `render`, `render_status`
+Tools: `guide`, `brief`, `reference`, `storyboard`, `product`, `open`, `look`, `act`, `record`, `brand`, `set_style`, `template`, `animation`, `listen`, `song`, `save_video`, `edit_video`, `preview`, `inspect`, `render`, `render_status`
 
 ## When to use
 

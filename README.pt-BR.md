@@ -108,11 +108,12 @@ Peça, em qualquer idioma:
 
 O agente então:
 
-1. abre o site e lê o nome, as cores e o logo;
-2. navega e escolhe o que vale a pena mostrar;
-3. grava algumas cenas curtas;
-4. escreve o roteiro e mostra uma folha com momentos do vídeo;
-5. monta o MP4 e diz onde ele está.
+1. anota o que você pediu, e pergunta só o que mudaria o vídeo;
+2. abre o site e lê o nome, as cores e o logo;
+3. navega, escolhe o que vale a pena mostrar, e mostra a história em esboços;
+4. grava algumas cenas curtas;
+5. mostra uma folha com momentos do vídeo, e o compara com o que você pediu;
+6. monta o MP4 e diz onde ele está.
 
 Um vídeo de 30 segundos tem 900 quadros. A montagem leva de um a alguns minutos, conforme o computador.
 
@@ -133,6 +134,8 @@ Alterações, depois da primeira versão:
 - "Agora um horizontal para o YouTube, e um em espanhol."
 - "Me mostre três ideias antes de começar." "Gostei da segunda, mas com a abertura da primeira."
 - "Faça uma animação de café sendo servido para a abertura." "Quero ouvir dois tipos de música."
+- "Quero no ritmo deste vídeo: ~/Desktop/gostei.mp4." "Aos 7 segundos está rápido demais."
+- "Me mostre a história antes de gravar." "Use a mesma identidade do último vídeo, e nunca diga *barato*."
 - "Estava melhor antes, volte." "Me mostre três versões lado a lado."
 - "Quero tudo para postar: vertical e quadrado, com capa e texto."
 - "Use um funk de verdade, livre para usar." "Termine com um botão de inscrever-se." "Conte até os nossos 1.284 clientes."
@@ -222,6 +225,7 @@ Cada vídeo é uma pasta em `~/makevid`:
   .history.json        as anteriores, para "volte como estava"
   .cache/              as cenas já montadas. Pode apagar quando quiser
   style.json           as cores, as fontes e o logo que você escolheu
+  brief.json           o que você pediu, e o que o agente supôs
   screens/             o que foi gravado
   assets/              logo, fontes, imagens, música
   out/acme.mp4         o vídeo
@@ -306,6 +310,12 @@ Toda cena aceita `seconds`, `voice` (`{"file": "assets/voz.wav", "text": "O que 
 | `makevid new <projeto> [modelo]` | Começa um vídeo por um modelo. Sem modelo, diz quais existem |
 | `makevid animation <projeto> <nome>` | Momentos de `animations/<nome>.js`, em uma imagem |
 | `makevid listen <projeto> [o quê…]` | Amostras para ouvir: estilos, como `lofi` ou `drive:0.8`, e efeitos, como `pop`. Sem nada, três músicas diferentes |
+| `makevid brief <projeto>` | O que foi pedido, e se o vídeo tem |
+| `makevid storyboard <projeto>` | Um quadro de cada cena, antes de gravar |
+| `makevid reference <projeto> <arquivo>` | Mede um vídeo de que você gosta: ritmo, cores, música |
+| `makevid at <projeto> <segundo>` | O que há num segundo, e como mudar |
+| `makevid product [nome]` | O que se sabe de um produto, dos vídeos anteriores |
+| `makevid brand-profile [nome]` | As marcas guardadas; `--save <projeto>`, `--use <projeto>` |
 | `makevid song <projeto> <palavras…>` | Músicas de verdade livres para usar; `--use <id>` põe uma no vídeo, na batida dela |
 | `makevid brand <projeto> <endereço>` | Cores, fontes e logo de um site, em JSON, com um `theme` pronto para usar |
 | `makevid check <projeto> [--json]` | O que está errado, como corrigir e quanto demora para montar o vídeo |
@@ -331,7 +341,7 @@ makevid render makevid/examples/locdev
 
 ## Ferramentas
 
-O que o agente recebe: `guide` (como fazer um bom vídeo), `setup`, `open`, `look`, `act`, `record`, `close`, `brand` (nome, cores, fontes e logo de um site), `set_style`, `add_file`, `template` (modelos), `animation` (guarda uma que o agente escreveu, e mostra), `listen` (amostras de música e efeitos), `song` (músicas de verdade, livres para usar), `save_video`, `edit_video`, `get_video`, `history` (voltar e avançar), `preview`, `inspect` (mede o que é difícil de ler), `fix`, `compare_versions` (várias ideias numa imagem), `render`, `render_status`, `preferences` e `render_cancel`. Há também o prompt `make-video`, para clientes que listam prompts.
+O que o agente recebe: `guide` (como fazer um bom vídeo), `setup`, `open`, `look`, `act`, `record`, `close`, `brand` (nome, cores, fontes e logo de um site), `set_style`, `add_file`, `template` (modelos), `animation` (guarda uma que o agente escreveu, e mostra), `listen` (amostras de música e efeitos), `song` (músicas de verdade, livres para usar), `brief` (o que você pediu, e se o vídeo tem), `storyboard`, `reference` (um vídeo de que você gosta, medido), `at_second` (um comentário sobre um segundo), `product` e `brand_profile` (o que já se sabe para o próximo vídeo), `save_video`, `edit_video`, `get_video`, `history` (voltar e avançar), `preview`, `inspect` (mede o que é difícil de ler), `fix`, `compare_versions` (várias ideias numa imagem), `render`, `render_status`, `preferences` e `render_cancel`. Há também o prompt `make-video`, para clientes que listam prompts.
 
 ## Configurações
 

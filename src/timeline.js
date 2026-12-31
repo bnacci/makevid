@@ -308,7 +308,7 @@ export function seek(elements, words) {
 }
 
 /** Every text inside a value, with its path: [["scenes[0].title", "Hi"], …]. */
-const texts = (value, path) =>
+export const texts = (value, path) =>
   typeof value === "string"
     ? [[path, value]]
     : value && typeof value === "object"
@@ -416,8 +416,8 @@ export function build(video, recordings = {}, clips = {}, voices = {}) {
         );
       }
     } else if (s.type === "screen") {
-      if ([s.recording, s.image, s.clip].filter(Boolean).length !== 1) {
-        throw new Error(`${where}: give exactly one of recording, image or clip`);
+      if ([s.recording, s.image, s.clip, s.sketch].filter(Boolean).length !== 1) {
+        throw new Error(`${where}: give exactly one of recording, image, clip or sketch`);
       }
       if (s.recording) {
         recording = recordings[s.recording];
@@ -430,6 +430,13 @@ export function build(video, recordings = {}, clips = {}, voices = {}) {
           throw new Error(`${where}: the recording "${s.recording}" has no image`);
         }
         natural = clamp(2 + 0.75 * groups(recording.steps).list.length, 2.5, 6);
+      } else if (s.sketch) {
+        recording = s.device === "phone" ? {width: 390, height: 844} : {width: 1000, height: 900};
+        recording.steps = [];
+        natural = 3;
+        warn("sketch", `${at}.sketch`, `${where}: "${s.sketch}" is still to be filmed`, {
+          suggestion: "Record it, and put the recording in the place of sketch",
+        });
       } else {
         const size = clips[s.image ?? s.clip] ?? {width: 1000, height: 900};
         recording = {...size, steps: s.image ? [{image: s.image}] : []};
@@ -942,12 +949,17 @@ export function build(video, recordings = {}, clips = {}, voices = {}) {
 }
 
 /** A text without case, punctuation or extra spaces, to look for one inside another. */
-const same = x =>
+export const same = x =>
   ` ${x
     .toLowerCase()
     .replace(/[^\p{L}\p{N}\s]/gu, "")
     .replace(/\s+/g, " ")
     .trim()} `;
+
+/** When a scene is at rest: everything is in, and the next one has not begun to come. */
+export const settled = s =>
+  Math.round((s.a + Math.max(s.length * 0.5, Math.min(s.length * 0.82, s.length - 0.45))) * 100) /
+  100;
 
 /**
  * Moments one after the other in a scene, to see it move: from its cut to the next one.

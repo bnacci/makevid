@@ -48,6 +48,12 @@ Then say which one you would follow, and why, and ask: one of these, a mixture, 
 
 The chosen one goes in `direction`, in `save_video`. When in doubt later, it decides.
 
+## A video that they like
+
+"Something like this one" says more than ten adjectives. With the file, `reference` measures it: how long the shots are, how they change, how much moves, the colours, the tempo. Look at its frames too. Then say in two lines what you take (the pace, the light, the energy) and what you do not (its images, its words, its music, its jokes, its brand), and ask what they like in it: it may be the voice, and not the cuts.
+
+From a page of YouTube, Instagram or TikTok, ask for a file that they may use; do not download it. A page that they only want to describe is enough with words.
+
 ## Choose what to show
 
 - Use the product first. List what changes on screen when it works, then keep the 3 to 6 changes that prove the message. Settings, empty lists and menus rarely do.

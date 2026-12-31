@@ -999,6 +999,9 @@
             mix,
             random: rnd,
             wide,
+            /** The width of a number whose digits are all as wide as a zero. */
+            even: (text, size, weight) =>
+              [...text].reduce((n, ch) => n + wide(/\d/.test(ch) ? "0" : ch, size, weight), 0),
             number: (v, digits = 0) =>
               new Intl.NumberFormat(lang, {
                 minimumFractionDigits: digits,
@@ -1648,7 +1651,45 @@
             if (bar) g.drawImage(i, 0, 0, i.naturalWidth, 1, 0, 0, W, bar + 1);
             g.globalAlpha = 1;
           };
-          if (s.clip) {
+          if (s.sketch) {
+            // Nothing that could pass for the product: a box with a cross, and what goes there.
+            g.fillStyle = "#e9e7e2";
+            g.fillRect(0, 0, W, H);
+            g.strokeStyle = "#17171b2e";
+            g.lineWidth = 5;
+            g.beginPath();
+            g.moveTo(0, 0);
+            g.lineTo(W, H);
+            g.moveTo(W, 0);
+            g.lineTo(0, H);
+            g.stroke();
+            g.setLineDash([34, 24]);
+            g.strokeStyle = "#17171b70";
+            g.strokeRect(34, 34, W - 68, H - 68);
+            g.setLineDash([]);
+            const size = Math.min(76, W / 12);
+            g.font = `650 ${size}px Text, "Text fallback", sans-serif`;
+            g.textAlign = "center";
+            g.textBaseline = "middle";
+            const rows = [];
+            for (const word of s.sketch.split(" ")) {
+              const next = rows.length ? `${rows.at(-1)} ${word}` : word;
+              if (rows.length && g.measureText(next).width <= W * 0.72)
+                rows[rows.length - 1] = next;
+              else rows.push(word);
+            }
+            const tall = rows.length * size * 1.25;
+            const most = Math.max(...rows.map(r => g.measureText(r).width));
+            g.fillStyle = "#e9e7e2";
+            g.fillRect(
+              (W - most) / 2 - size,
+              (H - tall) / 2 - size * 0.7,
+              most + size * 2,
+              tall + size * 1.4,
+            );
+            g.fillStyle = "#17171b";
+            rows.forEach((r, i) => g.fillText(r, W / 2, (H - tall) / 2 + (i + 0.5) * size * 1.25));
+          } else if (s.clip) {
             const f = Math.min(s.source.frames, Math.floor(u * V.fps * (s.speed || 1)) + 1);
             const i = new Image();
             i.src = `${FRAMES}/clip-${s.index}-${String(f).padStart(5, "0")}.jpg`;

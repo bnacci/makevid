@@ -11,7 +11,7 @@ metadata:
 
 From one sentence to an MP4. The other skills are this one with decisions already taken.
 
-Tools: `guide`, `open`, `look`, `act`, `record`, `brand`, `set_style`, `template`, `animation`, `listen`, `song`, `save_video`, `edit_video`, `compare_versions`, `preview`, `inspect`, `fix`, `render`, `render_status`
+Tools: `guide`, `brief`, `reference`, `storyboard`, `product`, `open`, `look`, `act`, `record`, `brand`, `set_style`, `template`, `animation`, `listen`, `song`, `save_video`, `edit_video`, `compare_versions`, `preview`, `inspect`, `fix`, `render`, `render_status`
 
 ## When to use
 

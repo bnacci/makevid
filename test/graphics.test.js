@@ -47,6 +47,8 @@ test("every graphic is drawn whole in every format, and can be read", async () =
               seconds: 3,
               graphics: [{kind: "like", value: 1284}, {kind: "subscribe"}],
             },
+            // Digits of the same width take more room than they seem to.
+            {type: "graphic", seconds: 3, graphics: [{kind: "counter", value: 1284000}]},
           ],
         }),
       );
@@ -69,7 +71,7 @@ test("every graphic is drawn whole in every format, and can be read", async () =
       assert.equal(said("rating"), "4,5");
       assert.match(
         scenes
-          .at(-1)
+          .at(-2)
           .texts.map(t => t.text)
           .join(" "),
         /Like it\? 1\.284 Inscrito/,
