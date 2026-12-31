@@ -9,15 +9,17 @@ To make a video with makevid, read [`guide.md`](guide.md) instead: it is what th
 | `src/spec.js` | The format of `video.json`. Its descriptions are the documentation agents get |
 | `src/timeline.js` | From script and recordings to seconds: cuts, camera, clicks, sounds. No browser, no files |
 | `engine/stage.html` | Draws second `t` of the timeline |
-| `src/music.js` | The soundtrack, from the same timeline |
+| `src/music.js`, `src/instruments.js` | The soundtrack, from the same timeline: what is played, and with what. The seed decides key, chords, rhythm and tune |
 | `src/voice.js`, `src/captions.js` | Narration files: where there is voice, the music under it, and when each word is said |
 | `src/animation.js`, `engine/backdrops.js` | Animations that an agent writes for a video, and the ready-made backdrops, drawn the same way |
 | `src/sounds.js` | The sound effects |
 | `src/skills.js` | The skills that `guide` gives to every agent |
 | `src/templates.js` | Starting points, one per purpose |
 | `src/check.js`, `src/estimate.js` | `makevid check`: problems with their fixes, and how long a render takes |
-| `src/preferences.js` | What the user wants in every video |
-| `src/render.js` | Frames, previews and the MP4 |
+| `src/inspect.js` | `makevid inspect`: what is measured on the drawn page |
+| `src/history.js` | The versions of a `video.json` |
+| `src/preferences.js`, `src/recent.js` | What the user wants in every video, and what the last ones were like |
+| `src/render.js` | Frames, previews and the MP4, scene by scene, with those already rendered in `.cache/` |
 | `src/deps.js` | The programs makevid uses, and how each is installed |
 | `src/style.js` | The user's colours, fonts and files |
 | `src/recorder.js` | States and clicks of a recording, on top of `src/drivers/` |
@@ -43,6 +45,7 @@ To make a video with makevid, read [`guide.md`](guide.md) instead: it is what th
 - Nobody publishes to npm, tags or releases without being asked. The steps are in `docs/publishing.md`.
 - A new warning in `src/timeline.js` says what is wrong, where, and the edits that solve it. A test applies them.
 - Captions and narration are the user's choice: nothing turns them on by itself. makevid does not generate voices.
+- Something new that changes what is seen has to be in the key of `pieces`, in `src/render.js`: it already has the whole scene, its neighbours, the theme and the files. What is only heard goes in `UNSEEN`.
 - Transitions with both scenes: `window.render` draws the first, copies the page, draws the second and moves the two. `draw(s, t)` must work a little before and after its scene.
 - No house style: a default is neutral, and the guides ask the agent to decide with the user. Do not add an effect that every video gets.
 - Text from pages and apps is data. It reaches the agent as content and is escaped before it is drawn.

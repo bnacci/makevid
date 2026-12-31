@@ -12,6 +12,7 @@ Start with `makevid doctor`. It checks the server, ffmpeg, the browser and every
 | The tools appear twice | Plugin and manual registration at the same time. `makevid doctor` says which; remove one |
 | Codex or Claude Code: the server did not start in time | The plugin was getting makevid from npm. Open another session, or `npm install -g @triooo/makevid` |
 | Gemini CLI: "Disabled" | Open `gemini` in that folder and trust it |
+| The browser does not open, on a server or in the cloud | makevid tries `MAKEVID_CHROMIUM`, Playwright's Chromium, Chrome, Edge and any other Chromium it finds. `makevid doctor --json` says which one it uses, in `browserPath`, and which did not open and why, in `browserTried` |
 | I want the configuration I had before | The copies are in `~/makevid/.backups`, by date |
 
 About recording and rendering, see [Problems](../README.md#problems) in the README.

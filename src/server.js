@@ -15,10 +15,13 @@ import {openAndroid, openIOS} from "./drivers/phone.js";
 import {openElectron, openPort, openWeb} from "./drivers/web.js";
 import {contactSheet, Session} from "./recorder.js";
 import {animate} from "./animation.js";
-import {sentence} from "./check.js";
+import {fix, sentence} from "./check.js";
 import {always} from "./skills.js";
 import {forget, numbered, preferences, remember, reminder} from "./preferences.js";
-import {hear, hearSounds, plan, render, sheet} from "./render.js";
+import {board, deliver, hear, hearSounds, plan, render, sheet, suggestions} from "./render.js";
+import {changes, move, story} from "./history.js";
+import {inspect} from "./inspect.js";
+import {earlier} from "./recent.js";
 import {
   colour,
   edit,
@@ -37,7 +40,7 @@ import {
 import {bring, chosen, font, isFont, keep} from "./style.js";
 import {forecast} from "./estimate.js";
 import {brief, catalogue, TEMPLATES} from "./templates.js";
-import {contrast} from "./timeline.js";
+import {contrast, strip} from "./timeline.js";
 import {check, missing, probe} from "./tools.js";
 
 /** The version that the server announces. */
@@ -251,7 +254,8 @@ export function createServer() {
     async ({topic = "video"}) =>
       readFileSync(new URL(guides[topic], import.meta.url), "utf8") +
       (topic === "video" ? always() : "") +
-      reminder(),
+      reminder() +
+      (["video", "direction"].includes(topic) ? earlier() : ""),
     {readOnly: true, parallel: true},
   );
 
@@ -438,7 +442,7 @@ export function createServer() {
       return [
         image(shown.file),
         text(
-          `Saved "${name}" (${data.width}x${data.height}). States shown, in order: ${shown.numbers.join(", ")}. Check that nothing private appears.\n${data.steps.map(x => JSON.stringify(x)).join("\n")}`,
+          `Saved "${name}" (${data.width}x${data.height}). States shown, in order: ${shown.numbers.join(", ")}. Check that nothing private appears.${data.elements ? `\nWords on the last screen, that \`focus\` can name: ${data.elements.map(e => JSON.stringify(e.text)).join(", ")}` : ""}\n${data.steps.map(x => JSON.stringify(x)).join("\n")}`,
         ),
       ];
     },
@@ -586,15 +590,16 @@ export function createServer() {
   const saved = async (name, data) => {
     const dir = projectDir(name);
     const path = join(dir, "video.json");
-    const before = existsSync(path) && readFileSync(path);
-    save(dir, data);
+    const before = existsSync(path) && readFileSync(path, "utf8");
     // A video that cannot be built is not kept.
-    try {
-      return `Saved. Look at it with preview.\n${await summary(name)}`;
-    } catch (error) {
-      if (before) writeFileSync(path, before);
-      throw error;
+    if (before) {
+      const parsed = Video.safeParse(structuredClone(data));
+      if (!parsed.success) throw new Error(explain(parsed.error, data));
+      await plan(dir, parsed.data);
     }
+    save(dir, data);
+    const what = before ? ` Changed:\n${changes(JSON.parse(before), data)}\n` : "";
+    return `Saved.${what} Look at it with preview.\n${await summary(name)}`;
   };
 
   tool(
@@ -646,7 +651,7 @@ export function createServer() {
 
   tool(
     "listen",
-    "Makes audio samples for the user to hear before rendering, in seconds: the whole soundtrack of this video in up to four versions, or sound effects by name. You cannot hear them: give the user the paths, say in a few words how each one feels, and ask which they prefer.",
+    "Makes audio samples for the user to hear before rendering, in seconds: the soundtrack of this video in up to four versions, or sound effects by name. Without versions or sounds, makes three different ones for this video. You cannot hear them, so each one comes with its key, tempo, chords and how loud every scene is. Give the user the paths, say in a few words how each one feels, and ask which they prefer.",
     {
       project,
       versions: z
@@ -655,6 +660,12 @@ export function createServer() {
         .max(4)
         .optional()
         .describe('Such as [{style: "lofi", energy: 0.4}, {style: "drive"}]'),
+      seconds: z
+        .number()
+        .min(3)
+        .max(60)
+        .optional()
+        .describe("Length of each sample, around the climax. Default: the whole video"),
       sounds: z
         .array(z.enum(SOUNDS))
         .min(1)
@@ -664,10 +675,18 @@ export function createServer() {
     },
     async a => {
       const dir = projectDir(a.project);
-      if (!a.versions && !a.sounds) throw new Error("Give versions of the music, or sounds");
+      const versions =
+        a.versions ??
+        (a.sounds
+          ? []
+          : suggestions(
+              JSON.parse(readFileSync(join(dir, "video.json"), "utf8")).music ?? {},
+              a.project,
+            ));
       const made = [
-        ...(await hear(dir, a.versions ?? [])).map(
-          (f, i) => `${f}  ${JSON.stringify(a.versions[i])}`,
+        ...(await hear(dir, versions, a.seconds)).map(
+          ({file, music, about}) =>
+            `${file}\n  music: ${JSON.stringify(music)}${about ? `\n  ${about.key}, ${about.bpm} BPM, ${about.chords.join(" ")}; ${about.opensUpAt.length ? `opens up at ${about.opensUpAt.join(", ")} s` : "no climax: no scene is the reveal"}; last chord at ${about.lastChordAt} s. Loudness by scene: ${about.loudness.join(" ")}` : ""}`,
         ),
         ...(a.sounds
           ? [
@@ -675,7 +694,7 @@ export function createServer() {
             ]
           : []),
       ];
-      return `${made.join("\n")}\n\nAsk the user to open them and choose. Then put the choice in music, or in the scene's sounds.`;
+      return `${made.join("\n")}\n\nAsk the user to open them and choose. Then put the choice in music, with its seed, or in the scene's sounds.`;
     },
     {needs: () => ["ffmpeg"]},
   );
@@ -689,7 +708,7 @@ export function createServer() {
 
   tool(
     "edit_video",
-    'Changes parts of the video. path examples: "scenes[2].title", "theme.accent", "format", "music.seed". Without value, removes it. "scenes[1]+" inserts before scene 1. Edits run in order.',
+    'Changes parts of the video. path examples: "scenes[2].title", "scenes[pricing].title" for the scene with that id, "theme.accent", "format", "music.seed". Without value, removes it. "scenes[1]+" inserts before scene 1. Edits run in order.',
     {
       project,
       edits: z
@@ -702,6 +721,67 @@ export function createServer() {
         a.project,
         edit(JSON.parse(readFileSync(join(projectDir(a.project), "video.json"), "utf8")), a.edits),
       ),
+  );
+
+  tool(
+    "history",
+    "Goes back and forward in the versions of the video, or says what each change did. Use it when the user prefers how it was, instead of writing the old values again.",
+    {
+      project,
+      go: z.enum(["undo", "redo"]).optional().describe("Without it, only lists the versions"),
+      steps: z.number().int().min(1).max(50).optional().describe("Default 1"),
+    },
+    async ({project: name, go, steps = 1}) => {
+      const dir = projectDir(name);
+      if (!go) return story(dir);
+      const path = join(dir, "video.json");
+      const before = JSON.parse(readFileSync(path, "utf8"));
+      let data;
+      for (let i = 0; i < steps; i++) {
+        const step = move(dir, go);
+        data = step.data;
+        writeFileSync(path, JSON.stringify(data, null, 2) + "\n");
+        step.commit();
+      }
+      return `Now:\n${changes(before, data)}\n${await summary(name)}`;
+    },
+  );
+
+  tool(
+    "fix",
+    "Applies by itself the corrections that the warnings of the video bring, those of `inspect` included, and says what it changed. Then look at it with preview.",
+    {project},
+    async a => {
+      const dir = projectDir(a.project);
+      const {applied, left} = await fix(dir);
+      return `${applied.length ? `Corrected:\n- ${applied.join("\n- ")}` : "There was nothing that could be corrected by itself."}${left.length ? `\n\nThese need you:\n- ${left.join("\n- ")}` : ""}\n\n${await summary(a.project)}`;
+    },
+    {needs: BASE},
+  );
+
+  tool(
+    "inspect",
+    "Measures the video as it is drawn, scene by scene: where each text is, its size, its contrast over what is really behind it, what is cut, overlapped, under an app's buttons or without time to be read. Gives a score, the problems with their fixes, and, apart, suggestions of style. Use it before showing the video; it does not replace looking at `preview`.",
+    {
+      project,
+      details: z
+        .boolean()
+        .optional()
+        .describe("true adds the box, size, colour and contrast of every text"),
+    },
+    async a => {
+      const {file, score, problems, suggestions, times, scenes} = await inspect(
+        projectDir(a.project),
+      );
+      const list = found => found.map(p => `- ${sentence(p)}`).join("\n");
+      return [
+        image(file),
+        text(
+          `Score: ${score} of 100. It counts what was measured; it does not say whether the idea is good.\nMoments in the picture: ${times.join(", ")} s. What is framed in red has a problem.\n\n${problems.length ? `Problems:\n${list(problems)}` : "No problems."}${suggestions.length ? `\n\nSuggestions, to follow or not:\n${list(suggestions)}` : ""}${a.details ? `\n\n${JSON.stringify(scenes)}` : ""}`,
+        ),
+      ];
+    },
+    {readOnly: true, needs: BASE},
   );
 
   tool(
@@ -736,6 +816,8 @@ export function createServer() {
               device: r.device,
               states: r.steps.filter(s => s.image).length,
               steps: r.steps.filter(s => !s.image || s.changed),
+              // What `focus` can name.
+              words: r.elements?.map(e => e.text),
             },
           ]),
         ),
@@ -748,17 +830,58 @@ export function createServer() {
 
   tool(
     "preview",
-    "Draws moments of the video on one image, in seconds. Without times, picks the important ones of every scene. One time gives a larger image. Always look before rendering.",
+    "Draws moments of the video on one image. Without times, picks the important ones of every scene. One time gives a larger image. With `scene`, twelve moments of it in a row, to see how it moves. Always look before rendering.",
     {
       project,
-      times: z.array(z.number().min(0)).max(24).optional(),
+      times: z.array(z.number().min(0)).max(24).optional().describe("In seconds"),
+      scene: z
+        .union([z.number().int().min(0), z.string()])
+        .optional()
+        .describe("Its number or its id: a strip of that scene, transitions included"),
     },
     async a => {
-      const {file, times, timeline} = await sheet(projectDir(a.project), a.times);
+      const {file, times, timeline} = await sheet(
+        projectDir(a.project),
+        a.scene === undefined ? a.times : t => strip(t, a.scene),
+      );
       return [
         image(file),
         text(
           `Left to right, top to bottom: ${times.map(t => `${t} s`).join(", ")}. Total ${timeline.seconds} s. ${forecast(timeline)}${warnings(timeline)}`,
+        ),
+      ];
+    },
+    {needs: BASE},
+  );
+
+  tool(
+    "compare_versions",
+    "Draws two to four versions of the video on one image, one row each, so that the user chooses a direction by looking and not by imagining. Each one is `edits` over the current video, or a whole `video`. They must differ in idea: opening, order, movement and backgrounds, not only in colour. Nothing is saved: then use save_video or edit_video with the chosen one.",
+    {
+      project,
+      versions: z
+        .array(
+          z.object({
+            name: z.string().min(1).max(40),
+            edits: z
+              .array(z.object({path: z.string(), value: z.any().optional()}))
+              .max(50)
+              .optional(),
+            // Not the whole schema again: every agent would load it twice.
+            video: z.record(z.string(), z.any()).optional().describe("As in save_video, whole"),
+          }),
+        )
+        .min(2)
+        .max(4),
+    },
+    async a => {
+      const dir = projectDir(a.project);
+      mkdirSync(dir, {recursive: true});
+      const {file, rows} = await board(dir, a.versions);
+      return [
+        image(file),
+        text(
+          `${file}\n${rows.map((r, i) => `Row ${i + 1}, ${r.name}: ${r.timeline.seconds} s; moments ${r.times.join(", ")} s`).join("\n")}\n\nShow it to the user, say which one you would follow and why, and wait. Nothing was saved.`,
         ),
       ];
     },
@@ -788,30 +911,80 @@ export function createServer() {
     }
     if (job.stop.signal.aborted) return `The rendering of ${name} was cancelled.`;
     if (job.error) throw job.error;
-    if (!job.file) {
-      return `Rendering ${name}: ${Math.round(job.progress * 100)} %. Call render_status to keep waiting.`;
+    if (!job.files) {
+      const spent = (Date.now() - job.started) / 1000;
+      // Before a tenth of it there is nothing to go by.
+      const left =
+        job.progress > 0.1
+          ? ` About ${Math.max(1, Math.round((spent / job.progress) * (1 - job.progress)))} s left.`
+          : "";
+      return `Rendering ${name}: ${Math.round(job.progress * 100)} %.${left} Call render_status to keep waiting.`;
     }
-    const {seconds, width, height} = await probe(job.file);
-    return `Done: ${job.file}\n${width}x${height}, ${seconds} s, ${(statSync(job.file).size / 1e6).toFixed(1)} MB. The music was synthesized for this video; you cannot hear it, so ask the user to listen before posting.`;
+    const [file] = job.files;
+    const {seconds, width, height} = await probe(file);
+    const reused = job.reused
+      ? ` ${job.reused} of ${job.scenes} scenes had not changed and were not drawn again.`
+      : "";
+    if (job.draft) {
+      return `Done: ${file}\nA draft of ${width}x${height}, ${seconds} s, to see how it moves.${reused} It is not the final video: render without draft.`;
+    }
+    return `Done: ${job.files.join("\n")}\n${width}x${height}, ${seconds} s, ${(statSync(file).size / 1e6).toFixed(1)} MB.${reused} The music was synthesized for this video; you cannot hear it, so ask the user to listen before posting.`;
   };
   tool(
     "render",
-    "Renders the final MP4 with sound. Tell the user first how long `preview` said it takes; if it is not ready, use render_status.",
-    {project},
+    "Renders the final MP4 with sound. Tell the user first how long `preview` said it takes; if it is not ready, use render_status. Scenes that did not change since the last render are not drawn again, and a render that was stopped goes on from where it was.",
+    {
+      project,
+      draft: z
+        .boolean()
+        .optional()
+        .describe("true: small and at 15 frames a second, several times faster, to see it move"),
+      kit: z
+        .boolean()
+        .optional()
+        .describe(
+          "true: also a cover, the text of `post` in a file and, if there is a voice with its text, an .srt",
+        ),
+      formats: z
+        .array(z.enum(["vertical", "square", "horizontal"]))
+        .min(1)
+        .max(3)
+        .optional()
+        .describe(
+          "With kit: one MP4 and one cover for each. Everything is laid out again for each format; look at a preview of each before. Default: the one of the video",
+        ),
+    },
     async (a, ctx) => {
       const dir = projectDir(a.project);
       if (jobs.get(a.project)?.running) return report(a.project, jobs.get(a.project), ctx);
       await plan(dir);
-      const job = {progress: 0, running: true, stop: new AbortController()};
-      job.promise = render(dir, {
+      if (a.formats && !a.kit) throw new Error("formats needs kit: true");
+      if (a.draft && a.kit) throw new Error("A draft has no kit: choose one of the two");
+      const job = {
+        progress: 0,
+        running: true,
+        draft: a.draft,
+        started: Date.now(),
+        stop: new AbortController(),
+      };
+      const options = {
         signal: job.stop.signal,
         progress: k => {
           job.progress = k;
         },
-      })
+      };
+      job.promise = (
+        a.kit
+          ? deliver(dir, {...options, formats: a.formats})
+          : render(dir, {...options, draft: a.draft})
+      )
         .then(
           r => {
-            job.file = r.file;
+            Object.assign(job, {
+              files: "files" in r ? r.files : [r.file],
+              scenes: r.scenes,
+              reused: r.reused,
+            });
           },
           e => {
             job.error = e;
@@ -837,7 +1010,7 @@ export function createServer() {
   );
   tool(
     "render_cancel",
-    "Stops a render that is going on, for instance because the user wants a change first. The previous MP4, if there is one, stays.",
+    "Stops a render that is going on, for instance because the user wants a change first. The previous MP4, if there is one, stays, and so do the scenes that were ready, for the next render.",
     {project},
     async a => {
       const job = jobs.get(a.project);

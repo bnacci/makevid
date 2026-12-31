@@ -13,9 +13,10 @@ For agents that run commands and do not have makevid's MCP tools. With the MCP s
 5. **Animations.** Write the ones that the idea asks for, in `animations/<name>.js`, and look at each with `makevid animation acme <name>`.
 6. **Script.** `makevid new acme tutorial` starts one for a purpose; `makevid new` says which there are. Or write `video.json` yourself. `makevid schema` prints every field; unknown ones are refused.
 7. **`makevid check acme --json`.** See below. Repeat until `problems` is empty, or what is left is on purpose.
-8. **`makevid preview acme`** draws the important moments on one image, in seconds, without rendering. It prints the path: open the image and look. Is all text readable, whole and not covered? `makevid preview acme 4.5` shows one moment, larger.
-9. **Sound.** `makevid listen acme lofi:0.4 piano` makes samples of the soundtrack; give the user the paths, with your suggestion, and let them choose.
-10. **`makevid render acme`.** `check` said about how long it takes: tell the user first. It prints the path of the MP4. You cannot hear the music, so ask them to listen before posting.
+8. **`makevid inspect acme`** draws the video and measures it: contrast, size, what is cut, what has no time to be read. It prints a score, each problem with its fix, and a picture with them in red; `--json` has everything. `makevid fix acme` applies the corrections of `check` and `inspect`.
+9. **`makevid preview acme`** draws the important moments on one image, in seconds, without rendering. It prints the path: open the image and look. Is all text readable, whole and not covered? `makevid preview acme 4.5` shows one moment, larger, and `makevid preview acme --scene 2` how a scene moves.
+10. **Sound.** `makevid listen acme lofi:0.4 piano` makes samples of the soundtrack, and without styles three different ones; give the user the paths, with your suggestion, and let them choose.
+11. **`makevid render acme`.** With `--draft`, a small one to see it move; with `--kit`, also a cover, the text of `post` and an `.srt`. `check` said about how long it takes: tell the user first. It prints the path of the MP4. You cannot hear the music, so ask them to listen before posting.
 
 If a program is missing, ask the user before running `makevid setup --yes`: it downloads it.
 
@@ -30,7 +31,7 @@ Voice and captions are only for a user who asks for them; you may suggest them o
   "format": "vertical",
   "direction": "A messy desk that puts itself in order. Warm, no hurry",
   "theme": { "accent": "#2F6BFF", "dark": "#0E1220", "light": "#F4F6FB", "font": "Montserrat", "logo": "assets/logo-1.svg", "backdrop": "none", "motion": "fade", "transition": "slide" },
-  "music": { "style": "bright", "seed": 3 },
+  "music": { "style": "bright" },
   "scenes": [
     { "type": "image", "image": "assets/desk.jpg", "title": "Monday" },
     { "type": "screen", "image": "assets/search.png", "title": "Search", "text": "Finds words inside pictures too", "background": "accent" },
@@ -41,6 +42,7 @@ Voice and captions are only for a user who asks for them; you may suggest them o
 ```
 
 - `font` and `mono` take the name of a Google Fonts family, downloaded once and kept in `assets/`, or a file such as `assets/Acme.woff2`.
+- `makevid compare acme calm.json fast.json` draws several versions on one image, to choose a direction: each file is a whole `video.json` or a list of edits. `makevid history acme undo` goes back.
 - It is an example of the format, not a video to copy.
 - `seconds` is optional: without it, a scene lasts what its content needs. Lengths are rounded to the beat of the music.
 

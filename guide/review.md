@@ -2,6 +2,8 @@
 
 Use before every `render`, and when the user asks for an opinion. `preview` without times shows every scene; then look closer at whatever is in doubt with one to three `times`. `get_video` shows the script. You cannot hear the music: say so instead of judging it.
 
+Start with `inspect`: it measures what the eye misses (contrast over what is really behind each text, size, what is cut or overlapped, time to read), and marks it in red on a picture. Correct its problems, by hand or with `fix`, until there are none; its suggestions are only that. A score of 100 means that nothing measurable is wrong, not that the video is good: the list below is yours.
+
 Go in this order. A problem near the top makes the ones below irrelevant.
 
 1. **Safety.** Names, e-mails, balances, keys, notifications, other people's content. Anything private: record again with `hide` or sample data. Never deliver it with a warning.
@@ -9,7 +11,7 @@ Go in this order. A problem near the top makes the ones below irrelevant.
 3. **Message.** Someone who has never seen the product, without sound, can say what it is about.
 4. **Legibility.** On a phone, at arm's length: titles, and the part of the screen the scene is about. Nothing cut or under the pointer. In a Reel, nothing important in the top 250 px or the bottom 340 px: `safe: "reels"` does it. In any other video, the content is in the middle, unless the user chose another `position`.
 5. **Composition.** The camera ends on what the title says. Neighbouring backgrounds differ. The logo reads on its background.
-6. **Rhythm.** No scene too short to read or long after it was understood. The most important one is not the shortest.
+6. **Rhythm.** Look at the scenes with movement in a strip, `preview` with `scene`. No scene too short to read or long after it was understood. The most important one is not the shortest, and it is the `reveal` if the video has one.
 7. **Consistency.** One voice, one language, one set of colours and fonts; the ones from `set_style`, if there are any.
 8. **Direction.** It is the video that was agreed. The opening, the animations and the movement come from the subject; each effect belongs to something that is seen; nothing is there because it was the default.
 9. **Not made by a machine.** Go through the skill `unslop`, at the end of the main guide. The end has only what the user wanted there.

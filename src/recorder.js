@@ -46,7 +46,7 @@ export async function changed(before, after) {
  */
 export class Session {
   /**
-   * @param {any} driver {kind, device, screen(file) → {width, height}, look() → text, act(action) → {click?, box?, note?}, close()}
+   * @param {any} driver {kind, device, screen(file) → {width, height}, look() → text, words() → [{text, box}], act(action) → {click?, box?, note?}, close()}
    * @param {string} dir The project
    */
   constructor(driver, dir) {
@@ -232,6 +232,8 @@ export class Session {
     const r = this.recording;
     if (!r) throw new Error("Nothing is being recorded");
     if (!discard) await this.compare();
+    // The words of the last screen, so that the camera can be sent to one of them.
+    const elements = discard ? [] : await this.driver.words().catch(() => []);
     this.recording = null;
     const folder = join(this.dir, "screens");
     if (discard) {
@@ -251,7 +253,13 @@ export class Session {
         s.image = final;
       }
     }
-    const data = {width: r.width, height: r.height, device: this.driver.device, steps: r.steps};
+    const data = {
+      width: r.width,
+      height: r.height,
+      device: this.driver.device,
+      ...(elements.length && {elements}),
+      steps: r.steps,
+    };
     writeRecording(this.dir, r.name, data);
     return data;
   }

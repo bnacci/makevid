@@ -30,15 +30,25 @@ const HELP = `makevid: promo videos of your website or app, made by your AI agen
   makevid new <project> [template]   starts a video.json; without a template, says
                                      which ones there are
   makevid animation <project> <name> shows moments of animations/<name>.js
-  makevid listen <project> <what…>   samples to hear: styles, as lofi or
-                                     drive:0.8, and effects, as pop
+  makevid listen <project> [what…]   samples to hear: styles, as lofi or
+                                     drive:0.8, and effects, as pop. Without
+                                     them, three different ones
   makevid preferences [add|remove]   what you want in every video
   makevid check <project> [--json]   what is wrong and how to fix it, and how long
                                      the render takes
+  makevid inspect <project> [--json] measures the video as it is drawn: contrast,
+                                     size, what is cut or has no time to be read
+  makevid fix <project>              applies the corrections of check and inspect
   makevid preview <project> [times]  moments of a video on one image: 1.5,4,7. Takes
-                                     seconds; look at it before rendering
+                                     seconds; look at it before rendering.
+                                     --scene 2: how that scene moves
+  makevid compare <project> <files…> several versions on one image, to choose: each
+                                     file is a video.json or a list of edits
+  makevid history <project> [undo|redo]  the versions of a video, back and forward
   makevid still <project> <second>   one full-size frame, for a cover
-  makevid render <project>           the final MP4
+  makevid render <project>           the final MP4. --draft: small and fast, to see
+                                     it move. --kit: also cover, text and .srt;
+                                     with --formats vertical,square,horizontal
   makevid eject <project>            copies the animation page to edit by hand
   makevid config                     the configuration for a desktop app, with full paths
 
@@ -123,7 +133,10 @@ try {
     console.log(
       readFileSync(new URL(`../${files[topic]}`, import.meta.url), "utf8").trimEnd() +
         (["video", "terminal"].includes(topic) ? (await import("./skills.js")).always() : "") +
-        (await import("./preferences.js")).reminder(),
+        (await import("./preferences.js")).reminder() +
+        (["video", "terminal", "direction"].includes(topic)
+          ? (await import("./recent.js")).earlier()
+          : ""),
     );
   } else if (command === "schema") {
     console.log(JSON.stringify((await import("./spec.js")).jsonSchema(), null, 2));
@@ -188,16 +201,17 @@ try {
       ).file,
     );
   } else if (command === "listen") {
-    const {hear, hearSounds} = await import("./render.js");
+    const {hear, hearSounds, suggestions} = await import("./render.js");
     const {projectDir, SOUNDS} = await import("./spec.js");
     const wanted = process.argv.slice(4);
-    if (!name || !wanted.length) {
+    if (!name) {
       throw new Error(
         `Use: makevid listen <project> lofi drive:0.8, or names of effects: ${SOUNDS.join(", ")}`,
       );
     }
     const dir = existsSync(join(resolve(name), "video.json")) ? resolve(name) : projectDir(name);
     const sounds = wanted.filter(w => SOUNDS.includes(w));
+    /** @type {any[]} */
     const styles = wanted
       .filter(w => !SOUNDS.includes(w))
       .map(w => {
@@ -208,7 +222,14 @@ try {
           ...(seed && {seed: Number(seed)}),
         };
       });
-    for (const f of await hear(dir, styles)) console.log(f);
+    if (!wanted.length) {
+      const {music = {}} = JSON.parse(readFileSync(join(dir, "video.json"), "utf8"));
+      styles.push(...suggestions(music, name));
+    }
+    for (const {file, music, about} of await hear(dir, styles)) {
+      console.log(file);
+      console.error(`  ${JSON.stringify(music)}${about ? ` ${about.key}, ${about.bpm} BPM` : ""}`);
+    }
     if (sounds.length) console.log(await hearSounds(dir, sounds));
   } else if (command === "brand") {
     if (!name || !value) throw new Error("Use: makevid brand <project> <address>");
@@ -235,11 +256,67 @@ try {
     } finally {
       await driver.close();
     }
+  } else if (command === "history" && name) {
+    const {changes, move, story} = await import("./history.js");
+    const {projectDir} = await import("./spec.js");
+    const dir = existsSync(join(resolve(name), "video.json")) ? resolve(name) : projectDir(name);
+    if (!value) console.log(story(dir));
+    else {
+      if (value !== "undo" && value !== "redo") throw new Error("history knows undo and redo");
+      const path = join(dir, "video.json");
+      const before = JSON.parse(readFileSync(path, "utf8"));
+      const {data, commit} = move(dir, value);
+      writeFileSync(path, JSON.stringify(data, null, 2) + "\n");
+      commit();
+      console.log(changes(before, data));
+    }
+  } else if (command === "compare" && name) {
+    const {board} = await import("./render.js");
+    const {projectDir} = await import("./spec.js");
+    const files = process.argv.slice(4);
+    if (files.length < 2 || files.length > 4) {
+      throw new Error("Use: makevid compare <project> calm.json fast.json, with two to four files");
+    }
+    const dir =
+      /[\\/]/.test(name) || existsSync(join(resolve(name), "video.json"))
+        ? resolve(name)
+        : projectDir(name);
+    const {file, rows} = await board(
+      dir,
+      files.map(f => {
+        const data = JSON.parse(readFileSync(f, "utf8"));
+        return {name: f, ...(Array.isArray(data) ? {edits: data} : {video: data})};
+      }),
+    );
+    console.log(file);
+    rows.forEach((r, i) => console.error(`Row ${i + 1}: ${r.name}, ${r.timeline.seconds} s`));
+  } else if (command === "inspect" && name) {
+    const {inspect} = await import("./inspect.js");
+    const {sentence} = await import("./check.js");
+    const {projectDir} = await import("./spec.js");
+    const dir = existsSync(join(resolve(name), "video.json")) ? resolve(name) : projectDir(name);
+    const found = await inspect(dir);
+    if (process.argv.includes("--json")) console.log(JSON.stringify(found, null, 2));
+    else {
+      console.log(`Score: ${found.score} of 100`);
+      for (const p of found.problems) console.log(`problem: ${sentence(p)}`);
+      for (const p of found.suggestions) console.log(`suggestion: ${sentence(p)}`);
+      console.log(found.file);
+    }
+  } else if (command === "fix" && name) {
+    const {fix} = await import("./check.js");
+    const {projectDir} = await import("./spec.js");
+    const dir = existsSync(join(resolve(name), "video.json")) ? resolve(name) : projectDir(name);
+    const {applied, left} = await fix(dir);
+    for (const x of applied) console.log(`corrected: ${x}`);
+    for (const x of left) console.log(`left: ${x}`);
+    if (!applied.length && !left.length) console.log("Everything is fine");
   } else if (["check", "preview", "still", "render", "eject"].includes(command) && name) {
     const {projectDir} = await import("./spec.js");
     const {check, sentence} = await import("./check.js");
     const {forecast} = await import("./estimate.js");
-    const {ENGINE, plan, render, sheet, still} = await import("./render.js");
+    const {deliver, ENGINE, plan, render, sheet, still} = await import("./render.js");
+    const {strip} = await import("./timeline.js");
     const dir = existsSync(join(resolve(name), "video.json")) ? resolve(name) : projectDir(name);
     // Paths and data go to stdout, for scripts; everything else goes to stderr.
     const warn = ({timeline}) =>
@@ -266,20 +343,39 @@ try {
       if (command === "still" && !(Number(value) >= 0)) {
         throw new Error("still needs a second, such as 5.3");
       }
-      if (command === "render") console.error(forecast((await plan(dir)).timeline));
+      const has = flag => process.argv.includes(flag);
+      const after = flag => (has(flag) ? process.argv[process.argv.indexOf(flag) + 1] : undefined);
+      if (has("--draft") && has("--kit")) throw new Error("A draft has no kit");
+      const formats = after("--formats")?.split(",");
+      for (const f of formats ?? []) {
+        if (!["vertical", "square", "horizontal"].includes(f)) {
+          throw new Error(`formats are vertical, square and horizontal; not ${f}`);
+        }
+      }
+      const progress = k =>
+        process.stderr.isTTY &&
+        process.stderr.write(`\r${Math.round(k * 100)} % ${k === 1 ? "\n" : ""}`);
+      if (command === "render" && !has("--draft"))
+        console.error(forecast((await plan(dir)).timeline));
       /** @type {any} */
       const done =
         command === "preview"
-          ? await sheet(dir, value?.split(",").map(Number))
+          ? await sheet(
+              dir,
+              has("--scene")
+                ? t => strip(t, after("--scene") ?? "")
+                : value?.split(",").map(Number),
+            )
           : command === "still"
             ? await still(dir, Number(value))
-            : await render(dir, {
-                progress: k =>
-                  process.stderr.isTTY &&
-                  process.stderr.write(`\r${Math.round(k * 100)} % ${k === 1 ? "\n" : ""}`),
-              });
+            : has("--kit") || formats
+              ? await deliver(dir, {formats, progress})
+              : await render(dir, {draft: has("--draft"), progress});
       warn(done);
-      console.log(done.file);
+      console.log((done.files ?? [done.file]).join("\n"));
+      if (done.reused) {
+        console.error(`${done.reused} of ${done.scenes} scenes had not changed`);
+      }
       if (command === "preview") {
         console.error(
           `Moments: ${done.times.join(", ")} s. Open the image and look for cut or unreadable text before rendering. ${forecast(done.timeline)}`,

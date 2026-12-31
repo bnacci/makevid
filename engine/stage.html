@@ -400,6 +400,24 @@
             );
           });
         }
+        if (how === "drop") {
+          return W().forEach((w, i) => {
+            // It falls, touches the line, and bounces less each time.
+            const v = t - i * 0.1;
+            const g = 0.3;
+            const k = v < g ? 1 - (v / g) ** 2 : 0;
+            const hop = (from, long, high) =>
+              v > from && v < from + long
+                ? 4 * high * ((v - from) / long) * (1 - (v - from) / long)
+                : 0;
+            const up = k * 420 + hop(g, 0.22, 46) + hop(g + 0.22, 0.14, 14);
+            const flat = Math.exp(-(((v - g) / 0.035) ** 2)) * 0.16;
+            w.querySelectorAll(".ch").forEach(open);
+            w.style.opacity = cl(v / 0.08);
+            w.style.transformOrigin = "50% 90%";
+            w.style.transform = `translateY(${-up}px) rotate(${k * (i % 2 ? 9 : -9)}deg) scale(${1 + flat * 0.6},${1 - flat})`;
+          });
+        }
         if (how === "flip") {
           return C().forEach((c, i) => {
             const v = t - i * step;
@@ -448,6 +466,17 @@
         }
         if (how === "underline") {
           i.style.cssText = `left:-.03em;right:-.03em;bottom:-.02em;height:.09em;border-radius:.06em;background:${c};clip-path:inset(0 ${(1 - k) * 100}% 0 0)`;
+        } else if (how === "sketch") {
+          // Two strokes of a pen, never the same line twice.
+          i.style.cssText = `left:-.06em;right:-.06em;bottom:-.2em;height:.32em;z-index:1`;
+          i.innerHTML = [0, 1]
+            .map(n => {
+              const w = j => rnd(s.index * 17 + n * 5 + j) * 7 - 3.5;
+              const y = 9 + n * 9;
+              const path = `M${2 + n * 9} ${y + w(1)}C${30 + w(2)} ${y - 8 + w(3)},${64 + w(4)} ${y + 6 + w(5)},${98 - n * 14} ${y - 3 + w(6)}`;
+              return `<svg class="abs" width="100%" height="100%" viewBox="0 0 100 28" preserveAspectRatio="none" fill="none" stroke="${c}" stroke-width=".075em" stroke-linecap="round" style="overflow:visible;clip-path:inset(-60% ${100 - cl(k * 2 - n) * 104}% -60% -4%)"><path vector-effect="non-scaling-stroke" d="${path}"/></svg>`;
+            })
+            .join("");
         } else if (how === "circle") {
           i.style.cssText = `left:-.22em;right:-.22em;top:-.06em;bottom:-.12em;border:.075em solid ${c};border-radius:50%;transform:rotate(-2.5deg);-webkit-mask-image:conic-gradient(from -70deg,#000 ${k * 100}%,transparent ${k * 100}%)`;
         } else {
@@ -880,6 +909,9 @@
           },
           data: s.data || {},
           images: s.pictures || [],
+          snippets: T.snippets || [],
+          logo: T.logo ? $("#logo") : null,
+          still: s.stillPicture || null,
           pointer,
           random: i => rnd(i),
           clamp: cl,
@@ -1019,6 +1051,7 @@
             await Promise.all(s.source.images.map(picture));
           }
           if (s.type === "image") await picture(s.image);
+          if (s.still) s.stillPicture = await picture(s.still);
           if (s.images) s.pictures = await Promise.all(s.images.map(picture));
           if (s.type === "compare") await compare(s);
           if (s.type === "list") list(s);
@@ -1084,7 +1117,7 @@
             ));
             s.rows_ = s.lines.map((l, i) =>
               make(
-                `<div class="abs" style="left:80px;white-space:nowrap;line-height:1.08;letter-spacing:-.05em;transform-origin:0 50%${i === s.highlight ? `;color:${luma(s.bg) < 0.25 ? "#FF5A4F" : T.alert}` : ""}">${letters(l, s.emphasis)}</div>`,
+                `<div class="abs" style="left:80px;white-space:nowrap;line-height:1.08;letter-spacing:-.05em;transform-origin:0 50%${i === s.highlight ? `;color:${s.alarm}` : ""}">${letters(l, s.emphasis)}</div>`,
                 g,
               ),
             );
@@ -1235,7 +1268,7 @@
           h.innerHTML = shown
             .map(
               (l, i) =>
-                `<span style="display:inline-block;transform:translateX(${s.from[i] - off * (1100 + i * 160) + (i === s.highlight && u > hit && u < hit + 0.3 ? Math.sin(u * 90) * 9 : 0)}px)${i === s.highlight ? `;color:${dark ? "#FF5A4F" : T.alert}` : ""}">${esc(l) || " "}</span>`,
+                `<span style="display:inline-block;transform:translateX(${s.from[i] - off * (1100 + i * 160) + (i === s.highlight && u > hit && u < hit + 0.3 ? Math.sin(u * 90) * 9 : 0)}px)${i === s.highlight ? `;color:${s.alarm}` : ""}">${esc(l) || " "}</span>`,
             )
             .join("\n");
           const li = shown.length - 1;
@@ -1558,6 +1591,7 @@
         light: 0.8,
         morph: 0.85,
         melt: 0.8,
+        turn: 0.75,
       };
       /** The cursor of a typed opening becomes the logo: that is its transition. */
       const grows = s =>
@@ -1660,6 +1694,20 @@
           w.style.zIndex = 1;
           w.style.transform = `translateY(${(1 - e) * H}px)`;
           w.style.boxShadow = "0 -30px 90px #0006";
+        } else if (how === "turn") {
+          // One card: the old scene on one side, the new one on the other.
+          const far = 1 - Math.sin(Math.PI * k) * 0.24;
+          const first = e < 0.5;
+          document.body.style.background = `color-mix(in oklab,${last(a)},${tone(b)} ${k * 100}%)`;
+          const flip = d => `perspective(${W * 2.4}px) scale(${far}) rotateY(${d}deg)`;
+          g.style.visibility = first ? "" : "hidden";
+          w.style.visibility = first ? "hidden" : "";
+          g.style.transform = flip(e * 180);
+          w.style.transform = flip(e * 180 - 180);
+          for (const el of [g, w]) {
+            el.style.borderRadius = `${Math.sin(Math.PI * k) * 60}px`;
+            el.style.filter = `brightness(${1 - 0.35 * Math.sin(Math.PI * e)})`;
+          }
         } else if (how === "push") {
           g.style.transform = `translateX(${-e * W}px)`;
           w.style.transform = `translateX(${(1 - e) * W}px)`;
@@ -1710,6 +1758,64 @@
           g.style.opacity = 1 - seg(k, 0, 0.6);
           g.style.transform = `scale(${1 - 0.03 * k})`;
           g.style.filter = `blur(${k * 10}px)`;
+        }
+      };
+      /**
+       * What is written on the frame that was just drawn, for src/inspect.js: where each text is,
+       * how large, in which colour, how visible, and its field in video.json.
+       */
+      window.texts = t => {
+        const s = S.find(x => t < x.b) || S.at(-1);
+        const at = `scenes[${s.index}]`;
+        const parts = [
+          ["title", s.head?.querySelector("h1")],
+          ["text", s.head?.querySelector("p")],
+          [s.type === "end" ? "title" : "name", s.name_],
+          ["badge", s.badge_],
+          ["text", s.text_],
+          ["button", s.button_?.firstElementChild],
+          ...(s.rows_ || []).map((e, i) => [`lines[${i}]`, e]),
+          ["lines", s.type === "hook" && s.effect === "typed" ? $("#hook") : null],
+          ...(s.rows || []).map((e, i) => [`items[${i}]`, e.lastElementChild]),
+          ["quote", s.parts?.[1]],
+          ["author", s.parts?.[2]],
+          ["before.text", s.panels?.[0].lastElementChild],
+          ["after.text", s.panels?.[1].lastElementChild],
+          ["words", s.type === "words" ? $("#word").firstElementChild : null],
+          ["voice.text", $("#caption").offsetParent ? $("#caption").firstElementChild : null],
+        ];
+        return parts
+          .filter(([, e]) => e && e.textContent.trim())
+          .map(([field, e]) => {
+            const r = document.createRange();
+            r.selectNodeContents(e);
+            const b = r.getBoundingClientRect();
+            let seen = 1;
+            for (let x = e; x && x !== document.body; x = x.parentElement) {
+              seen *= Number(getComputedStyle(x).opacity);
+            }
+            const letter = e.querySelector(".ch, .w") || e;
+            // The scale of the frame of the scenes without a device counts in the size.
+            const zoom = e.offsetWidth ? e.getBoundingClientRect().width / e.offsetWidth : 1;
+            return {
+              path: `${at}.${field}`,
+              scene: s.index,
+              text: e.textContent.replace(/\s+/g, " ").trim(),
+              box: [b.left, b.top, b.width, b.height].map(Math.round),
+              size: Math.round(parseFloat(getComputedStyle(letter).fontSize) * zoom),
+              colour: getComputedStyle(letter).color,
+              seen: Math.round(seen * 100) / 100,
+            };
+          });
+      };
+      /** Hides every letter, and only the letters, to see what is behind them. */
+      window.blank = on => {
+        document.querySelector("#blank")?.remove();
+        if (on) {
+          make(
+            `<style id="blank">*,*::before,*::after{color:transparent!important;-webkit-text-fill-color:transparent!important;text-shadow:none!important}</style>`,
+            document.head,
+          );
         }
       };
     </script>

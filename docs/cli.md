@@ -51,13 +51,17 @@ makevid agents --json
 | `makevid schema` | The JSON Schema of `video.json` |
 | `makevid new <project> [template]` | Starts a video from a template. Without one, says which there are |
 | `makevid animation <project> <name> [backdrop]` | Moments of `animations/<name>.js`, on one image; with `backdrop`, behind a title |
-| `makevid listen <project> <what…>` | Samples to hear, in `out/`: styles, as `lofi` or `drive:0.8` (energy) or `drive:0.8:5` (seed), and effects, as `pop` |
+| `makevid listen <project> [what…]` | Samples to hear, in `out/`: styles, as `lofi` or `drive:0.8` (energy) or `drive:0.8:5` (seed), and effects, as `pop`. Without them, three different ones for that video |
 | `makevid brand <project> <address>` | Colours, fonts and logo of a website, as JSON with a `theme` ready to use |
 | `makevid check <project> [--json]` | What is wrong, how to fix it, and how long the render takes |
 | `makevid preferences [add "…"\|remove <number>]` | What you want in every video |
-| `makevid preview <project> [times]` | Moments on one image, such as `1.5,4,7` |
+| `makevid inspect <project> [--json]` | Measures the video as it is drawn |
+| `makevid fix <project>` | Applies the corrections of `check` and `inspect` |
+| `makevid preview <project> [times]` | Moments on one image, such as `1.5,4,7`. `--scene 2`, or `--scene pricing` with an id: twelve moments of that scene |
+| `makevid compare <project> <files…>` | Two to four versions on one image. Each file is a `video.json`, or a list of edits |
+| `makevid history <project> [undo\|redo]` | What each change did; one version back, or forward |
 | `makevid still <project> <second>` | One full-size frame, for a cover |
-| `makevid render <project>` | The MP4 |
+| `makevid render <project>` | The MP4. With `--draft`, `--kit` and `--formats` |
 | `makevid eject <project>` | Copies the animation page, to edit |
 | `makevid config` | The configuration for a desktop app, with full paths |
 
@@ -69,6 +73,22 @@ makevid check acme --json   # for agents and scripts
 ```
 
 Each problem has `severity`, `code`, `path`, `message` and, when there is one, a `suggestion` and the `edits` that solve it, in the format of the `edit_video` tool. An `error` stops the render, and the command ends with 1; a `warning` does not. `notes` need nothing from you. `estimate` has frames, seconds and megabytes, as a range: from common computers at first, and from your own after the first render. [An example](../guide/terminal.md#what-check-answers).
+
+### `inspect` and `fix`
+
+`check` reads the script; `inspect` also draws it, and measures every text at the moment when its scene is at rest: where it is, how large, its contrast over what is really behind it, whether it is cut, covered or under an app's buttons, and whether there is time to read it. It gives a score, the `problems`, which are facts, and the `suggestions`, which are opinions. `out/inspect.jpg` has the problems framed in red. The score starts at 100 and goes down by 12 for a problem, 6 for a warning and 3 for a suggestion: it does not say whether the idea is good.
+
+`fix` applies the `edits` of both, looks again, and says what it changed and what is left. It never writes or cuts a text. `makevid history <project> undo` takes one round of it back.
+
+### `render`
+
+| Option | |
+| --- | --- |
+| `--draft` | 480 pixels and 15 frames a second, in `out/<project>-draft.mp4`: to see it move |
+| `--kit` | Also a cover (`cover`, or a frame of the reveal), the text of `post` in a `.txt`, and the `.srt` of the voices that have their text |
+| `--formats vertical,square,horizontal` | A kit with one MP4 and one cover for each. The scenes are laid out again for each format |
+
+Each scene is kept in the project's `.cache/`. The next render draws only the scenes in which something that is seen changed, and their neighbours, which share a transition with them. A render that was stopped goes on from the last whole scene. The music is always made again. The folder is about as large as the video, and can be deleted.
 
 ### `brand`
 

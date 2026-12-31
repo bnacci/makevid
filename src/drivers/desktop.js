@@ -265,6 +265,10 @@ class Desktop {
     this.k = this.width / (points?.[0] ?? width);
     return {width: this.width, height: this.height};
   }
+  /** Programs do not say what is written on them. */
+  async words() {
+    return [];
+  }
   async look() {
     return "Programs give no element list: use x and y read from the image.";
   }

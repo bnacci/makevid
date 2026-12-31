@@ -16,12 +16,14 @@ Talk to the user, and write the video, in the user's language unless they ask fo
 4. **Agree on a direction.** Propose two or three that are really different, in a few lines each, say which one you would follow and why, and wait. `direction` says how. The user can mix them, or say "you choose". Skip it only if they already gave the direction, or asked you to decide everything. In the same message, ask how it should end: with something in the last seconds (an address, a handle, a phone, a date, a price), or with nothing of the kind.
 5. **Write the script** in your head, from that direction (see below).
 6. **Record** each screen scene with `record` start, a few `act`, `record` stop. Look at the states it returns. Write with `animation` what cannot be filmed.
-7. **`save_video`**, with the idea in `direction` and what the user chose in `decisions`, then **`preview`**. A warning brings its fix, ready for `edit_video`; apply it, or keep what is on purpose. Fix what is wrong with `edit_video` and preview again until nothing on the list below is wrong.
+7. **`save_video`**, with the idea in `direction` and what the user chose in `decisions`, then **`preview`** and **`inspect`**. A warning brings its fix, ready for `edit_video`; apply it, or keep what is on purpose. `fix` applies them all at once. Go on until `inspect` has no problems and nothing on the list below is wrong.
 8. **Show it and let them choose the sound.** Give them the preview and two or three samples from `listen`, with your suggestion. One message, one wait.
-9. **`render`**. `preview` said about how long it takes: tell the user before starting. Then `render_status` until it is done. Tell the user where the file is, what each scene shows, and that you cannot hear it, so they should listen before posting. Offer changes.
+9. **`render`**. To judge the movement first, or for the user to, `draft: true` makes a small one several times faster. `preview` said about how long it takes: tell the user before starting. Then `render_status` until it is done. Tell the user where the file is, what each scene shows, and that you cannot hear it, so they should listen before posting. Offer changes, and what goes with it: `kit: true` adds a cover, the text to publish (write it in `post`, and show it to them) and an `.srt` if there is a voice; with `formats`, also other shapes.
 10. **`preferences`**, only if the user said something that holds for every video ("I never want typing"): `remember` it, and tell them. What is only about this product stays in the project.
 
-When the user asks for a change ("shorter", "our blue and Poppins",  "start with the price", "horizontal", "calmer music"), use `get_video` if you need it, `edit_video`, `preview`, `render`. Record again only if the screens must change.
+When the user asks for a change ("shorter", "our blue and Poppins",  "start with the price", "horizontal", "calmer music"), use `get_video` if you need it, `edit_video`, `preview`, `render`. Change only what they mentioned: the scenes that stay the same are not even drawn again. "It was better before" is `history` with `go: "undo"`. Record again only if the screens must change.
+
+When they change the same kind of thing as in another video (the music, the backdrop, the pace), that is taste: ask in one line if they want it in every video, and keep it with `preferences` after a yes.
 
 ## Opening each kind of product
 
@@ -115,10 +117,10 @@ Both are the user's choice. **Never add either without being asked.** You may su
   "format": "vertical",
   "direction": "A messy desk that puts itself in order. Starts scattered and quiet, ends aligned. Warm, no hurry",
   "theme": { "accent": "#2F6BFF", "dark": "#0E1220", "light": "#F4F6FB", "logo": "assets/logo-1.svg", "backdrop": "none", "motion": "fade", "transition": "melt", "depth": 0.4 },
-  "music": { "style": "lofi", "energy": 0.4, "seed": 3 },
+  "music": { "style": "lofi", "energy": 0.4 },
   "scenes": [
     { "type": "animation", "file": "animations/papers.js", "seconds": 4, "data": { "notes": ["dentist", "gift for Ana", "rent"] }, "sounds": [{ "at": 2.5, "sound": "page", "volume": 0.4 }] },
-    { "type": "screen", "recording": "search", "title": "Search", "text": "Finds words inside pictures too", "background": "accent", "result": "success" },
+    { "type": "screen", "id": "search", "recording": "search", "title": "Search", "text": "Finds words inside pictures too", "background": "accent", "result": "success", "focus": "3 results", "moment": "reveal" },
     { "type": "screen", "recording": "share", "title": "Share", "text": "A link, and it is done", "background": "light" },
     { "type": "end", "seconds": 5, "title": "Nothing lost today", "emphasis": { "text": "Nothing", "style": "underline" } }
   ],
@@ -128,9 +130,11 @@ Both are the user's choice. **Never add either without being asked.** You may su
 
 It is an example of the format, not a video to copy.
 
+`id` names a scene, so that edits find it wherever it goes: `scenes[search].title`. `moment` says which scene is the turning point, for the music to follow: topic `sound`.
+
 Lengths are rounded to the beat, so cuts and music meet. Camera and clicks come from the recording. To correct them, in this order:
 
-1. `focus: [x, y, width, height]`, where the camera ends, in the recording's units.
+1. `focus`, where the camera ends: words that are on the last screen, `"focus": "Export"`, or `[x, y, width, height]` in the recording's units.
 2. `zoom: false` to keep the whole screen, or `true` on a phone to get closer.
 3. `seconds`, if it is rushed or drags.
 4. `camera`, `shots` and `clicks`, full control by keyframe.
@@ -146,7 +150,7 @@ Lengths are rounded to the beat, so cuts and music meet. Camera and clicks come 
 - Does it look like the direction that was agreed, or like any other video?
 - Would someone who has never seen the product understand it without sound?
 
-`preview` with one or a few `times` shows a doubtful moment in detail.
+`preview` with one or a few `times` shows a doubtful moment in detail, and with `scene`, how that scene moves.
 
 ## Going further
 

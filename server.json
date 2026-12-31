@@ -3,7 +3,7 @@
   "name": "io.github.bnacci/makevid",
   "title": "Makevid",
   "description": "Films your website or app and renders promo videos, reels and demos on your computer.",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "repository": {
     "url": "https://github.com/bnacci/makevid",
     "source": "github"
@@ -22,7 +22,7 @@
     {
       "registryType": "npm",
       "identifier": "@triooo/makevid",
-      "version": "0.2.0",
+      "version": "0.3.0",
       "runtimeHint": "npx",
       "transport": {
         "type": "stdio"

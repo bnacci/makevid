@@ -122,7 +122,17 @@ export function reference() {
     "mono",
     "$schema",
   ]);
-  const common = ["seconds", "voice", "leave", "sounds", "backdrop", "background", "color"];
+  const common = [
+    "id",
+    "moment",
+    "seconds",
+    "voice",
+    "leave",
+    "sounds",
+    "backdrop",
+    "background",
+    "color",
+  ];
   /** @type {any} */
   const schema = z.toJSONSchema(Video, {io: "input"});
   const kind = p => {
@@ -145,7 +155,9 @@ export function reference() {
       return p.pattern?.includes("animations")
         ? BACKDROPS.join(", ")
         : p.pattern
-          ? "colour"
+          ? p.pattern.includes("hsl")
+            ? "colour"
+            : "letters and digits, without spaces"
           : p.maxLength
             ? `text, up to ${p.maxLength} characters`
             : "file in the project";
@@ -189,7 +201,7 @@ ${table(music)}
 
 ## scenes
 
-A list of ${scenes.minItems} to ${scenes.maxItems}. Each one has a \`type\`, and can have these (\`words\`, only the first four):
+A list of ${scenes.minItems} to ${scenes.maxItems}. Each one has a \`type\`, and can have these (\`words\`, only the first six):
 
 ${table({properties: Object.fromEntries(common.map(k => [k, scenes.items.oneOf[0].properties[k]]))})}
 

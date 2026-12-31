@@ -1,4 +1,5 @@
 // Draws the timeline in a browser, frame by frame, and joins it with the music.
+import {createHash} from "node:crypto";
 import {
   copyFileSync,
   existsSync,
@@ -9,21 +10,31 @@ import {
   renameSync,
   rmSync,
   statSync,
+  writeFileSync,
 } from "node:fs";
 import {availableParallelism, tmpdir} from "node:os";
-import {basename, dirname, join} from "node:path";
+import {basename, dirname, join, resolve} from "node:path";
 import {fileURLToPath, pathToFileURL} from "node:url";
-import {load, recordings, Theme, Video} from "./spec.js";
+import {edit, explain, load, recordings, STYLES, Theme, Video} from "./spec.js";
 import {learn} from "./estimate.js";
+import {recent} from "./recent.js";
 import {chosen, family} from "./style.js";
 import {subtitles} from "./captions.js";
-import {gentle, synthesize, writeWav} from "./music.js";
+import {random} from "./instruments.js";
+import {describe, gentle, synthesize, writeWav} from "./music.js";
 import {RATE, decode, listen, narrate} from "./voice.js";
-import {build, moments} from "./timeline.js";
+import {build, cover, moments} from "./timeline.js";
 import {ffmpeg, launchBrowser, probe} from "./tools.js";
 
 /** The folder with the page that draws, and its fonts. */
 export const ENGINE = fileURLToPath(new URL("../engine", import.meta.url));
+
+/**
+ * A number for a name, always the same.
+ * @param {string} name
+ */
+export const seedOf = name =>
+  Number.parseInt(createHash("sha1").update(name).digest("hex").slice(0, 7), 16);
 
 /**
  * The timeline of a project, with every file it names checked. An error says which scene and
@@ -126,6 +137,16 @@ export async function plan(dir, video = load(dir)) {
   if (video.music.file && !existsSync(join(dir, video.music.file))) {
     throw new Error(`music.file: ${video.music.file} does not exist in the project`);
   }
+  // The same style and number is the same tune, note by note.
+  const {style = "drive", seed, file: song} = video.music;
+  const twin =
+    seed !== undefined && !song && style !== "none"
+      ? recent({folder: dirname(resolve(dir)), except: basename(resolve(dir)), most: 30}).find(
+          v => v.music === style && v.seed === seed,
+        )
+      : null;
+  // Without a number, the tune comes from the name of the project: each video has its own.
+  video.music.seed ??= seedOf(basename(resolve(dir)));
   const timeline = {...build(video, recordings(dir), clips, voices), animations};
   for (const s of timeline.scenes) {
     for (const image of s.source?.images ?? []) {
@@ -133,6 +154,16 @@ export async function plan(dir, video = load(dir)) {
         throw new Error(`${image} is missing: record "${s.recording}" again`);
       }
     }
+  }
+  if (twin) {
+    timeline.problems.push({
+      severity: "warning",
+      code: "same-tune",
+      path: "music.seed",
+      message: `music: the same style and seed as the video "${twin.name}", so it is the same tune`,
+      suggestion: "Without seed, this video has a tune of its own. Leave it only for a series",
+      edits: [{path: "music.seed"}],
+    });
   }
   for (const [key, value] of changed) {
     timeline.problems.push({
@@ -167,17 +198,17 @@ async function size(file) {
 const OFFLINE = ["--host-resolver-rules=MAP * ~NOTFOUND", "--no-proxy-server"];
 
 /**
- * Draws moments of a timeline into `work`, as frame-00000.jpg and so on. Several pages share the
- * list: `window.render(t)` depends on `t` alone, so the order does not matter.
+ * Opens the page that draws a timeline. `page` gives one that is ready for `window.render(t)`.
  * @param {string} dir
  * @param {any} timeline
- * @param {number[]} times In seconds
  * @param {string} work A temporary folder
- * @param {{progress?: (k: number) => void, signal?: AbortSignal, quality?: number}} [options]
+ * @param {{signal?: AbortSignal, scale?: number, times?: number[]}} [options] `scale`: pixels of the picture for each pixel of
+ *   the video. `times`: the seconds that will be drawn, to prepare only their clips
  */
-async function draw(dir, timeline, times, work, {progress = () => {}, signal, quality = 95} = {}) {
+export async function openStage(dir, timeline, work, {signal, scale = 1, times} = {}) {
   for (const s of timeline.scenes) {
-    if (s.clip) {
+    // A transition shows the clip of a scene a little before and after it.
+    if (s.clip && (!times || times.some(t => t > s.a - 1 && t < s.b + 1))) {
       // Only the part that will be seen becomes images.
       const long = s.length * (s.speed ?? 1) + 0.2;
       await ffmpeg(
@@ -205,16 +236,81 @@ async function draw(dir, timeline, times, work, {progress = () => {}, signal, qu
     }
   }
   const {width, height} = timeline.layout;
-  // A project can have its own page: see `makevid eject`.
-  const custom = join(dir, "stage.html");
+  const drawer = page(dir);
   // The page lives in the engine; <base> makes the project's paths work in it.
-  const url = pathToFileURL(existsSync(custom) ? custom : join(ENGINE, "stage.html"));
+  const url = pathToFileURL(drawer);
   const folders = {engine: pathToFileURL(ENGINE).href, frames: pathToFileURL(work).href};
   // Copies made by makevid 0.2 and before read them from the address.
-  if (existsSync(custom)) url.search = new URLSearchParams(folders).toString();
+  if (drawer !== join(ENGINE, "stage.html")) url.search = new URLSearchParams(folders).toString();
   const browser = await launchBrowser({args: ["--allow-file-access-from-files", ...OFFLINE]});
   const stop = () => browser.close().catch(() => {});
   signal?.addEventListener("abort", stop, {once: true});
+  return {
+    browser,
+    /** A page with everything loaded, and `render`, which draws second t in it. */
+    async page() {
+      const page = await browser.newPage({
+        viewport: {width, height},
+        deviceScaleFactor: scale,
+      });
+      let broken;
+      page.on("pageerror", error => (broken ??= error));
+      await page.goto(url.href);
+      await page.evaluate(
+        async ([base, v, folders]) => {
+          const tag = document.createElement("base");
+          tag.href = base;
+          document.head.append(tag);
+          await window.setup(v, folders);
+        },
+        [pathToFileURL(dir + "/").href, timeline, folders],
+      );
+      return {
+        page,
+        async render(t) {
+          await page.evaluate(t => window.render(t), t);
+          if (broken) throw broken;
+        },
+      };
+    },
+    async close() {
+      signal?.removeEventListener("abort", stop);
+      await stop();
+    },
+  };
+}
+
+/**
+ * The page that draws a project: its own copy, if it has one (`makevid eject`).
+ * @param {string} dir
+ */
+const page = dir => {
+  const custom = join(dir, "stage.html");
+  return existsSync(custom) ? custom : join(ENGINE, "stage.html");
+};
+
+/** The file of frame `i` of a list. */
+const frame = i => `frame-${String(i).padStart(5, "0")}.jpg`;
+
+/**
+ * Draws moments of a timeline into `work`, as frame-00000.jpg and so on. Several pages share the
+ * list: `window.render(t)` depends on `t` alone, so the order does not matter.
+ * @param {string} dir
+ * @param {any} timeline
+ * @param {number[]} times In seconds
+ * @param {string} work A temporary folder
+ * @param {{progress?: (k: number) => void, signal?: AbortSignal, quality?: number, scale?: number, drawn?: (i: number) => void}} [options]
+ *   `drawn` is called with the place in the list of each one that is ready
+ */
+async function draw(
+  dir,
+  timeline,
+  times,
+  work,
+  {progress = () => {}, signal, quality = 95, scale, drawn = () => {}} = {},
+) {
+  signal?.throwIfAborted();
+  const stage = await openStage(dir, timeline, work, {signal, scale, times});
   try {
     let next = 0;
     let done = 0;
@@ -224,28 +320,12 @@ async function draw(dir, timeline, times, work, {progress = () => {}, signal, qu
     );
     await Promise.all(
       Array.from({length: workers}, async () => {
-        const page = await browser.newPage({viewport: {width, height}});
-        let broken;
-        page.on("pageerror", error => (broken ??= error));
-        await page.goto(url.href);
-        await page.evaluate(
-          async ([base, v, folders]) => {
-            const tag = document.createElement("base");
-            tag.href = base;
-            document.head.append(tag);
-            await window.setup(v, folders);
-          },
-          [pathToFileURL(dir + "/").href, timeline, folders],
-        );
+        const {page, render} = await stage.page();
         while (next < times.length) {
           const i = next++;
-          await page.evaluate(t => window.render(t), times[i]);
-          if (broken) throw broken;
-          await page.screenshot({
-            path: join(work, `frame-${String(i).padStart(5, "0")}.jpg`),
-            type: "jpeg",
-            quality,
-          });
+          await render(times[i]);
+          await page.screenshot({path: join(work, frame(i)), type: "jpeg", quality});
+          drawn(i);
           progress(++done / times.length);
         }
       }),
@@ -254,8 +334,7 @@ async function draw(dir, timeline, times, work, {progress = () => {}, signal, qu
     signal?.throwIfAborted();
     throw error;
   } finally {
-    signal?.removeEventListener("abort", stop);
-    await stop();
+    await stage.close();
   }
 }
 
@@ -265,7 +344,7 @@ async function draw(dir, timeline, times, work, {progress = () => {}, signal, qu
  * @param {(work: string) => Promise<T>} job
  * @returns {Promise<T>}
  */
-async function inWorkFolder(job) {
+export async function inWorkFolder(job) {
   const work = mkdtempSync(join(tmpdir(), "makevid-"));
   try {
     return await job(work);
@@ -277,15 +356,17 @@ async function inWorkFolder(job) {
 /**
  * One image with several moments, left to right, top to bottom.
  * @param {string} dir
- * @param {number[]} [times] Up to 24. Without them, the ones worth looking at
+ * @param {number[] | ((timeline: any) => number[])} [wanted] Up to 24, or how to choose them. Without them, the ones worth
+ *   looking at
  * @param {string} [file]
  * @param {any} [video] Instead of the one in video.json
  * @param {AbortSignal} [signal]
  */
-export const sheet = (dir, times, file = join(dir, "out", "preview.jpg"), video, signal) =>
+export const sheet = (dir, wanted, file = join(dir, "out", "preview.jpg"), video, signal) =>
   inWorkFolder(async work => {
     const {timeline} = await plan(dir, video);
-    times = (times?.length ? times : moments(timeline))
+    const asked = typeof wanted === "function" ? wanted(timeline) : wanted;
+    const times = (asked?.length ? asked : moments(timeline))
       .filter(t => t >= 0 && t <= timeline.seconds)
       .slice(0, 24);
     if (!times.length) throw new Error(`The video goes from 0 to ${timeline.seconds} s`);
@@ -374,11 +455,12 @@ export async function soundtrack(dir, timeline, music) {
  * Samples of the soundtrack, one file per version, to choose by ear.
  * @param {string} dir
  * @param {any[]} versions What changes in `music`
- * @returns {Promise<string[]>}
+ * @param {number} [most] Seconds of each sample, around the moment it opens up. Default: all of it
+ * @returns {Promise<{file: string, music: any, about: any}[]>} `about` is the piece in words
  */
-export const hear = (dir, versions) =>
+export const hear = (dir, versions, most) =>
   inWorkFolder(async work => {
-    const files = [];
+    const made = [];
     const script = versions.length && load(dir);
     for (const [i, version] of versions.entries()) {
       const video = Video.parse({
@@ -386,16 +468,79 @@ export const hear = (dir, versions) =>
         music: {...script.music, file: undefined, ...version},
       });
       const {timeline} = await plan(dir, video);
-      files.push(
-        await audio(
-          await soundtrack(dir, timeline, video.music),
+      const about = describe(timeline, video.music);
+      let sound = await soundtrack(dir, timeline, video.music);
+      const heard = about ? loudness(sound, timeline) : null;
+      if (most && most < timeline.seconds) {
+        // Two thirds of it after the music opens up, or from where it is already in full.
+        const top = about?.opensUpAt[0] ?? timeline.seconds * 0.3 + most / 3;
+        const from = Math.max(0, Math.min(timeline.seconds - most, top - most / 3));
+        sound = excerpt(sound, from, most);
+      }
+      made.push({
+        file: await audio(
+          sound,
           join(work, "a.wav"),
           join(dir, "out", `music-${i + 1}-${video.music.style ?? "drive"}.m4a`),
         ),
-      );
+        music: {...version, seed: video.music.seed},
+        about: about && {...about, loudness: heard},
+      });
     }
-    return files;
+    return made;
   });
+
+/** A part of a sound, that comes in and goes away softly. */
+const excerpt = (channels, from, seconds) =>
+  channels.map(ch => {
+    const part = ch.slice(from * RATE, (from + seconds) * RATE);
+    const fade = 0.15 * RATE;
+    return part.map((y, i) => y * Math.min(1, i / fade, (part.length - i) / fade));
+  });
+
+/** How loud each scene is, from 0 to 1, where 1 is the loudest one. */
+function loudness(sound, {scenes}) {
+  const [left] = sound;
+  const levels = scenes.map(({a, b}) => {
+    const part = left.subarray(Math.round(a * RATE), Math.round(b * RATE));
+    return Math.sqrt(part.reduce((n, y) => n + y * y, 0) / (part.length || 1));
+  });
+  const most = Math.max(...levels) || 1;
+  return levels.map(x => Math.round((x / most) * 100) / 100);
+}
+
+/**
+ * Three versions of the music that do not sound alike, starting from what the video has.
+ * @param {any} music `music` of video.json
+ * @param {string} name Of the project: another one gets others
+ */
+export function suggestions(music, name) {
+  const next = random(seedOf(`${name} ${music.style} ${music.seed}`));
+  const all = Object.keys(STYLES);
+  // Neighbours in energy and mode are the ones that fit the same subject.
+  const from = STYLES[music.style] ?? STYLES.drive;
+  const far = s =>
+    Math.abs(STYLES[s].energy - (music.energy ?? from.energy)) * 2 +
+    (STYLES[s].mode === (music.mode ?? from.mode) ? 0 : 0.3) +
+    next() * 0.5;
+  const others = all
+    .filter(s => s !== (music.style === "none" ? undefined : (music.style ?? "drive")))
+    .map(s => ({s, d: far(s)}))
+    .sort((a, b) => a.d - b.d)
+    .map(x => x.s);
+  const seed = () => Math.floor(next() * 1e6);
+  const {energy, mode} = music;
+  return [
+    {
+      style: STYLES[music.style] ? music.style : "drive",
+      ...(energy !== undefined && {energy}),
+      ...(mode && {mode}),
+      seed: seed(),
+    },
+    {style: others[0], seed: seed()},
+    {style: others[1], seed: seed()},
+  ];
+}
 
 /**
  * Effects one after the other, every 1.8 s.
@@ -426,56 +571,216 @@ async function audio(samples, wav, file) {
   return file;
 }
 
+/** Colours of the video as every player expects them. */
+const BT709 = ["-colorspace", "bt709", "-color_primaries", "bt709", "-color_trc", "bt709"];
+
+/** What a scene has that is not seen: changing it does not draw it again. */
+const UNSEEN = ["id", "moment", "sounds", "subtitles"];
+
+/**
+ * The scenes of a timeline as pieces of video: which frames each one has, and a key that changes
+ * when something that is seen in them does.
+ * @param {string} dir
+ * @param {any} timeline
+ * @param {any} how Size and quality
+ * @returns {{key: string, frames: number[], from?: number, left?: number}[]} `frames`: their numbers in the video
+ */
+function pieces(dir, timeline, how) {
+  const {fps, seconds, scenes} = timeline;
+  const total = Math.round(seconds * fps);
+  const hash = data => createHash("sha256").update(data).digest("hex");
+  const files = new Map();
+  const content = file => {
+    if (!files.has(file)) files.set(file, hash(readFileSync(join(dir, file))));
+    return files.get(file);
+  };
+  const theme = timeline.theme;
+  const common = [
+    how,
+    hash(readFileSync(page(dir))),
+    hash(readFileSync(join(ENGINE, "backdrops.js"))),
+    theme,
+    [theme.logo, theme.pointer, theme.font, theme.mono]
+      .flat()
+      .filter(Boolean)
+      .map(f => content(f.file ?? f)),
+    timeline.layout,
+    timeline.beat,
+    fps,
+    timeline.format,
+    timeline.language,
+    timeline.captions,
+  ];
+  const drawn = s => {
+    if (!s) return null;
+    const {voice, ...seen} = s;
+    for (const k of UNSEEN) delete seen[k];
+    const used = [
+      s.image,
+      s.clip,
+      s.still,
+      s.before?.image,
+      s.after?.image,
+      ...(s.images ?? []),
+      ...(s.source?.images ?? []),
+    ].filter(Boolean);
+    return [seen, used.map(content), [s.backdrop, s.file].map(f => timeline.animations[f] ?? null)];
+  };
+  return scenes.map((s, i) => {
+    const frames = [];
+    for (let n = Math.ceil(s.a * fps - 1e-6); n < Math.min(total, s.b * fps - 1e-6); n++) {
+      frames.push(n);
+    }
+    // The last scene has whatever rounding left over.
+    if (i === scenes.length - 1)
+      while ((frames.at(-1) ?? 0) < total - 1) frames.push(frames.at(-1) + 1);
+    // A transition shows the neighbours too.
+    const seen = [scenes[i - 1], s, scenes[i + 1]].map(drawn);
+    return {
+      key: hash(JSON.stringify([common, seen, frames[0], frames.length])).slice(0, 32),
+      frames,
+    };
+  });
+}
+
 /**
  * The video, as an MP4 that plays everywhere: H.264, BT.709 and AAC.
+ *
+ * Each scene is encoded by itself and kept in the project's .cache, so a change in one of them, or
+ * a render that was stopped, does not draw the others again.
  * @param {string} dir
- * @param {{file?: string, progress?: (k: number) => void, signal?: AbortSignal}} [options]
+ * @param {{file?: string, format?: string, draft?: boolean, progress?: (k: number) => void, signal?: AbortSignal}} [options]
+ *   `format`: instead of the one of the script. `draft`: small and at 15 frames a second, to see
+ *   it move before the real one
+ * @returns {Promise<{file: string, timeline: any, video: any, scenes: number, reused: number}>}
  */
-export const render = (dir, {file, progress = () => {}, signal} = {}) =>
+export const render = (dir, {file, format, draft = false, progress = () => {}, signal} = {}) =>
   inWorkFolder(async work => {
-    const {video, timeline} = await plan(dir);
+    const script = load(dir);
+    const other = format && format !== script.format;
+    const {video, timeline} = await plan(dir, other ? {...script, format} : script);
+    if (draft) timeline.fps = 15;
     const {fps, seconds} = timeline;
     const started = Date.now();
-    file ??= join(dir, "out", `${basename(dir)}.mp4`);
+    const called = [basename(resolve(dir)), other && format, draft && "draft"].filter(Boolean);
+    file ??= join(dir, "out", `${called.join("-")}.mp4`);
     mkdirSync(dirname(file), {recursive: true});
-    const times = Array.from({length: Math.round(seconds * fps)}, (_, i) => i / fps);
-    await draw(dir, timeline, times, work, {signal, progress: k => progress(k * 0.9)});
 
-    const {music} = video;
+    const short = Math.min(timeline.layout.width, timeline.layout.height);
+    const how = draft
+      ? {scale: 480 / short, quality: 80, preset: "veryfast", crf: 27}
+      : {scale: 1, quality: 95, preset: "medium", crf: 18};
+    const cache = join(dir, ".cache", `${timeline.format}${draft ? "-draft" : ""}`);
+    mkdirSync(cache, {recursive: true});
+    const parts = pieces(dir, timeline, how).filter(p => p.frames.length);
+    const kept = p => join(cache, `${p.key}.mp4`);
+    const fresh = parts.filter(p => !existsSync(kept(p)));
+
+    // The frames of the scenes that are missing, one list after the other.
+    let from = 0;
+    for (const p of fresh) {
+      Object.assign(p, {from, left: p.frames.length});
+      from += p.frames.length;
+    }
+    const owner = fresh.flatMap(p => p.frames.map(() => p));
+    // Without the signal: a render that is stopped keeps the scenes that were already drawn.
+    const encode = async p => {
+      const partial = join(work, `${p.key}.mp4`);
+      await ffmpeg([
+        "-loglevel",
+        "error",
+        "-framerate",
+        String(fps),
+        "-start_number",
+        String(p.from),
+        "-i",
+        join(work, "frame-%05d.jpg"),
+        "-frames:v",
+        String(p.frames.length),
+        "-c:v",
+        "libx264",
+        "-preset",
+        how.preset,
+        "-crf",
+        String(how.crf),
+        "-pix_fmt",
+        "yuv420p",
+        "-vf",
+        "scale=trunc(iw/2)*2:trunc(ih/2)*2:out_color_matrix=bt709:out_range=tv",
+        ...BT709,
+        // The same clock in every piece, so that they join without a seam.
+        "-video_track_timescale",
+        "90000",
+        partial,
+      ]);
+      for (let i = 0; i < p.frames.length; i++) rmSync(join(work, frame(p.from + i)));
+      // It appears whole or not at all, whatever happens in between.
+      copyFileSync(partial, `${kept(p)}.new`);
+      renameSync(`${kept(p)}.new`, kept(p));
+    };
+    // One at a time: the pages that draw need the processor too.
+    let encoding = Promise.resolve();
+    const queue = p => {
+      encoding = encoding.then(() => encode(p));
+      encoding.catch(() => {}); // it is awaited, and reported, below
+    };
+    if (fresh.length) {
+      await draw(
+        dir,
+        timeline,
+        fresh.flatMap(p => p.frames.map(n => n / fps)),
+        work,
+        {
+          signal,
+          scale: how.scale,
+          quality: how.quality,
+          progress: k => progress(k * 0.9),
+          drawn: i => {
+            if (!--owner[i].left) queue(owner[i]);
+          },
+        },
+      ).catch(async error => {
+        // What was already whole is kept for the next time.
+        await encoding.catch(() => {});
+        throw error;
+      });
+      await encoding;
+    }
+
     const wav = join(work, "sound.wav");
-    writeWav(wav, await soundtrack(dir, timeline, music));
-    progress(0.93);
+    writeWav(wav, await soundtrack(dir, timeline, video.music));
+    progress(0.95);
+    const list = join(work, "parts.txt");
+    writeFileSync(
+      list,
+      parts
+        .map((p, i) => {
+          copyFileSync(kept(p), join(work, `part-${i}.mp4`));
+          return `file part-${i}.mp4\n`;
+        })
+        .join(""),
+    );
     const partial = join(work, "video.mp4");
     await ffmpeg(
       [
         "-loglevel",
         "error",
-        "-framerate",
-        String(fps),
+        "-f",
+        "concat",
         "-i",
-        join(work, "frame-%05d.jpg"),
+        list,
         "-i",
         wav,
+        "-map",
+        "0:v",
+        "-map",
+        "1:a",
         "-c:v",
-        "libx264",
-        "-preset",
-        "medium",
-        "-crf",
-        "18",
-        "-pix_fmt",
-        "yuv420p",
-        "-vf",
-        "scale=out_color_matrix=bt709:out_range=tv",
-        "-colorspace",
-        "bt709",
-        "-color_primaries",
-        "bt709",
-        "-color_trc",
-        "bt709",
+        "copy",
         "-c:a",
         "aac",
         "-b:a",
-        "192k",
+        draft ? "128k" : "192k",
         "-ar",
         "48000",
         "-t",
@@ -487,9 +792,151 @@ export const render = (dir, {file, progress = () => {}, signal} = {}) =>
       {signal},
     );
     renameOrCopy(partial, file);
-    learn(timeline, Date.now() - started, statSync(file).size);
+    // Pieces of older versions are not needed any more.
+    const used = new Set(parts.map(p => `${p.key}.mp4`));
+    for (const f of readdirSync(cache)) if (!used.has(f)) rmSync(join(cache, f), {force: true});
+    // Only a whole render says how fast this computer is.
+    if (!draft && fresh.length === parts.length) {
+      learn(timeline, Date.now() - started, statSync(file).size);
+    }
     progress(1);
-    return {file, timeline};
+    return {
+      file,
+      timeline,
+      video,
+      scenes: parts.length,
+      reused: parts.length - fresh.length,
+    };
+  });
+
+/**
+ * Everything to publish: the MP4, in one or more formats, a cover for each, the text of the post
+ * and, when there is a voice with its text, an .srt.
+ * @param {string} dir
+ * @param {{formats?: string[], progress?: (k: number) => void, signal?: AbortSignal}} [options]
+ * @returns {Promise<{file: string, files: string[], timeline: any, scenes: number, reused: number}>} `file` is the first MP4
+ */
+export async function deliver(dir, {formats, progress = () => {}, signal} = {}) {
+  const wanted = formats?.length ? [...new Set(formats)] : [load(dir).format];
+  const files = [];
+  let first;
+  for (const [i, format] of wanted.entries()) {
+    const made = await render(dir, {
+      format,
+      signal,
+      progress: k => progress((i + k * 0.97) / wanted.length),
+    });
+    first ??= made;
+    files.push(made.file);
+    const picture = made.file.replace(/\.mp4$/, ".jpg");
+    await inWorkFolder(async work => {
+      await draw(dir, made.timeline, [cover(made.timeline, made.video.cover)], work, {signal});
+      renameOrCopy(join(work, frame(0)), picture);
+    });
+    files.push(picture);
+    progress((i + 1) / wanted.length);
+  }
+  const name = join(dir, "out", basename(resolve(dir)));
+  const srt = subtitlesOf(first.timeline);
+  if (srt) {
+    writeFileSync(`${name}.srt`, srt);
+    files.push(`${name}.srt`);
+  }
+  const {post} = first.video;
+  if (post) {
+    const tags = (post.hashtags ?? []).map(t => `#${t}`).join(" ");
+    writeFileSync(`${name}.txt`, `${post.text}${tags ? `\n\n${tags}` : ""}\n`);
+    files.push(`${name}.txt`);
+  }
+  return {...first, files};
+}
+
+/** The voices of a timeline as an .srt, or nothing when they have no text. */
+function subtitlesOf({scenes}) {
+  const time = s => {
+    const ms = Math.round(s * 1000);
+    const two = n => String(Math.floor(n)).padStart(2, "0");
+    return `${two(ms / 3.6e6)}:${two((ms / 6e4) % 60)}:${two((ms / 1000) % 60)},${String(ms % 1000).padStart(3, "0")}`;
+  };
+  return scenes
+    .flatMap(s =>
+      (s.subtitles ?? []).map(g => ({
+        from: s.a + g.from,
+        to: s.a + g.to,
+        text: g.words.map((w, i) => (i && w.space ? " " : "") + w.text).join(""),
+      })),
+    )
+    .map((g, i) => `${i + 1}\n${time(g.from)} --> ${time(g.to)}\n${g.text}\n`)
+    .join("\n");
+}
+
+/**
+ * Several versions of a video on one image, one row each, to choose by looking. Nothing is saved.
+ * @param {string} dir
+ * @param {{name: string, edits?: any[], video?: any}[]} versions Changes over the current script, or another one
+ * @param {{count?: number, signal?: AbortSignal}} [options] Moments of each one
+ * @returns {Promise<{file: string, rows: {name: string, times: number[], timeline: any}[]}>}
+ */
+export const board = (dir, versions, {count = 6, signal} = {}) =>
+  inWorkFolder(async work => {
+    const path = join(dir, "video.json");
+    const now = existsSync(path) ? JSON.parse(readFileSync(path, "utf8")) : null;
+    const rows = [];
+    for (const [i, v] of versions.entries()) {
+      if (!v.video && !now)
+        throw new Error(`${v.name} has edits, and there is no video to edit yet`);
+      let made;
+      try {
+        const data = v.video ?? edit(now, v.edits ?? []);
+        made = await plan(dir, Video.parse(data));
+      } catch (error) {
+        throw new Error(`${v.name}: ${explain(error, v.video)}`);
+      }
+      const {timeline} = made;
+      const all = moments(timeline);
+      // Spread over the whole video, the first and the last included.
+      const times = [
+        ...new Set(
+          Array.from({length: Math.min(count, all.length)}, (_, k) =>
+            Math.round((k * (all.length - 1)) / Math.max(1, Math.min(count, all.length) - 1)),
+          ),
+        ),
+      ].map(k => all[k]);
+      const own = join(work, String(i));
+      mkdirSync(own);
+      await draw(dir, timeline, times, own, {quality: 88, signal, scale: 0.4});
+      await ffmpeg([
+        "-loglevel",
+        "error",
+        "-framerate",
+        "1",
+        "-i",
+        join(own, "frame-%05d.jpg"),
+        "-vf",
+        `scale=256:-2,tile=${count}x1:padding=6:color=0x888888`,
+        "-frames:v",
+        "1",
+        "-q:v",
+        "3",
+        join(work, `row-${i}.jpg`),
+      ]);
+      rows.push({name: v.name, times, timeline});
+    }
+    const file = join(dir, "out", "versions.jpg");
+    mkdirSync(dirname(file), {recursive: true});
+    await ffmpeg([
+      "-loglevel",
+      "error",
+      ...rows.flatMap((_, i) => ["-i", join(work, `row-${i}.jpg`)]),
+      "-filter_complex",
+      `${rows.map((_, i) => `[${i}]pad=iw:ih+14:0:0:0x888888[r${i}]`).join(";")};${rows.map((_, i) => `[r${i}]`).join("")}${rows.length > 1 ? `vstack=inputs=${rows.length}` : "null"}`,
+      "-frames:v",
+      "1",
+      "-q:v",
+      "3",
+      file,
+    ]);
+    return {file, rows};
   });
 
 /**

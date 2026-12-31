@@ -25,7 +25,7 @@ makevid is an [MCP](https://modelcontextprotocol.io) server. Through it, the age
 - **Your real screens.** Websites, web apps, `localhost`, Electron, Android, iOS simulator and desktop windows, or a recording you already have.
 - **No editing.** Camera, pointer, timing and sound effects are worked out from what was recorded.
 - **Any shape.** Vertical for Reels, Stories, TikTok and Shorts; square; or horizontal.
-- **Music with nothing to license.** It is synthesized for each video. Or use a file of yours.
+- **Music with nothing to license.** It is synthesized for each video, which gets a tune of its own, with its climax on the scene that matters. Or use a file of yours.
 - **On your computer.** makevid has no account, no server and no key. What your agent sees (screens and page text) goes to the AI service that agent uses.
 
 ## Contents
@@ -132,6 +132,8 @@ Changes, after the first version:
 - "Now a horizontal one for YouTube, and one in Spanish."
 - "Show me three ideas before you start." "I like the second, but opening like the first."
 - "Make an animation of coffee being poured for the opening." "Let me hear two kinds of music."
+- "It was better before, go back." "Show me three versions side by side."
+- "Give me everything to post: vertical and square, with a cover and the text."
 - "Another tune." "Lofi music, with less energy." "No music, only the sounds."
 
 And other kinds of video. There is a [skill](docs/skills.md) for each, which the agent picks by itself:
@@ -166,8 +168,8 @@ Your choice is kept in the project, applies to the video that exists and to the 
 
 There is no standard makevid video. The agent looks at the subject, proposes two or three directions (how each one opens, moves and sounds), and you choose, mix or ask for something else. If you would rather not, say "you choose".
 
-- **Animations** are written for your video: deliveries drawing their routes, a circle that breathes, receipts that sort themselves. Ask for what you imagine: "steam rising behind the titles". There are also ready-made backdrops, nine ways for titles to come in, marks for the words that matter, and 15 transitions, from a plain cut to a colour that spreads like a liquid.
-- **Sound** is chosen by you, by ear: the agent makes samples before rendering. The music, in five styles, is one piece from beginning to end. There are 23 effects for specific moments, in the key of the music, and none is there by itself. Or use files of yours.
+- **Animations** are written for your video: deliveries drawing their routes, a circle that breathes, receipts that sort themselves. Ask for what you imagine: "steam rising behind the titles". There are also ready-made backdrops, ten ways for titles to come in, marks for the words that matter, and 16 transitions, from a plain cut to a colour that spreads like a liquid.
+- **Sound** is chosen by you, by ear: the agent makes samples before rendering. The music, in eleven styles from piano to funk, bossa and chiptune, is one piece from beginning to end. No two videos have the same tune, and it opens up on the scene you say is the turning point. There are 23 effects for specific moments, in the key of the music, and none is there by itself. Or use files of yours.
 - **The end** is what you want: an address, your Instagram, a date, or nothing written. The agent asks.
 
 ## Voice and captions
@@ -217,13 +219,15 @@ Each video is a folder in `~/makevid`:
 ~/makevid/acme/
   video.json           the script: texts, order, colours, music
   video.previous.json  the version before the last change
+  .history.json        the ones before it, for "go back"
+  .cache/              the scenes already rendered. Delete it at will
   style.json           the colours, fonts and logo you chose
   screens/             what was recorded
   assets/              logo, fonts, pictures, music
   out/acme.mp4         the video
 ```
 
-To give a video to somebody else, copy the folder. They can render it without recording again.
+To give a video to somebody else, copy the folder. They can render it without recording again. Leave out `.history.json` if older texts should not go with it. The tune comes from the name of the folder, unless `music.seed` is there: keep the name, or set the seed.
 
 ## video.json
 
@@ -234,7 +238,7 @@ You do not need to touch this file: the agent writes it. But it is plain JSON, a
   "language": "en",
   "format": "vertical",
   "theme": { "accent": "#2F6BFF", "dark": "#0E1220", "light": "#F4F6FB", "logo": "assets/logo-1.svg" },
-  "music": { "style": "bright", "seed": 3 },
+  "music": { "style": "bright" },
   "scenes": [
     { "type": "hook", "seconds": 3, "lines": ["Where did", "I write", "that down?"] },
     { "type": "logo", "seconds": 3, "name": "Acme Notes", "text": "Every note, one search away" },
@@ -251,19 +255,21 @@ You do not need to touch this file: the agent writes it. But it is plain JSON, a
 | `position` | Where texts and pictures go: `center` (default), `top`, `bottom`, `left` or `right`. A scene can have its own |
 | `safe` | `reels` adds margins, away from the buttons and the caption of the app. The agent uses it when you ask for a Reel |
 | `captions` | `highlight` (marks the word being said) or `plain`. Without it, there are none |
-| `bpm`, `fps` | 70 to 160, default 120 (84 for `lofi`, 92 for `piano`) · 24, 25, 30 (default) or 60. Scenes are rounded to the beat |
+| `bpm`, `fps` | 70 to 160, default 120, or the one of the music style · 24, 25, 30 (default) or 60. Scenes are rounded to the beat |
 | `theme.accent`, `dark`, `light`, `alert` | Colours, as `#2F6BFF`, `#26f`, `rgb(…)` or `hsl(…)` |
 | `theme.logo`, `font`, `mono`, `pointer` | Files in the project. `font` and `mono` also take the name of a Google Fonts family, such as `"Montserrat"`, downloaded once, or one file per weight: `[{ "file": "assets/a.woff2", "weight": 700 }]`. `pointer` replaces the arrow, for instance with a mascot |
 | `direction`, `decisions` | The idea of the video, and what you chose, so that the agent does not forget |
-| `theme.backdrop` | `none`, `glow`, `grid`, `dots`, `waves`, `particles`, `rays`, `rings`, `streaks`, `grain`, `confetti`, `shapes`, `code` (shows `theme.snippets`), or an animation such as `animations/steam.js` |
-| `theme.motion` | How titles come in: `rise`, `mask`, `fade`, `track`, `slide`, `stamp`, `flip`, `wave` or `scramble` |
-| `theme.transition` | `cut`, `fade`, `blur`, `slide`, `push`, `whip`, `zoom`, `wipe`, `light`, `morph`, `melt`, `square`, `circle`, `bars` or `curtain` |
+| `theme.backdrop` | `none`, `glow`, `grid`, `dots`, `waves`, `particles`, `rays`, `rings`, `streaks`, `grain`, `confetti`, `shapes`, `aurora`, `paper`, `pulse`, `orb`, `logo` and `screen` (the product's own, out of focus), `terminal` and `chat` (your `theme.snippets`), `code` (also shows `theme.snippets`), or an animation such as `animations/steam.js` |
+| `theme.motion` | How titles come in: `rise`, `mask`, `fade`, `track`, `slide`, `stamp`, `flip`, `wave`, `drop` or `scramble` |
+| `theme.transition` | `cut`, `fade`, `blur`, `slide`, `push`, `whip`, `zoom`, `wipe`, `light`, `morph`, `melt`, `square`, `circle`, `bars`, `curtain` or `turn` |
 | `theme.depth` | From 0, flat screens, to 1, turning in 3D |
-| `music.style` | `drive`, `bright`, `calm`, `lofi`, `piano` or `none` |
+| `music.style` | `drive`, `bright`, `calm`, `lofi`, `piano`, `cinematic`, `funk`, `ambient`, `chiptune`, `bossa`, `trap` or `none` |
+| `music.mode` | `major`, open, or `minor`, serious. Each style has its own |
 | `music.energy` | From 0, almost no drums, to 1, everything |
-| `music.seed` | Any whole number: another tune in the same style |
+| `music.seed` | Any whole number: another tune in the same style. Without it, each project has its own |
+| `cover`, `post` | The second of the cover, and the text and hashtags to publish: `{ "text": "…", "hashtags": ["bread"] }`. For `render --kit` |
 | `music.cuts` | A sound on every change of scene: `whoosh`, `swish`, `pop`, `hit` or `tick`. Without it, none |
-| `music.file`, `effects` | Your own audio file (you must have the right to use it) · `true` adds the sound of clicks, keys and results |
+| `music.file`, `effects` | Your own audio file (you must have the right to use it) · `true` adds the sound of clicks, keys, results, list items and comparisons |
 
 | Scene | What it is | Fields |
 | --- | --- | --- |
@@ -279,7 +285,7 @@ You do not need to touch this file: the agent writes it. But it is plain JSON, a
 | `words` | One word per beat | `words`, `backgrounds` |
 | `end` | A last sentence, with the logo | `title`, `text`, `logo` (`false` leaves it out), `button` (an address, a handle…), `style` (`plain`, `underline`, `button`) |
 
-Every scene takes `seconds`, `voice` (`{"file": "assets/voice.wav", "text": "What it says"}`), `sounds` (`[{"at": 1.2, "sound": "ding"}]`, or with a `file`) and `leave`, its own transition. Those with a title take `motion` and `emphasis` (`{"text": "at eight", "style": "marker"}`; also `underline`, `circle` and `color`). All but `words` take `backdrop` and `background`: `accent`, `dark`, `light`, `alert` or any colour, and `color` for the text. [`guide.md`](guide.md), which the agent reads, explains how to use them well. [`examples/locdev`](examples/locdev) is a complete project.
+Every scene takes `seconds`, `voice` (`{"file": "assets/voice.wav", "text": "What it says"}`), `sounds` (`[{"at": 1.2, "sound": "ding"}]`, or with a `file`) and `leave`, its own transition. `id` names it, for edits such as `scenes[pricing].title`, and `moment` tells the music what it is: `reveal`, `build` or `quiet`. In `screen`, `focus` is what the camera ends on: words of the screen, such as `"Export"`, or `[x, y, width, height]`. Those with a title take `motion` and `emphasis` (`{"text": "at eight", "style": "marker"}`; also `underline`, `sketch`, `circle` and `color`). All but `words` take `backdrop` and `background`: `accent`, `dark`, `light`, `alert` or any colour, and `color` for the text. [`guide.md`](guide.md), which the agent reads, explains how to use them well. [`examples/locdev`](examples/locdev) is a complete project.
 
 **To change the animation itself**, `makevid eject <project>` copies the page that draws the video to the project as `stage.html`. That video then uses your copy.
 
@@ -297,13 +303,17 @@ Every scene takes `seconds`, `voice` (`{"file": "assets/voice.wav", "text": "Wha
 | `makevid schema` | The JSON Schema of `video.json` |
 | `makevid new <project> [template]` | Starts a video from a template. Without one, says which there are |
 | `makevid animation <project> <name>` | Moments of `animations/<name>.js`, on one image |
-| `makevid listen <project> <what…>` | Samples to hear: styles, as `lofi` or `drive:0.8`, and effects, as `pop` |
+| `makevid listen <project> [what…]` | Samples to hear: styles, as `lofi` or `drive:0.8`, and effects, as `pop`. Without them, three different ones |
 | `makevid brand <project> <address>` | Colours, fonts and logo of a website, as JSON with a `theme` ready to use |
 | `makevid check <project> [--json]` | What is wrong, how to fix it, and how long the render takes |
 | `makevid preferences [add "…"\|remove <number>]` | What you want in every video |
-| `makevid preview <project> [times]` | Moments of the video on one image, such as `1.5,4,7` |
+| `makevid inspect <project> [--json]` | Measures the video as it is drawn, with a score: contrast, size, what is cut or has no time to be read |
+| `makevid fix <project>` | Applies the corrections of `check` and `inspect` |
+| `makevid preview <project> [times]` | Moments of the video on one image, such as `1.5,4,7`. `--scene 2`: how that scene moves |
+| `makevid compare <project> <files…>` | Several versions on one image, to choose |
+| `makevid history <project> [undo\|redo]` | The versions of a video, back and forward |
 | `makevid still <project> <second>` | One full-size frame, for a cover |
-| `makevid render <project>` | The MP4 |
+| `makevid render <project>` | The MP4. `--draft`: small and fast. `--kit`: also cover, text and `.srt` |
 | `makevid eject <project>` | Copies the animation page, to edit |
 | `makevid config` | The configuration for a desktop app, with full paths |
 
@@ -318,7 +328,7 @@ makevid render makevid/examples/locdev
 
 ## Tools
 
-What the agent gets: `guide` (how to make a good video), `setup`, `open`, `look`, `act`, `record`, `close`, `brand` (name, colours, fonts and logo of a site), `set_style`, `add_file`, `template`, `animation` (keeps one that the agent wrote, and shows it), `listen` (samples of music and effects), `save_video`, `edit_video`, `get_video`, `preview`, `render`, `render_status`, `preferences` and `render_cancel`. There is also a `make-video` prompt, for clients that list prompts.
+What the agent gets: `guide` (how to make a good video), `setup`, `open`, `look`, `act`, `record`, `close`, `brand` (name, colours, fonts and logo of a site), `set_style`, `add_file`, `template`, `animation` (keeps one that the agent wrote, and shows it), `listen` (samples of music and effects), `save_video`, `edit_video`, `get_video`, `history` (back and forward), `preview`, `inspect` (measures what is hard to read), `fix`, `compare_versions` (several ideas on one image), `render`, `render_status`, `preferences` and `render_cancel`. There is also a `make-video` prompt, for clients that list prompts.
 
 ## Settings
 

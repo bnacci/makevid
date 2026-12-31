@@ -4,6 +4,7 @@ import {existsSync, mkdirSync, readFileSync, readdirSync, renameSync, writeFileS
 import {homedir} from "node:os";
 import {isAbsolute, join, normalize, resolve} from "node:path";
 import * as z from "zod/v4";
+import {note} from "./history.js";
 
 /** A moment of the scene and a value: [second, image number]. */
 const pair = z.tuple([z.number().min(0), z.number()]);
@@ -96,7 +97,7 @@ const side = z.strictObject({
 /** The only place an animation can be in: a file name, without folders or dots. */
 const ANIMATION = String.raw`animations/[\w-]{1,60}\.js`;
 
-/** What can move behind a scene. All but `none` and `code` are drawn by engine/backdrops.js. */
+/** What can move behind a scene. All but `none`, `code` and `shapes` are drawn by engine/backdrops.js. */
 export const BACKDROPS = [
   "none",
   "glow",
@@ -110,6 +111,14 @@ export const BACKDROPS = [
   "grain",
   "confetti",
   "shapes",
+  "aurora",
+  "paper",
+  "pulse",
+  "orb",
+  "logo",
+  "screen",
+  "terminal",
+  "chat",
   "code",
 ];
 const backing = z
@@ -138,6 +147,7 @@ export const TRANSITIONS = [
   "circle",
   "bars",
   "curtain",
+  "turn",
 ];
 
 /** How a title comes in. Drawn by `enter` in engine/stage.html. */
@@ -151,6 +161,7 @@ export const MOTIONS = [
   "flip",
   "scramble",
   "track",
+  "drop",
 ];
 const motion = z
   .enum(MOTIONS)
@@ -163,7 +174,10 @@ const emphasis = z
       .min(1)
       .max(40)
       .describe("Words of the title or of the lines, exactly as they are there"),
-    style: z.enum(["marker", "underline", "circle", "color"]).optional().describe("Default marker"),
+    style: z
+      .enum(["marker", "underline", "sketch", "circle", "color"])
+      .optional()
+      .describe("Default marker"),
   })
   .optional()
   .describe("Marks the words that matter, after they come in. One scene in three, at most");
@@ -215,6 +229,21 @@ const sounds = z
   .optional()
   .describe("Sound effects where something happens. See the guide, topic sound");
 
+/** The name of a scene, for edits: scenes[pricing].title. */
+const id = z
+  .string()
+  .regex(/^[a-z][\w-]{0,30}$/i, "must be a name such as pricing: letters, digits, - and _")
+  .optional()
+  .describe(
+    "A name of its own, such as pricing. Edits can then say scenes[pricing].title, wherever the scene is",
+  );
+const moment = z
+  .enum(["quiet", "build", "reveal"])
+  .optional()
+  .describe(
+    "What this scene is in the story, for the music to follow. reveal: the music opens up on its first frame, after holding its breath; for the product, the result or the answer, once in the video. build: it grows until the end of the scene. quiet: it steps back",
+  );
+
 /**
  * Every kind of scene, told apart by `type`. A field nobody knows is an error, so that a typo is
  * noticed.
@@ -223,6 +252,8 @@ const scene = z.discriminatedUnion("type", [
   z
     .strictObject({
       type: z.literal("hook"),
+      id,
+      moment,
       effect: z
         .enum([...MOTIONS, "typed"])
         .optional()
@@ -250,7 +281,7 @@ const scene = z.discriminatedUnion("type", [
         .int()
         .min(0)
         .optional()
-        .describe("Line (from 0) shown in the alert colour, with an error sound"),
+        .describe("Line (from 0) in another colour: theme.alert if it is set, or the accent"),
     })
     .describe(
       "An opening made of words. One way to start, not the only one: a screen, a picture, a number, a quote or an animation can open too",
@@ -258,6 +289,8 @@ const scene = z.discriminatedUnion("type", [
   z
     .strictObject({
       type: z.literal("logo"),
+      id,
+      moment,
       seconds,
       voice,
       backdrop,
@@ -275,6 +308,8 @@ const scene = z.discriminatedUnion("type", [
   z
     .strictObject({
       type: z.literal("screen"),
+      id,
+      moment,
       seconds,
       voice,
       backdrop,
@@ -302,9 +337,14 @@ const scene = z.discriminatedUnion("type", [
       device: z.enum(["window", "phone"]).optional().describe("Frame. Default: from the recording"),
       result: z.enum(["success", "error"]).optional().describe("Sound when the last state appears"),
       focus: z
-        .tuple([z.number(), z.number(), z.number(), z.number()])
+        .union([
+          z.tuple([z.number(), z.number(), z.number(), z.number()]),
+          z.string().min(1).max(80),
+        ])
         .optional()
-        .describe("[x, y, width, height] in the recording's units: what the camera ends on"),
+        .describe(
+          'What the camera ends on: words that are on the screen of the recording, such as "Export", or [x, y, width, height] in its units',
+        ),
       zoom: z
         .boolean()
         .optional()
@@ -327,6 +367,8 @@ const scene = z.discriminatedUnion("type", [
   z
     .strictObject({
       type: z.literal("image"),
+      id,
+      moment,
       seconds,
       voice,
       backdrop,
@@ -345,6 +387,8 @@ const scene = z.discriminatedUnion("type", [
   z
     .strictObject({
       type: z.literal("text"),
+      id,
+      moment,
       seconds,
       voice,
       backdrop,
@@ -362,6 +406,8 @@ const scene = z.discriminatedUnion("type", [
   z
     .strictObject({
       type: z.literal("words"),
+      id,
+      moment,
       seconds,
       voice,
       backdrop,
@@ -379,6 +425,8 @@ const scene = z.discriminatedUnion("type", [
   z
     .strictObject({
       type: z.literal("animation"),
+      id,
+      moment,
       seconds,
       voice,
       backdrop,
@@ -407,6 +455,8 @@ const scene = z.discriminatedUnion("type", [
   z
     .strictObject({
       type: z.literal("compare"),
+      id,
+      moment,
       seconds,
       voice,
       backdrop,
@@ -428,6 +478,8 @@ const scene = z.discriminatedUnion("type", [
   z
     .strictObject({
       type: z.literal("list"),
+      id,
+      moment,
       seconds,
       voice,
       backdrop,
@@ -453,6 +505,8 @@ const scene = z.discriminatedUnion("type", [
   z
     .strictObject({
       type: z.literal("quote"),
+      id,
+      moment,
       seconds,
       voice,
       backdrop,
@@ -476,6 +530,8 @@ const scene = z.discriminatedUnion("type", [
   z
     .strictObject({
       type: z.literal("end"),
+      id,
+      moment,
       seconds,
       voice,
       backdrop,
@@ -542,7 +598,11 @@ export const Theme = z.strictObject({
   accent: colour.optional(),
   dark: colour.optional(),
   light: colour.optional(),
-  alert: colour.optional(),
+  alert: colour
+    .optional()
+    .describe(
+      "For errors, and for the highlighted line of a hook. Without it, that line is accent",
+    ),
   logo: file.optional().describe("SVG or large PNG, transparent"),
   font: fonts
     .optional()
@@ -556,7 +616,7 @@ export const Theme = z.strictObject({
     .optional()
     .describe("Image that guides the eye instead of the arrow, such as a mascot"),
   backdrop: backing.describe(
-    "What moves behind the scenes. Default none. Choose for the subject, or write one. code lights up `snippets` around the pointer on dark scenes",
+    "What moves behind the scenes. Default none. Choose for the subject, or write one. logo and screen are the product's own, blurred. terminal types `snippets` and chat shows them as messages; code lights them up around the pointer on dark scenes",
   ),
   snippets: z
     .array(z.string().max(60))
@@ -567,13 +627,13 @@ export const Theme = z.strictObject({
     .enum(TRANSITIONS)
     .optional()
     .describe(
-      "Between scenes. fade, blur: soft. slide, push, whip: a camera that moves on. zoom: into what matters. wipe: a soft edge. light: a flare. morph: the next colour spreads as a liquid. melt: one colour becomes the other. square, circle, bars, curtain: graphic. Default fade",
+      "Between scenes. fade, blur: soft. slide, push, whip: a camera that moves on. zoom: into what matters. wipe: a soft edge. light: a flare. morph: the next colour spreads as a liquid. melt: one colour becomes the other. square, circle, bars, curtain: graphic. turn: a card that shows its other side. Default fade",
     ),
   motion: z
     .enum(MOTIONS)
     .optional()
     .describe(
-      "How titles come in. rise: letters from below. fade: out of a blur. slide: words from the side. stamp: words that hit. wave: playful letters. mask: words from behind a line. flip: letters that turn. scramble: decoded, digital. track: letters that come together. Default rise",
+      "How titles come in. rise: letters from below. fade: out of a blur. slide: words from the side. stamp: words that hit. wave: playful letters. mask: words from behind a line. flip: letters that turn. scramble: decoded, digital. track: letters that come together. drop: words that fall and settle. Default rise",
     ),
   depth: z
     .number()
@@ -583,13 +643,38 @@ export const Theme = z.strictObject({
     .describe("How much the screens turn in 3D: 0 flat and still, 1 (default) a lot"),
 });
 
+/**
+ * The styles of music, made in src/music.js: beats per minute and energy when nobody says others,
+ * the scale, and how busy the tune is.
+ * @type {Record<string, {bpm: number, energy: number, mode: "major" | "minor", tune: "slow" | "even" | "busy"}>}
+ */
+export const STYLES = {
+  drive: {bpm: 120, energy: 0.6, mode: "minor", tune: "even"},
+  bright: {bpm: 120, energy: 0.6, mode: "major", tune: "even"},
+  calm: {bpm: 120, energy: 0.3, mode: "minor", tune: "slow"},
+  lofi: {bpm: 84, energy: 0.5, mode: "minor", tune: "even"},
+  piano: {bpm: 92, energy: 0.3, mode: "minor", tune: "even"},
+  cinematic: {bpm: 96, energy: 0.5, mode: "minor", tune: "slow"},
+  funk: {bpm: 108, energy: 0.65, mode: "minor", tune: "busy"},
+  ambient: {bpm: 80, energy: 0.2, mode: "major", tune: "slow"},
+  chiptune: {bpm: 140, energy: 0.7, mode: "major", tune: "busy"},
+  bossa: {bpm: 126, energy: 0.4, mode: "major", tune: "even"},
+  trap: {bpm: 140, energy: 0.55, mode: "minor", tune: "slow"},
+};
+
 /** The soundtrack: made by src/music.js, or a file of the user. */
 export const Music = z.strictObject({
   style: z
-    .enum(["drive", "bright", "calm", "lofi", "piano", "none"])
+    .enum([...Object.keys(STYLES), "none"])
     .optional()
     .describe(
-      "drive: minor, four on the floor. bright: major. calm: pads, no clap. lofi: slow swing, electric piano, vinyl. piano: piano alone, more with energy. none: only sound effects",
+      "drive: electronic, four on the floor. bright: light, plucked. calm: pads, no clap. lofi: slow swing, electric piano, vinyl. piano: piano alone, more with energy. cinematic: strings and large drums. funk: slapped bass, short chords. ambient: almost no beat. chiptune: old consoles. bossa: nylon guitar, stick and shaker. trap: deep bass, slow and sharp. none: only sound effects",
+    ),
+  mode: z
+    .enum(["major", "minor"])
+    .optional()
+    .describe(
+      "major: open, happy. minor: serious, tense, melancholic. Default: major for bright, ambient, chiptune and bossa",
     ),
   energy: z
     .number()
@@ -597,9 +682,15 @@ export const Music = z.strictObject({
     .max(1)
     .optional()
     .describe(
-      "How much happens: 0 almost no drums, 1 everything. Default: 0.6 for drive and bright, 0.3 for calm and piano, 0.5 for lofi",
+      "How much happens: 0 almost no drums, 1 everything. The default depends on the style, from 0.2 (ambient) to 0.7 (chiptune)",
     ),
-  seed: z.number().int().optional().describe("Another number is another tune in the same style"),
+  seed: z
+    .number()
+    .int()
+    .optional()
+    .describe(
+      "Another number is another tune: key, chords, rhythm and melody. Leave it out: each project gets its own. Set it only to change the tune or to keep the one the user chose",
+    ),
   file: file
     .optional()
     .describe("An audio file to use instead. The user must have the right to it"),
@@ -607,7 +698,7 @@ export const Music = z.strictObject({
     .boolean()
     .optional()
     .describe(
-      "true adds the sound of clicks, keys and results. Default false: only the music, and what is in the `sounds` of a scene",
+      "true adds the sound of clicks, keys, results, list items and comparisons. Default false: only the music, and what is in the `sounds` of a scene",
     ),
   cuts: z
     .enum(["whoosh", "swish", "pop", "hit", "tick", "none"])
@@ -629,7 +720,9 @@ export const Video = z.strictObject({
     .min(70)
     .max(160)
     .optional()
-    .describe("Cuts fall on the beat. Default 120; 84 for lofi and 92 for piano"),
+    .describe(
+      "Tempo of the music; cuts fall on the beat. Default 120, or the one of the style: ambient 80, lofi 84, piano 92, cinematic 96, funk 108, bossa 126, chiptune and trap 140",
+    ),
   fps: z.union([z.literal(24), z.literal(25), z.literal(30), z.literal(60)]).default(30),
   direction: z
     .string()
@@ -665,7 +758,38 @@ export const Video = z.strictObject({
     ),
   theme: Theme.default({}),
   music: Music.default({}),
-  scenes: z.array(scene).min(1).max(30),
+  cover: z
+    .number()
+    .min(0)
+    .optional()
+    .describe(
+      "Second of the frame that is its cover. Default: in the reveal, or in the first scene with a screen or picture",
+    ),
+  post: z
+    .strictObject({
+      text: z.string().min(1).max(2200).describe("In the user's words and language, and true"),
+      hashtags: z
+        .array(z.string().regex(/^[\p{L}\p{M}\p{N}_]{1,60}$/u, "a word without # or spaces"))
+        .max(30)
+        .optional(),
+    })
+    .optional()
+    .describe("The text to publish with the video. It goes in a file beside it, never on screen"),
+  scenes: z
+    .array(scene)
+    .min(1)
+    .max(30)
+    .superRefine((list, ctx) => {
+      list.forEach((s, i) => {
+        if (s.id && list.findIndex(x => x.id === s.id) < i) {
+          ctx.addIssue({
+            code: "custom",
+            path: [i, "id"],
+            message: `"${s.id}" is already the id of another scene`,
+          });
+        }
+      });
+    }),
 });
 
 /** The folder with every project: ~/makevid, or MAKEVID_HOME. */
@@ -869,7 +993,7 @@ export function load(dir) {
 }
 
 /**
- * Validates, then writes. The previous version stays in video.previous.json.
+ * Validates, then writes. The previous version stays in video.previous.json and in the history.
  * @param {string} dir
  * @param {any} data
  */
@@ -881,14 +1005,17 @@ export function save(dir, data) {
   }
   mkdirSync(dir, {recursive: true});
   const path = join(dir, "video.json");
-  if (existsSync(path)) renameSync(path, join(dir, "video.previous.json"));
+  if (existsSync(path)) {
+    note(dir, readFileSync(path, "utf8"), data);
+    renameSync(path, join(dir, "video.previous.json"));
+  }
   writeFileSync(path, JSON.stringify(data, null, 2) + "\n");
 }
 
 /**
  * A copy of the video with some changes. Nothing is validated here: `save` does it.
  * @param {any} data
- * @param {{path: string, value?: any}[]} edits `scenes[2].title` changes a value, and without one removes it; `scenes[1]+` inserts before index 1
+ * @param {{path: string, value?: any}[]} edits `scenes[2].title`, or `scenes[pricing].title` for the scene with that id, changes a value, and without one removes it; `scenes[1]+` inserts before index 1
  */
 export function edit(data, edits) {
   const copy = structuredClone(data);
@@ -904,13 +1031,22 @@ export function edit(data, edits) {
     ) {
       throw new Error(`Bad path: ${path}`);
     }
-    const last = keys.pop();
+    // In a list, a word is the id of one of its scenes.
+    const found = (list, key) => {
+      if (!Array.isArray(list) || typeof key === "number") return key;
+      const i = list.findIndex(x => x?.id === key);
+      if (i < 0) throw new Error(`Nothing at ${path}: no scene has the id "${key}"`);
+      return i;
+    };
+    let last = keys.pop();
     let at = copy;
-    for (const key of keys) {
+    for (let key of keys) {
+      key = found(at, key);
       if (at[key] === undefined && typeof key === "string") at[key] = {};
       at = at[key];
       if (at === null || typeof at !== "object") throw new Error(`Nothing at ${path}`);
     }
+    last = found(at, last);
     if (Array.isArray(at)) {
       if (
         typeof last !== "number" ||

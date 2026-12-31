@@ -11,7 +11,7 @@ metadata:
 
 A vertical video that has to earn the next second from the first one.
 
-Tools: `guide`, `open`, `look`, `act`, `record`, `brand`, `set_style`, `template`, `animation`, `listen`, `save_video`, `edit_video`, `preview`, `render`, `render_status`
+Tools: `guide`, `open`, `look`, `act`, `record`, `brand`, `set_style`, `template`, `animation`, `listen`, `save_video`, `edit_video`, `preview`, `inspect`, `render`, `render_status`
 
 ## When to use
 
@@ -24,7 +24,7 @@ The video is for Reels, TikTok, Shorts or Stories, or the user asks for somethin
 3. Record at the default window, or `device: "phone"` when people use the product on a phone.
 4. Propose two or three openings that are really different, with how each one moves, sounds and ends, and wait for the choice. Ask if they want an address or a handle at the end. The first 2 s decide: the result already on screen, an animation of the subject, a photo, a number, a question.
 5. Script: the opening, 2 to 4 scenes of 2 to 3 s, `end`. The name can wait for the end.
-6. `preview`, correct, samples from `listen` for the user to choose, `render`.
+6. `preview` and `inspect`, correct, samples from `listen` for the user to choose, `render`.
 
 ## Preferences
 

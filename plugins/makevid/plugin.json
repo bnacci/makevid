@@ -1,7 +1,7 @@
 {
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
   "name": "makevid",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "description": "Give your AI agent a video studio: Makes promo videos, reels, demos and tutorials of your website or app. The agent opens the real product, records it, writes the script and renders an MP4 with moving camera, 3D frames, titles and original music. Everything runs on your computer: no account, no key, no telemetry.",
   "author": {
     "name": "Elielton Freitas Benacci",

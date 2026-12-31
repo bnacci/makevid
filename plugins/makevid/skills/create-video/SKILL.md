@@ -11,7 +11,7 @@ metadata:
 
 From one sentence to an MP4. The other skills are this one with decisions already taken.
 
-Tools: `guide`, `open`, `look`, `act`, `record`, `brand`, `set_style`, `template`, `animation`, `listen`, `save_video`, `edit_video`, `preview`, `render`, `render_status`
+Tools: `guide`, `open`, `look`, `act`, `record`, `brand`, `set_style`, `template`, `animation`, `listen`, `save_video`, `edit_video`, `compare_versions`, `preview`, `inspect`, `fix`, `render`, `render_status`
 
 ## When to use
 
@@ -23,7 +23,7 @@ The user wants a video of a product, site or app and did not name a kind of vide
 2. Settle goal, audience, place of publication and the one thing to prove, from the request and the product.
 3. `open` it. Explore with `look` and `act`; on a site, `brand`. Use `set_style` for whatever the user gave.
 4. Propose two or three directions, each with its opening, its animation, its sound and its end, recommend one, and ask if they want an address or something else written at the end. Wait for the choice.
-5. Record one idea per scene, `save_video`, `preview`, correct with `edit_video`. Write with `animation` what this subject asks for.
+5. Record one idea per scene, `save_video`, `preview` and `inspect`, correct with `edit_video` or `fix`. Write with `animation` what this subject asks for.
 6. Show the preview with samples from `listen`, for the user to choose the sound.
 7. `render`, then `render_status` until it is done.
 8. Say where the file is and what each scene shows, in a few lines, and offer changes.

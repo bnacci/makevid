@@ -109,6 +109,10 @@ test("secrets stay out and failures leave no trace", async () => {
   await mcp.ok("act", {action: "hide", text: "someone@example.com"});
   await mcp.ok("record", {do: "stop"});
   assert.deepEqual(recorded("private").steps, [{image: "screens/private-0.jpg"}]);
+  // The words that `focus` can name are kept, but not the ones that were hidden.
+  const words = recorded("private").elements.map(e => e.text);
+  assert.ok(words.includes("Add to cart"), words.join());
+  assert.ok(!words.some(w => /someone@example/.test(w)), words.join());
   assert.match((await mcp.call("open", {project: "../out", target: "web", url})).text, /lowercase/);
   assert.match(
     (await mcp.call("add_file", {project: "shop", from: join(folder, "x.exe")})).text,
@@ -117,6 +121,8 @@ test("secrets stay out and failures leave no trace", async () => {
 });
 
 test("writes, edits, previews and renders", async () => {
+  const [w] = recorded("search").elements;
+  assert.ok(w.text && w.box.length === 4);
   const video = {
     format: "horizontal",
     theme: {accent: "#0a7a5a", logo: "assets/logo-1.svg"},

@@ -1,5 +1,28 @@
 # Changelog
 
+## 0.3.0
+
+The agent measures what it delivers, changes only what you ask for, and no two videos sound the same.
+
+- **Every video has its own music.** Without a `seed`, all of them had the same tune. Now key, chords, rhythm, bass and melody come from the project, and `check` says when a seed is the one of another video. The guide shows the agent what your last videos were like, so that it does not repeat them.
+- **Six more styles**: `cinematic`, `funk`, `ambient`, `chiptune`, `bossa` and `trap`. `music.mode` chooses `major` or `minor`.
+- **The music has a climax.** `moment: "reveal"` in a scene makes it hold its breath and open up exactly there; `build` and `quiet` prepare it. Only where the script asks.
+- **`listen` proposes** three different tunes by itself, can give only a few seconds around the climax, and tells the agent, which cannot hear, the key, tempo, chords and loudness of each scene.
+- **`makevid inspect`** draws the video and measures every text: contrast over what is behind it, size, what is cut, covered, under an app's buttons or without time to be read. A score, problems with their fixes and, apart, suggestions. **`makevid fix`** applies the fixes.
+- **Only what changed is rendered.** Scenes are kept, so changing the end does not draw the rest again, and a render that was stopped goes on. `render_status` says how long is left.
+- **Drafts**: `render --draft` makes a small video several times faster, and `preview --scene` shows a scene in twelve moments, to judge movement.
+- **Versions side by side**: `compare` draws two to four ideas on one image, to choose by looking.
+- **Undo and redo**: `makevid history`, and the `history` tool. Each change says what it changed.
+- **The kit to publish**: `render --kit` adds a cover, the text of `post`, an `.srt` of the voices and, with `--formats`, other shapes.
+- **The camera goes to words**: `"focus": "Export"`, for recordings made from this version on.
+- **Scenes with a name**: `id`, and edits such as `scenes[pricing].title`.
+- **Eight more backdrops**: `aurora`, `paper`, `pulse`, `orb`, which crosses the cuts, `logo` and `screen`, from the product itself, `terminal` and `chat`. A new entrance, `drop`; a new transition, `turn`; a new mark, `sketch`.
+- `music.effects` also gives a sound to list items and comparisons.
+- The highlighted line of a `hook` has the colour of the theme. Before, on a dark background it was always the same red.
+- A browser that does not open gives way to another Chromium of the computer, and `makevid doctor` says which were tried. Before, a wrong `MAKEVID_CHROMIUM` stopped everything.
+
+**If you render an old video again**, its tune will be another one, even with the same `seed`: the way the music is made changed. Its MP4 is not touched until then.
+
 ## 0.2.0
 
 Each video starts from its own idea, chosen with you, and the agent checks what it makes.

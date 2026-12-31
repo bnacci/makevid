@@ -29,7 +29,7 @@
       ]
     },
     "bpm": {
-      "description": "Cuts fall on the beat. Default 120; 84 for lofi and 92 for piano",
+      "description": "Tempo of the music; cuts fall on the beat. Default 120, or the one of the style: ambient 80, lofi 84, piano 92, cinematic 96, funk 108, bossa 126, chiptune and trap 140",
       "type": "number",
       "minimum": 70,
       "maximum": 160
@@ -114,6 +114,7 @@
           "pattern": "^(?:#(?:[0-9a-fA-F]{3}|[0-9a-fA-F]{6})|(?:rgb|hsl)\\(\\s*[\\d.]+(?:%|deg)?\\s*[, ]\\s*[\\d.]+(?:%|deg)?\\s*[, ]\\s*[\\d.]+(?:%|deg)?\\s*\\))$"
         },
         "alert": {
+          "description": "For errors, and for the highlighted line of a hook. Without it, that line is accent",
           "type": "string",
           "pattern": "^(?:#(?:[0-9a-fA-F]{3}|[0-9a-fA-F]{6})|(?:rgb|hsl)\\(\\s*[\\d.]+(?:%|deg)?\\s*[, ]\\s*[\\d.]+(?:%|deg)?\\s*[, ]\\s*[\\d.]+(?:%|deg)?\\s*\\))$"
         },
@@ -194,9 +195,9 @@
           "minLength": 1
         },
         "backdrop": {
-          "description": "What moves behind the scenes. Default none. Choose for the subject, or write one. code lights up `snippets` around the pointer on dark scenes",
+          "description": "What moves behind the scenes. Default none. Choose for the subject, or write one. logo and screen are the product's own, blurred. terminal types `snippets` and chat shows them as messages; code lights them up around the pointer on dark scenes",
           "type": "string",
-          "pattern": "^(?:none|glow|grid|dots|waves|particles|rays|rings|streaks|grain|confetti|shapes|code|animations\\/[\\w-]{1,60}\\.js)$"
+          "pattern": "^(?:none|glow|grid|dots|waves|particles|rays|rings|streaks|grain|confetti|shapes|aurora|paper|pulse|orb|logo|screen|terminal|chat|code|animations\\/[\\w-]{1,60}\\.js)$"
         },
         "snippets": {
           "description": "Real commands or phrases of the product",
@@ -208,7 +209,7 @@
           }
         },
         "transition": {
-          "description": "Between scenes. fade, blur: soft. slide, push, whip: a camera that moves on. zoom: into what matters. wipe: a soft edge. light: a flare. morph: the next colour spreads as a liquid. melt: one colour becomes the other. square, circle, bars, curtain: graphic. Default fade",
+          "description": "Between scenes. fade, blur: soft. slide, push, whip: a camera that moves on. zoom: into what matters. wipe: a soft edge. light: a flare. morph: the next colour spreads as a liquid. melt: one colour becomes the other. square, circle, bars, curtain: graphic. turn: a card that shows its other side. Default fade",
           "type": "string",
           "enum": [
             "cut",
@@ -225,11 +226,12 @@
             "square",
             "circle",
             "bars",
-            "curtain"
+            "curtain",
+            "turn"
           ]
         },
         "motion": {
-          "description": "How titles come in. rise: letters from below. fade: out of a blur. slide: words from the side. stamp: words that hit. wave: playful letters. mask: words from behind a line. flip: letters that turn. scramble: decoded, digital. track: letters that come together. Default rise",
+          "description": "How titles come in. rise: letters from below. fade: out of a blur. slide: words from the side. stamp: words that hit. wave: playful letters. mask: words from behind a line. flip: letters that turn. scramble: decoded, digital. track: letters that come together. drop: words that fall and settle. Default rise",
           "type": "string",
           "enum": [
             "rise",
@@ -240,7 +242,8 @@
             "mask",
             "flip",
             "scramble",
-            "track"
+            "track",
+            "drop"
           ]
         },
         "depth": {
@@ -257,7 +260,7 @@
       "type": "object",
       "properties": {
         "style": {
-          "description": "drive: minor, four on the floor. bright: major. calm: pads, no clap. lofi: slow swing, electric piano, vinyl. piano: piano alone, more with energy. none: only sound effects",
+          "description": "drive: electronic, four on the floor. bright: light, plucked. calm: pads, no clap. lofi: slow swing, electric piano, vinyl. piano: piano alone, more with energy. cinematic: strings and large drums. funk: slapped bass, short chords. ambient: almost no beat. chiptune: old consoles. bossa: nylon guitar, stick and shaker. trap: deep bass, slow and sharp. none: only sound effects",
           "type": "string",
           "enum": [
             "drive",
@@ -265,17 +268,31 @@
             "calm",
             "lofi",
             "piano",
+            "cinematic",
+            "funk",
+            "ambient",
+            "chiptune",
+            "bossa",
+            "trap",
             "none"
           ]
         },
+        "mode": {
+          "description": "major: open, happy. minor: serious, tense, melancholic. Default: major for bright, ambient, chiptune and bossa",
+          "type": "string",
+          "enum": [
+            "major",
+            "minor"
+          ]
+        },
         "energy": {
-          "description": "How much happens: 0 almost no drums, 1 everything. Default: 0.6 for drive and bright, 0.3 for calm and piano, 0.5 for lofi",
+          "description": "How much happens: 0 almost no drums, 1 everything. The default depends on the style, from 0.2 (ambient) to 0.7 (chiptune)",
           "type": "number",
           "minimum": 0,
           "maximum": 1
         },
         "seed": {
-          "description": "Another number is another tune in the same style",
+          "description": "Another number is another tune: key, chords, rhythm and melody. Leave it out: each project gets its own. Set it only to change the tune or to keep the one the user chose",
           "type": "integer",
           "minimum": -9007199254740991,
           "maximum": 9007199254740991
@@ -286,7 +303,7 @@
           "minLength": 1
         },
         "effects": {
-          "description": "true adds the sound of clicks, keys and results. Default false: only the music, and what is in the `sounds` of a scene",
+          "description": "true adds the sound of clicks, keys, results, list items and comparisons. Default false: only the music, and what is in the `sounds` of a scene",
           "type": "boolean"
         },
         "cuts": {
@@ -304,6 +321,35 @@
       },
       "additionalProperties": false
     },
+    "cover": {
+      "description": "Second of the frame that is its cover. Default: in the reveal, or in the first scene with a screen or picture",
+      "type": "number",
+      "minimum": 0
+    },
+    "post": {
+      "description": "The text to publish with the video. It goes in a file beside it, never on screen",
+      "type": "object",
+      "properties": {
+        "text": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 2200,
+          "description": "In the user's words and language, and true"
+        },
+        "hashtags": {
+          "maxItems": 30,
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^[\\p{L}\\p{M}\\p{N}_]{1,60}$"
+          }
+        }
+      },
+      "required": [
+        "text"
+      ],
+      "additionalProperties": false
+    },
     "scenes": {
       "minItems": 1,
       "maxItems": 30,
@@ -316,6 +362,20 @@
               "type": {
                 "type": "string",
                 "const": "hook"
+              },
+              "id": {
+                "description": "A name of its own, such as pricing. Edits can then say scenes[pricing].title, wherever the scene is",
+                "type": "string",
+                "pattern": "^[a-z][\\w-]{0,30}$"
+              },
+              "moment": {
+                "description": "What this scene is in the story, for the music to follow. reveal: the music opens up on its first frame, after holding its breath; for the product, the result or the answer, once in the video. build: it grows until the end of the scene. quiet: it steps back",
+                "type": "string",
+                "enum": [
+                  "quiet",
+                  "build",
+                  "reveal"
+                ]
               },
               "effect": {
                 "description": "How the lines come in. Default: theme.motion. typed is a cursor writing, with key sounds: only when writing is part of the subject",
@@ -330,6 +390,7 @@
                   "flip",
                   "scramble",
                   "track",
+                  "drop",
                   "typed"
                 ]
               },
@@ -368,7 +429,7 @@
               "backdrop": {
                 "description": "What moves behind this scene, instead of theme.backdrop",
                 "type": "string",
-                "pattern": "^(?:none|glow|grid|dots|waves|particles|rays|rings|streaks|grain|confetti|shapes|code|animations\\/[\\w-]{1,60}\\.js)$"
+                "pattern": "^(?:none|glow|grid|dots|waves|particles|rays|rings|streaks|grain|confetti|shapes|aurora|paper|pulse|orb|logo|screen|terminal|chat|code|animations\\/[\\w-]{1,60}\\.js)$"
               },
               "position": {
                 "description": "Where the content of this scene goes, instead of the position of the video",
@@ -399,7 +460,8 @@
                   "square",
                   "circle",
                   "bars",
-                  "curtain"
+                  "curtain",
+                  "turn"
                 ]
               },
               "sounds": {
@@ -476,6 +538,7 @@
                     "enum": [
                       "marker",
                       "underline",
+                      "sketch",
                       "circle",
                       "color"
                     ]
@@ -508,7 +571,7 @@
                 "description": "One short line each. The viewer's problem, question or a surprise; not the product's name"
               },
               "highlight": {
-                "description": "Line (from 0) shown in the alert colour, with an error sound",
+                "description": "Line (from 0) in another colour: theme.alert if it is set, or the accent",
                 "type": "integer",
                 "minimum": 0,
                 "maximum": 9007199254740991
@@ -527,6 +590,20 @@
               "type": {
                 "type": "string",
                 "const": "logo"
+              },
+              "id": {
+                "description": "A name of its own, such as pricing. Edits can then say scenes[pricing].title, wherever the scene is",
+                "type": "string",
+                "pattern": "^[a-z][\\w-]{0,30}$"
+              },
+              "moment": {
+                "description": "What this scene is in the story, for the music to follow. reveal: the music opens up on its first frame, after holding its breath; for the product, the result or the answer, once in the video. build: it grows until the end of the scene. quiet: it steps back",
+                "type": "string",
+                "enum": [
+                  "quiet",
+                  "build",
+                  "reveal"
+                ]
               },
               "seconds": {
                 "description": "Length. Rounded to the beat; left out, it follows the content",
@@ -563,7 +640,7 @@
               "backdrop": {
                 "description": "What moves behind this scene, instead of theme.backdrop",
                 "type": "string",
-                "pattern": "^(?:none|glow|grid|dots|waves|particles|rays|rings|streaks|grain|confetti|shapes|code|animations\\/[\\w-]{1,60}\\.js)$"
+                "pattern": "^(?:none|glow|grid|dots|waves|particles|rays|rings|streaks|grain|confetti|shapes|aurora|paper|pulse|orb|logo|screen|terminal|chat|code|animations\\/[\\w-]{1,60}\\.js)$"
               },
               "position": {
                 "description": "Where the content of this scene goes, instead of the position of the video",
@@ -594,7 +671,8 @@
                   "square",
                   "circle",
                   "bars",
-                  "curtain"
+                  "curtain",
+                  "turn"
                 ]
               },
               "sounds": {
@@ -667,7 +745,8 @@
                   "mask",
                   "flip",
                   "scramble",
-                  "track"
+                  "track",
+                  "drop"
                 ]
               },
               "background": {
@@ -707,6 +786,20 @@
                 "type": "string",
                 "const": "screen"
               },
+              "id": {
+                "description": "A name of its own, such as pricing. Edits can then say scenes[pricing].title, wherever the scene is",
+                "type": "string",
+                "pattern": "^[a-z][\\w-]{0,30}$"
+              },
+              "moment": {
+                "description": "What this scene is in the story, for the music to follow. reveal: the music opens up on its first frame, after holding its breath; for the product, the result or the answer, once in the video. build: it grows until the end of the scene. quiet: it steps back",
+                "type": "string",
+                "enum": [
+                  "quiet",
+                  "build",
+                  "reveal"
+                ]
+              },
               "seconds": {
                 "description": "Length. Rounded to the beat; left out, it follows the content",
                 "type": "number",
@@ -742,7 +835,7 @@
               "backdrop": {
                 "description": "What moves behind this scene, instead of theme.backdrop",
                 "type": "string",
-                "pattern": "^(?:none|glow|grid|dots|waves|particles|rays|rings|streaks|grain|confetti|shapes|code|animations\\/[\\w-]{1,60}\\.js)$"
+                "pattern": "^(?:none|glow|grid|dots|waves|particles|rays|rings|streaks|grain|confetti|shapes|aurora|paper|pulse|orb|logo|screen|terminal|chat|code|animations\\/[\\w-]{1,60}\\.js)$"
               },
               "position": {
                 "description": "Where the content of this scene goes, instead of the position of the video",
@@ -773,7 +866,8 @@
                   "square",
                   "circle",
                   "bars",
-                  "curtain"
+                  "curtain",
+                  "turn"
                 ]
               },
               "sounds": {
@@ -846,7 +940,8 @@
                   "mask",
                   "flip",
                   "scramble",
-                  "track"
+                  "track",
+                  "drop"
                 ]
               },
               "emphasis": {
@@ -865,6 +960,7 @@
                     "enum": [
                       "marker",
                       "underline",
+                      "sketch",
                       "circle",
                       "color"
                     ]
@@ -937,25 +1033,34 @@
                 ]
               },
               "focus": {
-                "description": "[x, y, width, height] in the recording's units: what the camera ends on",
-                "type": "array",
-                "prefixItems": [
+                "description": "What the camera ends on: words that are on the screen of the recording, such as \"Export\", or [x, y, width, height] in its units",
+                "anyOf": [
                   {
-                    "type": "number"
+                    "type": "array",
+                    "prefixItems": [
+                      {
+                        "type": "number"
+                      },
+                      {
+                        "type": "number"
+                      },
+                      {
+                        "type": "number"
+                      },
+                      {
+                        "type": "number"
+                      }
+                    ],
+                    "items": false,
+                    "minItems": 4,
+                    "maxItems": 4
                   },
                   {
-                    "type": "number"
-                  },
-                  {
-                    "type": "number"
-                  },
-                  {
-                    "type": "number"
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 80
                   }
-                ],
-                "items": false,
-                "minItems": 4,
-                "maxItems": 4
+                ]
               },
               "zoom": {
                 "description": "false keeps the whole screen in view. Default: true for windows, false for phones",
@@ -1043,6 +1148,20 @@
                 "type": "string",
                 "const": "image"
               },
+              "id": {
+                "description": "A name of its own, such as pricing. Edits can then say scenes[pricing].title, wherever the scene is",
+                "type": "string",
+                "pattern": "^[a-z][\\w-]{0,30}$"
+              },
+              "moment": {
+                "description": "What this scene is in the story, for the music to follow. reveal: the music opens up on its first frame, after holding its breath; for the product, the result or the answer, once in the video. build: it grows until the end of the scene. quiet: it steps back",
+                "type": "string",
+                "enum": [
+                  "quiet",
+                  "build",
+                  "reveal"
+                ]
+              },
               "seconds": {
                 "description": "Length. Rounded to the beat; left out, it follows the content",
                 "type": "number",
@@ -1078,7 +1197,7 @@
               "backdrop": {
                 "description": "What moves behind this scene, instead of theme.backdrop",
                 "type": "string",
-                "pattern": "^(?:none|glow|grid|dots|waves|particles|rays|rings|streaks|grain|confetti|shapes|code|animations\\/[\\w-]{1,60}\\.js)$"
+                "pattern": "^(?:none|glow|grid|dots|waves|particles|rays|rings|streaks|grain|confetti|shapes|aurora|paper|pulse|orb|logo|screen|terminal|chat|code|animations\\/[\\w-]{1,60}\\.js)$"
               },
               "position": {
                 "description": "Where the content of this scene goes, instead of the position of the video",
@@ -1109,7 +1228,8 @@
                   "square",
                   "circle",
                   "bars",
-                  "curtain"
+                  "curtain",
+                  "turn"
                 ]
               },
               "sounds": {
@@ -1182,7 +1302,8 @@
                   "mask",
                   "flip",
                   "scramble",
-                  "track"
+                  "track",
+                  "drop"
                 ]
               },
               "emphasis": {
@@ -1201,6 +1322,7 @@
                     "enum": [
                       "marker",
                       "underline",
+                      "sketch",
                       "circle",
                       "color"
                     ]
@@ -1248,6 +1370,20 @@
                 "type": "string",
                 "const": "text"
               },
+              "id": {
+                "description": "A name of its own, such as pricing. Edits can then say scenes[pricing].title, wherever the scene is",
+                "type": "string",
+                "pattern": "^[a-z][\\w-]{0,30}$"
+              },
+              "moment": {
+                "description": "What this scene is in the story, for the music to follow. reveal: the music opens up on its first frame, after holding its breath; for the product, the result or the answer, once in the video. build: it grows until the end of the scene. quiet: it steps back",
+                "type": "string",
+                "enum": [
+                  "quiet",
+                  "build",
+                  "reveal"
+                ]
+              },
               "seconds": {
                 "description": "Length. Rounded to the beat; left out, it follows the content",
                 "type": "number",
@@ -1283,7 +1419,7 @@
               "backdrop": {
                 "description": "What moves behind this scene, instead of theme.backdrop",
                 "type": "string",
-                "pattern": "^(?:none|glow|grid|dots|waves|particles|rays|rings|streaks|grain|confetti|shapes|code|animations\\/[\\w-]{1,60}\\.js)$"
+                "pattern": "^(?:none|glow|grid|dots|waves|particles|rays|rings|streaks|grain|confetti|shapes|aurora|paper|pulse|orb|logo|screen|terminal|chat|code|animations\\/[\\w-]{1,60}\\.js)$"
               },
               "position": {
                 "description": "Where the content of this scene goes, instead of the position of the video",
@@ -1314,7 +1450,8 @@
                   "square",
                   "circle",
                   "bars",
-                  "curtain"
+                  "curtain",
+                  "turn"
                 ]
               },
               "sounds": {
@@ -1387,7 +1524,8 @@
                   "mask",
                   "flip",
                   "scramble",
-                  "track"
+                  "track",
+                  "drop"
                 ]
               },
               "emphasis": {
@@ -1406,6 +1544,7 @@
                     "enum": [
                       "marker",
                       "underline",
+                      "sketch",
                       "circle",
                       "color"
                     ]
@@ -1449,6 +1588,20 @@
                 "type": "string",
                 "const": "words"
               },
+              "id": {
+                "description": "A name of its own, such as pricing. Edits can then say scenes[pricing].title, wherever the scene is",
+                "type": "string",
+                "pattern": "^[a-z][\\w-]{0,30}$"
+              },
+              "moment": {
+                "description": "What this scene is in the story, for the music to follow. reveal: the music opens up on its first frame, after holding its breath; for the product, the result or the answer, once in the video. build: it grows until the end of the scene. quiet: it steps back",
+                "type": "string",
+                "enum": [
+                  "quiet",
+                  "build",
+                  "reveal"
+                ]
+              },
               "seconds": {
                 "description": "Length. Rounded to the beat; left out, it follows the content",
                 "type": "number",
@@ -1484,7 +1637,7 @@
               "backdrop": {
                 "description": "What moves behind this scene, instead of theme.backdrop",
                 "type": "string",
-                "pattern": "^(?:none|glow|grid|dots|waves|particles|rays|rings|streaks|grain|confetti|shapes|code|animations\\/[\\w-]{1,60}\\.js)$"
+                "pattern": "^(?:none|glow|grid|dots|waves|particles|rays|rings|streaks|grain|confetti|shapes|aurora|paper|pulse|orb|logo|screen|terminal|chat|code|animations\\/[\\w-]{1,60}\\.js)$"
               },
               "leave": {
                 "description": "How this scene gives way to the next, instead of theme.transition",
@@ -1504,7 +1657,8 @@
                   "square",
                   "circle",
                   "bars",
-                  "curtain"
+                  "curtain",
+                  "turn"
                 ]
               },
               "sounds": {
@@ -1601,6 +1755,20 @@
                 "type": "string",
                 "const": "animation"
               },
+              "id": {
+                "description": "A name of its own, such as pricing. Edits can then say scenes[pricing].title, wherever the scene is",
+                "type": "string",
+                "pattern": "^[a-z][\\w-]{0,30}$"
+              },
+              "moment": {
+                "description": "What this scene is in the story, for the music to follow. reveal: the music opens up on its first frame, after holding its breath; for the product, the result or the answer, once in the video. build: it grows until the end of the scene. quiet: it steps back",
+                "type": "string",
+                "enum": [
+                  "quiet",
+                  "build",
+                  "reveal"
+                ]
+              },
               "seconds": {
                 "description": "Length. Rounded to the beat; left out, it follows the content",
                 "type": "number",
@@ -1636,7 +1804,7 @@
               "backdrop": {
                 "description": "What moves behind this scene, instead of theme.backdrop",
                 "type": "string",
-                "pattern": "^(?:none|glow|grid|dots|waves|particles|rays|rings|streaks|grain|confetti|shapes|code|animations\\/[\\w-]{1,60}\\.js)$"
+                "pattern": "^(?:none|glow|grid|dots|waves|particles|rays|rings|streaks|grain|confetti|shapes|aurora|paper|pulse|orb|logo|screen|terminal|chat|code|animations\\/[\\w-]{1,60}\\.js)$"
               },
               "position": {
                 "description": "Where the content of this scene goes, instead of the position of the video",
@@ -1667,7 +1835,8 @@
                   "square",
                   "circle",
                   "bars",
-                  "curtain"
+                  "curtain",
+                  "turn"
                 ]
               },
               "sounds": {
@@ -1740,7 +1909,8 @@
                   "mask",
                   "flip",
                   "scramble",
-                  "track"
+                  "track",
+                  "drop"
                 ]
               },
               "emphasis": {
@@ -1759,6 +1929,7 @@
                     "enum": [
                       "marker",
                       "underline",
+                      "sketch",
                       "circle",
                       "color"
                     ]
@@ -1823,6 +1994,20 @@
                 "type": "string",
                 "const": "compare"
               },
+              "id": {
+                "description": "A name of its own, such as pricing. Edits can then say scenes[pricing].title, wherever the scene is",
+                "type": "string",
+                "pattern": "^[a-z][\\w-]{0,30}$"
+              },
+              "moment": {
+                "description": "What this scene is in the story, for the music to follow. reveal: the music opens up on its first frame, after holding its breath; for the product, the result or the answer, once in the video. build: it grows until the end of the scene. quiet: it steps back",
+                "type": "string",
+                "enum": [
+                  "quiet",
+                  "build",
+                  "reveal"
+                ]
+              },
               "seconds": {
                 "description": "Length. Rounded to the beat; left out, it follows the content",
                 "type": "number",
@@ -1858,7 +2043,7 @@
               "backdrop": {
                 "description": "What moves behind this scene, instead of theme.backdrop",
                 "type": "string",
-                "pattern": "^(?:none|glow|grid|dots|waves|particles|rays|rings|streaks|grain|confetti|shapes|code|animations\\/[\\w-]{1,60}\\.js)$"
+                "pattern": "^(?:none|glow|grid|dots|waves|particles|rays|rings|streaks|grain|confetti|shapes|aurora|paper|pulse|orb|logo|screen|terminal|chat|code|animations\\/[\\w-]{1,60}\\.js)$"
               },
               "position": {
                 "description": "Where the content of this scene goes, instead of the position of the video",
@@ -1889,7 +2074,8 @@
                   "square",
                   "circle",
                   "bars",
-                  "curtain"
+                  "curtain",
+                  "turn"
                 ]
               },
               "sounds": {
@@ -1962,7 +2148,8 @@
                   "mask",
                   "flip",
                   "scramble",
-                  "track"
+                  "track",
+                  "drop"
                 ]
               },
               "emphasis": {
@@ -1981,6 +2168,7 @@
                     "enum": [
                       "marker",
                       "underline",
+                      "sketch",
                       "circle",
                       "color"
                     ]
@@ -2067,6 +2255,20 @@
                 "type": "string",
                 "const": "list"
               },
+              "id": {
+                "description": "A name of its own, such as pricing. Edits can then say scenes[pricing].title, wherever the scene is",
+                "type": "string",
+                "pattern": "^[a-z][\\w-]{0,30}$"
+              },
+              "moment": {
+                "description": "What this scene is in the story, for the music to follow. reveal: the music opens up on its first frame, after holding its breath; for the product, the result or the answer, once in the video. build: it grows until the end of the scene. quiet: it steps back",
+                "type": "string",
+                "enum": [
+                  "quiet",
+                  "build",
+                  "reveal"
+                ]
+              },
               "seconds": {
                 "description": "Length. Rounded to the beat; left out, it follows the content",
                 "type": "number",
@@ -2102,7 +2304,7 @@
               "backdrop": {
                 "description": "What moves behind this scene, instead of theme.backdrop",
                 "type": "string",
-                "pattern": "^(?:none|glow|grid|dots|waves|particles|rays|rings|streaks|grain|confetti|shapes|code|animations\\/[\\w-]{1,60}\\.js)$"
+                "pattern": "^(?:none|glow|grid|dots|waves|particles|rays|rings|streaks|grain|confetti|shapes|aurora|paper|pulse|orb|logo|screen|terminal|chat|code|animations\\/[\\w-]{1,60}\\.js)$"
               },
               "position": {
                 "description": "Where the content of this scene goes, instead of the position of the video",
@@ -2133,7 +2335,8 @@
                   "square",
                   "circle",
                   "bars",
-                  "curtain"
+                  "curtain",
+                  "turn"
                 ]
               },
               "sounds": {
@@ -2206,7 +2409,8 @@
                   "mask",
                   "flip",
                   "scramble",
-                  "track"
+                  "track",
+                  "drop"
                 ]
               },
               "emphasis": {
@@ -2225,6 +2429,7 @@
                     "enum": [
                       "marker",
                       "underline",
+                      "sketch",
                       "circle",
                       "color"
                     ]
@@ -2285,6 +2490,20 @@
                 "type": "string",
                 "const": "quote"
               },
+              "id": {
+                "description": "A name of its own, such as pricing. Edits can then say scenes[pricing].title, wherever the scene is",
+                "type": "string",
+                "pattern": "^[a-z][\\w-]{0,30}$"
+              },
+              "moment": {
+                "description": "What this scene is in the story, for the music to follow. reveal: the music opens up on its first frame, after holding its breath; for the product, the result or the answer, once in the video. build: it grows until the end of the scene. quiet: it steps back",
+                "type": "string",
+                "enum": [
+                  "quiet",
+                  "build",
+                  "reveal"
+                ]
+              },
               "seconds": {
                 "description": "Length. Rounded to the beat; left out, it follows the content",
                 "type": "number",
@@ -2320,7 +2539,7 @@
               "backdrop": {
                 "description": "What moves behind this scene, instead of theme.backdrop",
                 "type": "string",
-                "pattern": "^(?:none|glow|grid|dots|waves|particles|rays|rings|streaks|grain|confetti|shapes|code|animations\\/[\\w-]{1,60}\\.js)$"
+                "pattern": "^(?:none|glow|grid|dots|waves|particles|rays|rings|streaks|grain|confetti|shapes|aurora|paper|pulse|orb|logo|screen|terminal|chat|code|animations\\/[\\w-]{1,60}\\.js)$"
               },
               "position": {
                 "description": "Where the content of this scene goes, instead of the position of the video",
@@ -2351,7 +2570,8 @@
                   "square",
                   "circle",
                   "bars",
-                  "curtain"
+                  "curtain",
+                  "turn"
                 ]
               },
               "sounds": {
@@ -2460,6 +2680,20 @@
                 "type": "string",
                 "const": "end"
               },
+              "id": {
+                "description": "A name of its own, such as pricing. Edits can then say scenes[pricing].title, wherever the scene is",
+                "type": "string",
+                "pattern": "^[a-z][\\w-]{0,30}$"
+              },
+              "moment": {
+                "description": "What this scene is in the story, for the music to follow. reveal: the music opens up on its first frame, after holding its breath; for the product, the result or the answer, once in the video. build: it grows until the end of the scene. quiet: it steps back",
+                "type": "string",
+                "enum": [
+                  "quiet",
+                  "build",
+                  "reveal"
+                ]
+              },
               "seconds": {
                 "description": "Length. Rounded to the beat; left out, it follows the content",
                 "type": "number",
@@ -2495,7 +2729,7 @@
               "backdrop": {
                 "description": "What moves behind this scene, instead of theme.backdrop",
                 "type": "string",
-                "pattern": "^(?:none|glow|grid|dots|waves|particles|rays|rings|streaks|grain|confetti|shapes|code|animations\\/[\\w-]{1,60}\\.js)$"
+                "pattern": "^(?:none|glow|grid|dots|waves|particles|rays|rings|streaks|grain|confetti|shapes|aurora|paper|pulse|orb|logo|screen|terminal|chat|code|animations\\/[\\w-]{1,60}\\.js)$"
               },
               "position": {
                 "description": "Where the content of this scene goes, instead of the position of the video",
@@ -2526,7 +2760,8 @@
                   "square",
                   "circle",
                   "bars",
-                  "curtain"
+                  "curtain",
+                  "turn"
                 ]
               },
               "sounds": {
@@ -2599,7 +2834,8 @@
                   "mask",
                   "flip",
                   "scramble",
-                  "track"
+                  "track",
+                  "drop"
                 ]
               },
               "emphasis": {
@@ -2618,6 +2854,7 @@
                     "enum": [
                       "marker",
                       "underline",
+                      "sketch",
                       "circle",
                       "color"
                     ]
