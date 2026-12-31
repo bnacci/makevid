@@ -421,7 +421,7 @@
                 ]
               },
               "graphics": {
-                "description": "Motion graphics over the scene: guide, topic motion",
+                "description": "Motion graphics over the scene, up to five. All of them are in the guide, topic graphics",
                 "minItems": 1,
                 "maxItems": 5,
                 "type": "array",
@@ -432,21 +432,69 @@
                       "type": "string",
                       "enum": [
                         "like",
+                        "heart",
                         "subscribe",
                         "follow",
+                        "profile",
+                        "people",
                         "social",
+                        "send",
+                        "bell",
                         "reactions",
-                        "counter",
                         "comment",
+                        "poll",
+                        "ask",
+                        "live",
+                        "messages",
+                        "speech",
                         "notification",
+                        "search",
+                        "button",
+                        "link",
+                        "swipe",
+                        "install",
+                        "price",
+                        "coupon",
+                        "cart",
+                        "sticker",
+                        "counter",
                         "rating",
                         "progress",
+                        "gauge",
+                        "trend",
+                        "crowd",
                         "bars",
-                        "countdown",
+                        "line",
+                        "pie",
+                        "ranking",
+                        "versus",
                         "name",
                         "callout",
-                        "sticker",
-                        "swipe"
+                        "timeline",
+                        "steps",
+                        "checklist",
+                        "pin",
+                        "date",
+                        "timer",
+                        "countdown",
+                        "toggle",
+                        "loading",
+                        "award",
+                        "icon",
+                        "logos",
+                        "player",
+                        "code",
+                        "arrow",
+                        "ring",
+                        "spotlight",
+                        "rec",
+                        "ticker",
+                        "timebar",
+                        "confetti",
+                        "fireworks",
+                        "sparkle",
+                        "snow",
+                        "money"
                       ]
                     },
                     "at": {
@@ -470,7 +518,7 @@
                       "maxLength": 120
                     },
                     "done": {
-                      "description": "subscribe, follow: the button once pressed",
+                      "description": "What a button says once pressed",
                       "type": "string",
                       "maxLength": 30
                     },
@@ -483,7 +531,7 @@
                       "type": "number"
                     },
                     "data": {
-                      "description": "bars",
+                      "description": "bars, line, pie, ranking, versus, poll, profile",
                       "minItems": 2,
                       "maxItems": 6,
                       "type": "array",
@@ -515,8 +563,64 @@
                         "comment",
                         "share",
                         "save",
-                        "bell"
+                        "bell",
+                        "eye",
+                        "play",
+                        "cart",
+                        "check",
+                        "pin",
+                        "clock",
+                        "lock",
+                        "bolt",
+                        "gift",
+                        "phone",
+                        "mail",
+                        "calendar",
+                        "download",
+                        "globe",
+                        "fire",
+                        "trophy",
+                        "music",
+                        "plane",
+                        "shield"
                       ]
+                    },
+                    "items": {
+                      "description": "messages (> before ours), checklist, steps, code, timeline (2024: Opened)",
+                      "minItems": 1,
+                      "maxItems": 6,
+                      "type": "array",
+                      "items": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 70
+                      }
+                    },
+                    "images": {
+                      "description": "logos, people",
+                      "minItems": 1,
+                      "maxItems": 9,
+                      "type": "array",
+                      "items": {
+                        "type": "string",
+                        "minLength": 1
+                      }
+                    },
+                    "total": {
+                      "description": "crowd: out of how many",
+                      "type": "integer",
+                      "minimum": 2,
+                      "maximum": 10
+                    },
+                    "prefix": {
+                      "description": "Before a number: R$ ",
+                      "type": "string",
+                      "maxLength": 6
+                    },
+                    "suffix": {
+                      "description": "After it: % or k",
+                      "type": "string",
+                      "maxLength": 8
                     },
                     "image": {
                       "description": "follow, comment, notification: the picture",
@@ -547,7 +651,7 @@
                       "maximum": 2
                     },
                     "to": {
-                      "description": "callout: the point, as a part of the width and of the height",
+                      "description": "callout, arrow, ring, spotlight: the point, from 0 to 1 of the width and height",
                       "type": "array",
                       "prefixItems": [
                         {
@@ -801,7 +905,7 @@
                 ]
               },
               "graphics": {
-                "description": "Motion graphics over the scene: guide, topic motion",
+                "description": "Motion graphics over the scene, up to five. All of them are in the guide, topic graphics",
                 "minItems": 1,
                 "maxItems": 5,
                 "type": "array",
@@ -812,21 +916,69 @@
                       "type": "string",
                       "enum": [
                         "like",
+                        "heart",
                         "subscribe",
                         "follow",
+                        "profile",
+                        "people",
                         "social",
+                        "send",
+                        "bell",
                         "reactions",
-                        "counter",
                         "comment",
+                        "poll",
+                        "ask",
+                        "live",
+                        "messages",
+                        "speech",
                         "notification",
+                        "search",
+                        "button",
+                        "link",
+                        "swipe",
+                        "install",
+                        "price",
+                        "coupon",
+                        "cart",
+                        "sticker",
+                        "counter",
                         "rating",
                         "progress",
+                        "gauge",
+                        "trend",
+                        "crowd",
                         "bars",
-                        "countdown",
+                        "line",
+                        "pie",
+                        "ranking",
+                        "versus",
                         "name",
                         "callout",
-                        "sticker",
-                        "swipe"
+                        "timeline",
+                        "steps",
+                        "checklist",
+                        "pin",
+                        "date",
+                        "timer",
+                        "countdown",
+                        "toggle",
+                        "loading",
+                        "award",
+                        "icon",
+                        "logos",
+                        "player",
+                        "code",
+                        "arrow",
+                        "ring",
+                        "spotlight",
+                        "rec",
+                        "ticker",
+                        "timebar",
+                        "confetti",
+                        "fireworks",
+                        "sparkle",
+                        "snow",
+                        "money"
                       ]
                     },
                     "at": {
@@ -850,7 +1002,7 @@
                       "maxLength": 120
                     },
                     "done": {
-                      "description": "subscribe, follow: the button once pressed",
+                      "description": "What a button says once pressed",
                       "type": "string",
                       "maxLength": 30
                     },
@@ -863,7 +1015,7 @@
                       "type": "number"
                     },
                     "data": {
-                      "description": "bars",
+                      "description": "bars, line, pie, ranking, versus, poll, profile",
                       "minItems": 2,
                       "maxItems": 6,
                       "type": "array",
@@ -895,8 +1047,64 @@
                         "comment",
                         "share",
                         "save",
-                        "bell"
+                        "bell",
+                        "eye",
+                        "play",
+                        "cart",
+                        "check",
+                        "pin",
+                        "clock",
+                        "lock",
+                        "bolt",
+                        "gift",
+                        "phone",
+                        "mail",
+                        "calendar",
+                        "download",
+                        "globe",
+                        "fire",
+                        "trophy",
+                        "music",
+                        "plane",
+                        "shield"
                       ]
+                    },
+                    "items": {
+                      "description": "messages (> before ours), checklist, steps, code, timeline (2024: Opened)",
+                      "minItems": 1,
+                      "maxItems": 6,
+                      "type": "array",
+                      "items": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 70
+                      }
+                    },
+                    "images": {
+                      "description": "logos, people",
+                      "minItems": 1,
+                      "maxItems": 9,
+                      "type": "array",
+                      "items": {
+                        "type": "string",
+                        "minLength": 1
+                      }
+                    },
+                    "total": {
+                      "description": "crowd: out of how many",
+                      "type": "integer",
+                      "minimum": 2,
+                      "maximum": 10
+                    },
+                    "prefix": {
+                      "description": "Before a number: R$ ",
+                      "type": "string",
+                      "maxLength": 6
+                    },
+                    "suffix": {
+                      "description": "After it: % or k",
+                      "type": "string",
+                      "maxLength": 8
                     },
                     "image": {
                       "description": "follow, comment, notification: the picture",
@@ -927,7 +1135,7 @@
                       "maximum": 2
                     },
                     "to": {
-                      "description": "callout: the point, as a part of the width and of the height",
+                      "description": "callout, arrow, ring, spotlight: the point, from 0 to 1 of the width and height",
                       "type": "array",
                       "prefixItems": [
                         {
@@ -1148,7 +1356,7 @@
                 ]
               },
               "graphics": {
-                "description": "Motion graphics over the scene: guide, topic motion",
+                "description": "Motion graphics over the scene, up to five. All of them are in the guide, topic graphics",
                 "minItems": 1,
                 "maxItems": 5,
                 "type": "array",
@@ -1159,21 +1367,69 @@
                       "type": "string",
                       "enum": [
                         "like",
+                        "heart",
                         "subscribe",
                         "follow",
+                        "profile",
+                        "people",
                         "social",
+                        "send",
+                        "bell",
                         "reactions",
-                        "counter",
                         "comment",
+                        "poll",
+                        "ask",
+                        "live",
+                        "messages",
+                        "speech",
                         "notification",
+                        "search",
+                        "button",
+                        "link",
+                        "swipe",
+                        "install",
+                        "price",
+                        "coupon",
+                        "cart",
+                        "sticker",
+                        "counter",
                         "rating",
                         "progress",
+                        "gauge",
+                        "trend",
+                        "crowd",
                         "bars",
-                        "countdown",
+                        "line",
+                        "pie",
+                        "ranking",
+                        "versus",
                         "name",
                         "callout",
-                        "sticker",
-                        "swipe"
+                        "timeline",
+                        "steps",
+                        "checklist",
+                        "pin",
+                        "date",
+                        "timer",
+                        "countdown",
+                        "toggle",
+                        "loading",
+                        "award",
+                        "icon",
+                        "logos",
+                        "player",
+                        "code",
+                        "arrow",
+                        "ring",
+                        "spotlight",
+                        "rec",
+                        "ticker",
+                        "timebar",
+                        "confetti",
+                        "fireworks",
+                        "sparkle",
+                        "snow",
+                        "money"
                       ]
                     },
                     "at": {
@@ -1197,7 +1453,7 @@
                       "maxLength": 120
                     },
                     "done": {
-                      "description": "subscribe, follow: the button once pressed",
+                      "description": "What a button says once pressed",
                       "type": "string",
                       "maxLength": 30
                     },
@@ -1210,7 +1466,7 @@
                       "type": "number"
                     },
                     "data": {
-                      "description": "bars",
+                      "description": "bars, line, pie, ranking, versus, poll, profile",
                       "minItems": 2,
                       "maxItems": 6,
                       "type": "array",
@@ -1242,8 +1498,64 @@
                         "comment",
                         "share",
                         "save",
-                        "bell"
+                        "bell",
+                        "eye",
+                        "play",
+                        "cart",
+                        "check",
+                        "pin",
+                        "clock",
+                        "lock",
+                        "bolt",
+                        "gift",
+                        "phone",
+                        "mail",
+                        "calendar",
+                        "download",
+                        "globe",
+                        "fire",
+                        "trophy",
+                        "music",
+                        "plane",
+                        "shield"
                       ]
+                    },
+                    "items": {
+                      "description": "messages (> before ours), checklist, steps, code, timeline (2024: Opened)",
+                      "minItems": 1,
+                      "maxItems": 6,
+                      "type": "array",
+                      "items": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 70
+                      }
+                    },
+                    "images": {
+                      "description": "logos, people",
+                      "minItems": 1,
+                      "maxItems": 9,
+                      "type": "array",
+                      "items": {
+                        "type": "string",
+                        "minLength": 1
+                      }
+                    },
+                    "total": {
+                      "description": "crowd: out of how many",
+                      "type": "integer",
+                      "minimum": 2,
+                      "maximum": 10
+                    },
+                    "prefix": {
+                      "description": "Before a number: R$ ",
+                      "type": "string",
+                      "maxLength": 6
+                    },
+                    "suffix": {
+                      "description": "After it: % or k",
+                      "type": "string",
+                      "maxLength": 8
                     },
                     "image": {
                       "description": "follow, comment, notification: the picture",
@@ -1274,7 +1586,7 @@
                       "maximum": 2
                     },
                     "to": {
-                      "description": "callout: the point, as a part of the width and of the height",
+                      "description": "callout, arrow, ring, spotlight: the point, from 0 to 1 of the width and height",
                       "type": "array",
                       "prefixItems": [
                         {
@@ -1668,7 +1980,7 @@
                 ]
               },
               "graphics": {
-                "description": "Motion graphics over the scene: guide, topic motion",
+                "description": "Motion graphics over the scene, up to five. All of them are in the guide, topic graphics",
                 "minItems": 1,
                 "maxItems": 5,
                 "type": "array",
@@ -1679,21 +1991,69 @@
                       "type": "string",
                       "enum": [
                         "like",
+                        "heart",
                         "subscribe",
                         "follow",
+                        "profile",
+                        "people",
                         "social",
+                        "send",
+                        "bell",
                         "reactions",
-                        "counter",
                         "comment",
+                        "poll",
+                        "ask",
+                        "live",
+                        "messages",
+                        "speech",
                         "notification",
+                        "search",
+                        "button",
+                        "link",
+                        "swipe",
+                        "install",
+                        "price",
+                        "coupon",
+                        "cart",
+                        "sticker",
+                        "counter",
                         "rating",
                         "progress",
+                        "gauge",
+                        "trend",
+                        "crowd",
                         "bars",
-                        "countdown",
+                        "line",
+                        "pie",
+                        "ranking",
+                        "versus",
                         "name",
                         "callout",
-                        "sticker",
-                        "swipe"
+                        "timeline",
+                        "steps",
+                        "checklist",
+                        "pin",
+                        "date",
+                        "timer",
+                        "countdown",
+                        "toggle",
+                        "loading",
+                        "award",
+                        "icon",
+                        "logos",
+                        "player",
+                        "code",
+                        "arrow",
+                        "ring",
+                        "spotlight",
+                        "rec",
+                        "ticker",
+                        "timebar",
+                        "confetti",
+                        "fireworks",
+                        "sparkle",
+                        "snow",
+                        "money"
                       ]
                     },
                     "at": {
@@ -1717,7 +2077,7 @@
                       "maxLength": 120
                     },
                     "done": {
-                      "description": "subscribe, follow: the button once pressed",
+                      "description": "What a button says once pressed",
                       "type": "string",
                       "maxLength": 30
                     },
@@ -1730,7 +2090,7 @@
                       "type": "number"
                     },
                     "data": {
-                      "description": "bars",
+                      "description": "bars, line, pie, ranking, versus, poll, profile",
                       "minItems": 2,
                       "maxItems": 6,
                       "type": "array",
@@ -1762,8 +2122,64 @@
                         "comment",
                         "share",
                         "save",
-                        "bell"
+                        "bell",
+                        "eye",
+                        "play",
+                        "cart",
+                        "check",
+                        "pin",
+                        "clock",
+                        "lock",
+                        "bolt",
+                        "gift",
+                        "phone",
+                        "mail",
+                        "calendar",
+                        "download",
+                        "globe",
+                        "fire",
+                        "trophy",
+                        "music",
+                        "plane",
+                        "shield"
                       ]
+                    },
+                    "items": {
+                      "description": "messages (> before ours), checklist, steps, code, timeline (2024: Opened)",
+                      "minItems": 1,
+                      "maxItems": 6,
+                      "type": "array",
+                      "items": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 70
+                      }
+                    },
+                    "images": {
+                      "description": "logos, people",
+                      "minItems": 1,
+                      "maxItems": 9,
+                      "type": "array",
+                      "items": {
+                        "type": "string",
+                        "minLength": 1
+                      }
+                    },
+                    "total": {
+                      "description": "crowd: out of how many",
+                      "type": "integer",
+                      "minimum": 2,
+                      "maximum": 10
+                    },
+                    "prefix": {
+                      "description": "Before a number: R$ ",
+                      "type": "string",
+                      "maxLength": 6
+                    },
+                    "suffix": {
+                      "description": "After it: % or k",
+                      "type": "string",
+                      "maxLength": 8
                     },
                     "image": {
                       "description": "follow, comment, notification: the picture",
@@ -1794,7 +2210,7 @@
                       "maximum": 2
                     },
                     "to": {
-                      "description": "callout: the point, as a part of the width and of the height",
+                      "description": "callout, arrow, ring, spotlight: the point, from 0 to 1 of the width and height",
                       "type": "array",
                       "prefixItems": [
                         {
@@ -2042,7 +2458,7 @@
                 ]
               },
               "graphics": {
-                "description": "Motion graphics over the scene: guide, topic motion",
+                "description": "Motion graphics over the scene, up to five. All of them are in the guide, topic graphics",
                 "minItems": 1,
                 "maxItems": 5,
                 "type": "array",
@@ -2053,21 +2469,69 @@
                       "type": "string",
                       "enum": [
                         "like",
+                        "heart",
                         "subscribe",
                         "follow",
+                        "profile",
+                        "people",
                         "social",
+                        "send",
+                        "bell",
                         "reactions",
-                        "counter",
                         "comment",
+                        "poll",
+                        "ask",
+                        "live",
+                        "messages",
+                        "speech",
                         "notification",
+                        "search",
+                        "button",
+                        "link",
+                        "swipe",
+                        "install",
+                        "price",
+                        "coupon",
+                        "cart",
+                        "sticker",
+                        "counter",
                         "rating",
                         "progress",
+                        "gauge",
+                        "trend",
+                        "crowd",
                         "bars",
-                        "countdown",
+                        "line",
+                        "pie",
+                        "ranking",
+                        "versus",
                         "name",
                         "callout",
-                        "sticker",
-                        "swipe"
+                        "timeline",
+                        "steps",
+                        "checklist",
+                        "pin",
+                        "date",
+                        "timer",
+                        "countdown",
+                        "toggle",
+                        "loading",
+                        "award",
+                        "icon",
+                        "logos",
+                        "player",
+                        "code",
+                        "arrow",
+                        "ring",
+                        "spotlight",
+                        "rec",
+                        "ticker",
+                        "timebar",
+                        "confetti",
+                        "fireworks",
+                        "sparkle",
+                        "snow",
+                        "money"
                       ]
                     },
                     "at": {
@@ -2091,7 +2555,7 @@
                       "maxLength": 120
                     },
                     "done": {
-                      "description": "subscribe, follow: the button once pressed",
+                      "description": "What a button says once pressed",
                       "type": "string",
                       "maxLength": 30
                     },
@@ -2104,7 +2568,7 @@
                       "type": "number"
                     },
                     "data": {
-                      "description": "bars",
+                      "description": "bars, line, pie, ranking, versus, poll, profile",
                       "minItems": 2,
                       "maxItems": 6,
                       "type": "array",
@@ -2136,8 +2600,64 @@
                         "comment",
                         "share",
                         "save",
-                        "bell"
+                        "bell",
+                        "eye",
+                        "play",
+                        "cart",
+                        "check",
+                        "pin",
+                        "clock",
+                        "lock",
+                        "bolt",
+                        "gift",
+                        "phone",
+                        "mail",
+                        "calendar",
+                        "download",
+                        "globe",
+                        "fire",
+                        "trophy",
+                        "music",
+                        "plane",
+                        "shield"
                       ]
+                    },
+                    "items": {
+                      "description": "messages (> before ours), checklist, steps, code, timeline (2024: Opened)",
+                      "minItems": 1,
+                      "maxItems": 6,
+                      "type": "array",
+                      "items": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 70
+                      }
+                    },
+                    "images": {
+                      "description": "logos, people",
+                      "minItems": 1,
+                      "maxItems": 9,
+                      "type": "array",
+                      "items": {
+                        "type": "string",
+                        "minLength": 1
+                      }
+                    },
+                    "total": {
+                      "description": "crowd: out of how many",
+                      "type": "integer",
+                      "minimum": 2,
+                      "maximum": 10
+                    },
+                    "prefix": {
+                      "description": "Before a number: R$ ",
+                      "type": "string",
+                      "maxLength": 6
+                    },
+                    "suffix": {
+                      "description": "After it: % or k",
+                      "type": "string",
+                      "maxLength": 8
                     },
                     "image": {
                       "description": "follow, comment, notification: the picture",
@@ -2168,7 +2688,7 @@
                       "maximum": 2
                     },
                     "to": {
-                      "description": "callout: the point, as a part of the width and of the height",
+                      "description": "callout, arrow, ring, spotlight: the point, from 0 to 1 of the width and height",
                       "type": "array",
                       "prefixItems": [
                         {
@@ -2412,7 +2932,7 @@
                 ]
               },
               "graphics": {
-                "description": "Motion graphics over the scene: guide, topic motion",
+                "description": "Motion graphics over the scene, up to five. All of them are in the guide, topic graphics",
                 "minItems": 1,
                 "maxItems": 5,
                 "type": "array",
@@ -2423,21 +2943,69 @@
                       "type": "string",
                       "enum": [
                         "like",
+                        "heart",
                         "subscribe",
                         "follow",
+                        "profile",
+                        "people",
                         "social",
+                        "send",
+                        "bell",
                         "reactions",
-                        "counter",
                         "comment",
+                        "poll",
+                        "ask",
+                        "live",
+                        "messages",
+                        "speech",
                         "notification",
+                        "search",
+                        "button",
+                        "link",
+                        "swipe",
+                        "install",
+                        "price",
+                        "coupon",
+                        "cart",
+                        "sticker",
+                        "counter",
                         "rating",
                         "progress",
+                        "gauge",
+                        "trend",
+                        "crowd",
                         "bars",
-                        "countdown",
+                        "line",
+                        "pie",
+                        "ranking",
+                        "versus",
                         "name",
                         "callout",
-                        "sticker",
-                        "swipe"
+                        "timeline",
+                        "steps",
+                        "checklist",
+                        "pin",
+                        "date",
+                        "timer",
+                        "countdown",
+                        "toggle",
+                        "loading",
+                        "award",
+                        "icon",
+                        "logos",
+                        "player",
+                        "code",
+                        "arrow",
+                        "ring",
+                        "spotlight",
+                        "rec",
+                        "ticker",
+                        "timebar",
+                        "confetti",
+                        "fireworks",
+                        "sparkle",
+                        "snow",
+                        "money"
                       ]
                     },
                     "at": {
@@ -2461,7 +3029,7 @@
                       "maxLength": 120
                     },
                     "done": {
-                      "description": "subscribe, follow: the button once pressed",
+                      "description": "What a button says once pressed",
                       "type": "string",
                       "maxLength": 30
                     },
@@ -2474,7 +3042,7 @@
                       "type": "number"
                     },
                     "data": {
-                      "description": "bars",
+                      "description": "bars, line, pie, ranking, versus, poll, profile",
                       "minItems": 2,
                       "maxItems": 6,
                       "type": "array",
@@ -2506,8 +3074,64 @@
                         "comment",
                         "share",
                         "save",
-                        "bell"
+                        "bell",
+                        "eye",
+                        "play",
+                        "cart",
+                        "check",
+                        "pin",
+                        "clock",
+                        "lock",
+                        "bolt",
+                        "gift",
+                        "phone",
+                        "mail",
+                        "calendar",
+                        "download",
+                        "globe",
+                        "fire",
+                        "trophy",
+                        "music",
+                        "plane",
+                        "shield"
                       ]
+                    },
+                    "items": {
+                      "description": "messages (> before ours), checklist, steps, code, timeline (2024: Opened)",
+                      "minItems": 1,
+                      "maxItems": 6,
+                      "type": "array",
+                      "items": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 70
+                      }
+                    },
+                    "images": {
+                      "description": "logos, people",
+                      "minItems": 1,
+                      "maxItems": 9,
+                      "type": "array",
+                      "items": {
+                        "type": "string",
+                        "minLength": 1
+                      }
+                    },
+                    "total": {
+                      "description": "crowd: out of how many",
+                      "type": "integer",
+                      "minimum": 2,
+                      "maximum": 10
+                    },
+                    "prefix": {
+                      "description": "Before a number: R$ ",
+                      "type": "string",
+                      "maxLength": 6
+                    },
+                    "suffix": {
+                      "description": "After it: % or k",
+                      "type": "string",
+                      "maxLength": 8
                     },
                     "image": {
                       "description": "follow, comment, notification: the picture",
@@ -2538,7 +3162,7 @@
                       "maximum": 2
                     },
                     "to": {
-                      "description": "callout: the point, as a part of the width and of the height",
+                      "description": "callout, arrow, ring, spotlight: the point, from 0 to 1 of the width and height",
                       "type": "array",
                       "prefixItems": [
                         {
@@ -2731,7 +3355,7 @@
                 ]
               },
               "graphics": {
-                "description": "Motion graphics over the scene: guide, topic motion",
+                "description": "Motion graphics over the scene, up to five. All of them are in the guide, topic graphics",
                 "minItems": 1,
                 "maxItems": 5,
                 "type": "array",
@@ -2742,21 +3366,69 @@
                       "type": "string",
                       "enum": [
                         "like",
+                        "heart",
                         "subscribe",
                         "follow",
+                        "profile",
+                        "people",
                         "social",
+                        "send",
+                        "bell",
                         "reactions",
-                        "counter",
                         "comment",
+                        "poll",
+                        "ask",
+                        "live",
+                        "messages",
+                        "speech",
                         "notification",
+                        "search",
+                        "button",
+                        "link",
+                        "swipe",
+                        "install",
+                        "price",
+                        "coupon",
+                        "cart",
+                        "sticker",
+                        "counter",
                         "rating",
                         "progress",
+                        "gauge",
+                        "trend",
+                        "crowd",
                         "bars",
-                        "countdown",
+                        "line",
+                        "pie",
+                        "ranking",
+                        "versus",
                         "name",
                         "callout",
-                        "sticker",
-                        "swipe"
+                        "timeline",
+                        "steps",
+                        "checklist",
+                        "pin",
+                        "date",
+                        "timer",
+                        "countdown",
+                        "toggle",
+                        "loading",
+                        "award",
+                        "icon",
+                        "logos",
+                        "player",
+                        "code",
+                        "arrow",
+                        "ring",
+                        "spotlight",
+                        "rec",
+                        "ticker",
+                        "timebar",
+                        "confetti",
+                        "fireworks",
+                        "sparkle",
+                        "snow",
+                        "money"
                       ]
                     },
                     "at": {
@@ -2780,7 +3452,7 @@
                       "maxLength": 120
                     },
                     "done": {
-                      "description": "subscribe, follow: the button once pressed",
+                      "description": "What a button says once pressed",
                       "type": "string",
                       "maxLength": 30
                     },
@@ -2793,7 +3465,7 @@
                       "type": "number"
                     },
                     "data": {
-                      "description": "bars",
+                      "description": "bars, line, pie, ranking, versus, poll, profile",
                       "minItems": 2,
                       "maxItems": 6,
                       "type": "array",
@@ -2825,8 +3497,64 @@
                         "comment",
                         "share",
                         "save",
-                        "bell"
+                        "bell",
+                        "eye",
+                        "play",
+                        "cart",
+                        "check",
+                        "pin",
+                        "clock",
+                        "lock",
+                        "bolt",
+                        "gift",
+                        "phone",
+                        "mail",
+                        "calendar",
+                        "download",
+                        "globe",
+                        "fire",
+                        "trophy",
+                        "music",
+                        "plane",
+                        "shield"
                       ]
+                    },
+                    "items": {
+                      "description": "messages (> before ours), checklist, steps, code, timeline (2024: Opened)",
+                      "minItems": 1,
+                      "maxItems": 6,
+                      "type": "array",
+                      "items": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 70
+                      }
+                    },
+                    "images": {
+                      "description": "logos, people",
+                      "minItems": 1,
+                      "maxItems": 9,
+                      "type": "array",
+                      "items": {
+                        "type": "string",
+                        "minLength": 1
+                      }
+                    },
+                    "total": {
+                      "description": "crowd: out of how many",
+                      "type": "integer",
+                      "minimum": 2,
+                      "maximum": 10
+                    },
+                    "prefix": {
+                      "description": "Before a number: R$ ",
+                      "type": "string",
+                      "maxLength": 6
+                    },
+                    "suffix": {
+                      "description": "After it: % or k",
+                      "type": "string",
+                      "maxLength": 8
                     },
                     "image": {
                       "description": "follow, comment, notification: the picture",
@@ -2857,7 +3585,7 @@
                       "maximum": 2
                     },
                     "to": {
-                      "description": "callout: the point, as a part of the width and of the height",
+                      "description": "callout, arrow, ring, spotlight: the point, from 0 to 1 of the width and height",
                       "type": "array",
                       "prefixItems": [
                         {
@@ -3105,7 +3833,7 @@
             "properties": {
               "type": {
                 "type": "string",
-                "const": "graphic"
+                "const": "video"
               },
               "id": {
                 "description": "A name of its own, such as pricing. Edits can then say scenes[pricing].title, wherever the scene is",
@@ -3122,6 +3850,7 @@
                 ]
               },
               "graphics": {
+                "description": "Motion graphics over the scene, up to five. All of them are in the guide, topic graphics",
                 "minItems": 1,
                 "maxItems": 5,
                 "type": "array",
@@ -3132,21 +3861,69 @@
                       "type": "string",
                       "enum": [
                         "like",
+                        "heart",
                         "subscribe",
                         "follow",
+                        "profile",
+                        "people",
                         "social",
+                        "send",
+                        "bell",
                         "reactions",
-                        "counter",
                         "comment",
+                        "poll",
+                        "ask",
+                        "live",
+                        "messages",
+                        "speech",
                         "notification",
+                        "search",
+                        "button",
+                        "link",
+                        "swipe",
+                        "install",
+                        "price",
+                        "coupon",
+                        "cart",
+                        "sticker",
+                        "counter",
                         "rating",
                         "progress",
+                        "gauge",
+                        "trend",
+                        "crowd",
                         "bars",
-                        "countdown",
+                        "line",
+                        "pie",
+                        "ranking",
+                        "versus",
                         "name",
                         "callout",
-                        "sticker",
-                        "swipe"
+                        "timeline",
+                        "steps",
+                        "checklist",
+                        "pin",
+                        "date",
+                        "timer",
+                        "countdown",
+                        "toggle",
+                        "loading",
+                        "award",
+                        "icon",
+                        "logos",
+                        "player",
+                        "code",
+                        "arrow",
+                        "ring",
+                        "spotlight",
+                        "rec",
+                        "ticker",
+                        "timebar",
+                        "confetti",
+                        "fireworks",
+                        "sparkle",
+                        "snow",
+                        "money"
                       ]
                     },
                     "at": {
@@ -3170,7 +3947,7 @@
                       "maxLength": 120
                     },
                     "done": {
-                      "description": "subscribe, follow: the button once pressed",
+                      "description": "What a button says once pressed",
                       "type": "string",
                       "maxLength": 30
                     },
@@ -3183,7 +3960,7 @@
                       "type": "number"
                     },
                     "data": {
-                      "description": "bars",
+                      "description": "bars, line, pie, ranking, versus, poll, profile",
                       "minItems": 2,
                       "maxItems": 6,
                       "type": "array",
@@ -3215,8 +3992,64 @@
                         "comment",
                         "share",
                         "save",
-                        "bell"
+                        "bell",
+                        "eye",
+                        "play",
+                        "cart",
+                        "check",
+                        "pin",
+                        "clock",
+                        "lock",
+                        "bolt",
+                        "gift",
+                        "phone",
+                        "mail",
+                        "calendar",
+                        "download",
+                        "globe",
+                        "fire",
+                        "trophy",
+                        "music",
+                        "plane",
+                        "shield"
                       ]
+                    },
+                    "items": {
+                      "description": "messages (> before ours), checklist, steps, code, timeline (2024: Opened)",
+                      "minItems": 1,
+                      "maxItems": 6,
+                      "type": "array",
+                      "items": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 70
+                      }
+                    },
+                    "images": {
+                      "description": "logos, people",
+                      "minItems": 1,
+                      "maxItems": 9,
+                      "type": "array",
+                      "items": {
+                        "type": "string",
+                        "minLength": 1
+                      }
+                    },
+                    "total": {
+                      "description": "crowd: out of how many",
+                      "type": "integer",
+                      "minimum": 2,
+                      "maximum": 10
+                    },
+                    "prefix": {
+                      "description": "Before a number: R$ ",
+                      "type": "string",
+                      "maxLength": 6
+                    },
+                    "suffix": {
+                      "description": "After it: % or k",
+                      "type": "string",
+                      "maxLength": 8
                     },
                     "image": {
                       "description": "follow, comment, notification: the picture",
@@ -3247,7 +4080,984 @@
                       "maximum": 2
                     },
                     "to": {
-                      "description": "callout: the point, as a part of the width and of the height",
+                      "description": "callout, arrow, ring, spotlight: the point, from 0 to 1 of the width and height",
+                      "type": "array",
+                      "prefixItems": [
+                        {
+                          "type": "number",
+                          "minimum": 0,
+                          "maximum": 1
+                        },
+                        {
+                          "type": "number",
+                          "minimum": 0,
+                          "maximum": 1
+                        }
+                      ],
+                      "items": false,
+                      "minItems": 2,
+                      "maxItems": 2
+                    }
+                  },
+                  "required": [
+                    "kind"
+                  ],
+                  "additionalProperties": false
+                }
+              },
+              "seconds": {
+                "description": "Length. Rounded to the beat; left out, it follows the content",
+                "type": "number",
+                "minimum": 0.5,
+                "maximum": 60
+              },
+              "voice": {
+                "description": "Narration of the scene. The music goes down under it, and without seconds the scene lasts as long as the voice",
+                "type": "object",
+                "properties": {
+                  "file": {
+                    "type": "string",
+                    "minLength": 1,
+                    "description": "An audio file: a recording of a person, or a synthetic voice the user has the right to use"
+                  },
+                  "text": {
+                    "description": "Exactly what the file says. Captions, if the user asked for them, come from here",
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 600
+                  },
+                  "captions": {
+                    "description": "Or an .srt or .vtt of that file, for exact times",
+                    "type": "string",
+                    "minLength": 1
+                  }
+                },
+                "required": [
+                  "file"
+                ],
+                "additionalProperties": false
+              },
+              "position": {
+                "description": "Where the content of this scene goes, instead of the position of the video",
+                "type": "string",
+                "enum": [
+                  "center",
+                  "top",
+                  "bottom",
+                  "left",
+                  "right"
+                ]
+              },
+              "leave": {
+                "description": "How this scene gives way to the next, instead of theme.transition",
+                "type": "string",
+                "enum": [
+                  "cut",
+                  "fade",
+                  "blur",
+                  "slide",
+                  "push",
+                  "whip",
+                  "zoom",
+                  "wipe",
+                  "light",
+                  "morph",
+                  "melt",
+                  "square",
+                  "circle",
+                  "bars",
+                  "curtain",
+                  "turn"
+                ]
+              },
+              "sounds": {
+                "description": "Sound effects where something happens. See the guide, topic sound",
+                "maxItems": 20,
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "at": {
+                      "type": "number",
+                      "minimum": 0,
+                      "description": "Second in the scene"
+                    },
+                    "sound": {
+                      "type": "string",
+                      "enum": [
+                        "whoosh",
+                        "swish",
+                        "pop",
+                        "bubble",
+                        "click",
+                        "tick",
+                        "typing",
+                        "hit",
+                        "boom",
+                        "riser",
+                        "swell",
+                        "drop",
+                        "ding",
+                        "chime",
+                        "sparkle",
+                        "coin",
+                        "notify",
+                        "success",
+                        "error",
+                        "shutter",
+                        "page",
+                        "glitch",
+                        "heartbeat"
+                      ]
+                    },
+                    "file": {
+                      "description": "Or a sound of the project that the user may use",
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    "volume": {
+                      "description": "Default 0.6",
+                      "type": "number",
+                      "minimum": 0,
+                      "maximum": 1
+                    }
+                  },
+                  "required": [
+                    "at"
+                  ],
+                  "additionalProperties": false
+                }
+              },
+              "motion": {
+                "description": "How the title of this scene comes in, instead of theme.motion",
+                "type": "string",
+                "enum": [
+                  "rise",
+                  "fade",
+                  "slide",
+                  "stamp",
+                  "wave",
+                  "mask",
+                  "flip",
+                  "scramble",
+                  "track",
+                  "drop"
+                ]
+              },
+              "emphasis": {
+                "description": "Marks the words that matter, after they come in. One scene in three, at most",
+                "type": "object",
+                "properties": {
+                  "text": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 40,
+                    "description": "Words of the title or of the lines, exactly as they are there"
+                  },
+                  "style": {
+                    "description": "Default marker",
+                    "type": "string",
+                    "enum": [
+                      "marker",
+                      "underline",
+                      "sketch",
+                      "circle",
+                      "color"
+                    ]
+                  }
+                },
+                "required": [
+                  "text"
+                ],
+                "additionalProperties": false
+              },
+              "color": {
+                "description": "Colour of the text, when the automatic one is not what the user wants",
+                "type": "string",
+                "pattern": "^(?:#(?:[0-9a-fA-F]{3}|[0-9a-fA-F]{6})|(?:rgb|hsl)\\(\\s*[\\d.]+(?:%|deg)?\\s*[, ]\\s*[\\d.]+(?:%|deg)?\\s*[, ]\\s*[\\d.]+(?:%|deg)?\\s*\\))$"
+              },
+              "clip": {
+                "type": "string",
+                "minLength": 1,
+                "description": "A video of the user"
+              },
+              "from": {
+                "description": "Second of the clip to start at",
+                "type": "number",
+                "minimum": 0
+              },
+              "speed": {
+                "type": "number",
+                "minimum": 0.25,
+                "maximum": 8
+              },
+              "volume": {
+                "description": "Of its own sound; the music goes down under it. Default 0: silent",
+                "type": "number",
+                "minimum": 0,
+                "maximum": 1
+              },
+              "title": {
+                "type": "string",
+                "maxLength": 40
+              },
+              "text": {
+                "type": "string",
+                "maxLength": 90
+              }
+            },
+            "required": [
+              "type",
+              "clip"
+            ],
+            "additionalProperties": false,
+            "description": "A video of the user over the whole frame"
+          },
+          {
+            "type": "object",
+            "properties": {
+              "type": {
+                "type": "string",
+                "const": "photos"
+              },
+              "id": {
+                "description": "A name of its own, such as pricing. Edits can then say scenes[pricing].title, wherever the scene is",
+                "type": "string",
+                "pattern": "^[a-z][\\w-]{0,30}$"
+              },
+              "moment": {
+                "description": "What this scene is in the story, for the music to follow. reveal: the music opens up on its first frame, after holding its breath; for the product, the result or the answer, once in the video. build: it grows until the end of the scene. quiet: it steps back",
+                "type": "string",
+                "enum": [
+                  "quiet",
+                  "build",
+                  "reveal"
+                ]
+              },
+              "graphics": {
+                "description": "Motion graphics over the scene, up to five. All of them are in the guide, topic graphics",
+                "minItems": 1,
+                "maxItems": 5,
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "kind": {
+                      "type": "string",
+                      "enum": [
+                        "like",
+                        "heart",
+                        "subscribe",
+                        "follow",
+                        "profile",
+                        "people",
+                        "social",
+                        "send",
+                        "bell",
+                        "reactions",
+                        "comment",
+                        "poll",
+                        "ask",
+                        "live",
+                        "messages",
+                        "speech",
+                        "notification",
+                        "search",
+                        "button",
+                        "link",
+                        "swipe",
+                        "install",
+                        "price",
+                        "coupon",
+                        "cart",
+                        "sticker",
+                        "counter",
+                        "rating",
+                        "progress",
+                        "gauge",
+                        "trend",
+                        "crowd",
+                        "bars",
+                        "line",
+                        "pie",
+                        "ranking",
+                        "versus",
+                        "name",
+                        "callout",
+                        "timeline",
+                        "steps",
+                        "checklist",
+                        "pin",
+                        "date",
+                        "timer",
+                        "countdown",
+                        "toggle",
+                        "loading",
+                        "award",
+                        "icon",
+                        "logos",
+                        "player",
+                        "code",
+                        "arrow",
+                        "ring",
+                        "spotlight",
+                        "rec",
+                        "ticker",
+                        "timebar",
+                        "confetti",
+                        "fireworks",
+                        "sparkle",
+                        "snow",
+                        "money"
+                      ]
+                    },
+                    "at": {
+                      "description": "Second in the scene. Default 0.3",
+                      "type": "number",
+                      "minimum": 0
+                    },
+                    "for": {
+                      "description": "Seconds. Default: until the scene ends",
+                      "type": "number",
+                      "minimum": 0.5
+                    },
+                    "title": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 40
+                    },
+                    "text": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 120
+                    },
+                    "done": {
+                      "description": "What a button says once pressed",
+                      "type": "string",
+                      "maxLength": 30
+                    },
+                    "value": {
+                      "description": "A true number, or one that the user gave",
+                      "type": "number"
+                    },
+                    "from": {
+                      "description": "Where a number starts",
+                      "type": "number"
+                    },
+                    "data": {
+                      "description": "bars, line, pie, ranking, versus, poll, profile",
+                      "minItems": 2,
+                      "maxItems": 6,
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "label": {
+                            "type": "string",
+                            "maxLength": 16
+                          },
+                          "value": {
+                            "type": "number",
+                            "minimum": 0
+                          }
+                        },
+                        "required": [
+                          "label",
+                          "value"
+                        ],
+                        "additionalProperties": false
+                      }
+                    },
+                    "icon": {
+                      "type": "string",
+                      "enum": [
+                        "heart",
+                        "thumb",
+                        "star",
+                        "comment",
+                        "share",
+                        "save",
+                        "bell",
+                        "eye",
+                        "play",
+                        "cart",
+                        "check",
+                        "pin",
+                        "clock",
+                        "lock",
+                        "bolt",
+                        "gift",
+                        "phone",
+                        "mail",
+                        "calendar",
+                        "download",
+                        "globe",
+                        "fire",
+                        "trophy",
+                        "music",
+                        "plane",
+                        "shield"
+                      ]
+                    },
+                    "items": {
+                      "description": "messages (> before ours), checklist, steps, code, timeline (2024: Opened)",
+                      "minItems": 1,
+                      "maxItems": 6,
+                      "type": "array",
+                      "items": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 70
+                      }
+                    },
+                    "images": {
+                      "description": "logos, people",
+                      "minItems": 1,
+                      "maxItems": 9,
+                      "type": "array",
+                      "items": {
+                        "type": "string",
+                        "minLength": 1
+                      }
+                    },
+                    "total": {
+                      "description": "crowd: out of how many",
+                      "type": "integer",
+                      "minimum": 2,
+                      "maximum": 10
+                    },
+                    "prefix": {
+                      "description": "Before a number: R$ ",
+                      "type": "string",
+                      "maxLength": 6
+                    },
+                    "suffix": {
+                      "description": "After it: % or k",
+                      "type": "string",
+                      "maxLength": 8
+                    },
+                    "image": {
+                      "description": "follow, comment, notification: the picture",
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    "color": {
+                      "description": "Default: the accent",
+                      "type": "string",
+                      "pattern": "^(?:#(?:[0-9a-fA-F]{3}|[0-9a-fA-F]{6})|(?:rgb|hsl)\\(\\s*[\\d.]+(?:%|deg)?\\s*[, ]\\s*[\\d.]+(?:%|deg)?\\s*[, ]\\s*[\\d.]+(?:%|deg)?\\s*\\))$"
+                    },
+                    "position": {
+                      "type": "string",
+                      "enum": [
+                        "center",
+                        "top",
+                        "bottom",
+                        "top-left",
+                        "top-right",
+                        "bottom-left",
+                        "bottom-right"
+                      ]
+                    },
+                    "size": {
+                      "description": "Default 1",
+                      "type": "number",
+                      "minimum": 0.4,
+                      "maximum": 2
+                    },
+                    "to": {
+                      "description": "callout, arrow, ring, spotlight: the point, from 0 to 1 of the width and height",
+                      "type": "array",
+                      "prefixItems": [
+                        {
+                          "type": "number",
+                          "minimum": 0,
+                          "maximum": 1
+                        },
+                        {
+                          "type": "number",
+                          "minimum": 0,
+                          "maximum": 1
+                        }
+                      ],
+                      "items": false,
+                      "minItems": 2,
+                      "maxItems": 2
+                    }
+                  },
+                  "required": [
+                    "kind"
+                  ],
+                  "additionalProperties": false
+                }
+              },
+              "seconds": {
+                "description": "Length. Rounded to the beat; left out, it follows the content",
+                "type": "number",
+                "minimum": 0.5,
+                "maximum": 60
+              },
+              "voice": {
+                "description": "Narration of the scene. The music goes down under it, and without seconds the scene lasts as long as the voice",
+                "type": "object",
+                "properties": {
+                  "file": {
+                    "type": "string",
+                    "minLength": 1,
+                    "description": "An audio file: a recording of a person, or a synthetic voice the user has the right to use"
+                  },
+                  "text": {
+                    "description": "Exactly what the file says. Captions, if the user asked for them, come from here",
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 600
+                  },
+                  "captions": {
+                    "description": "Or an .srt or .vtt of that file, for exact times",
+                    "type": "string",
+                    "minLength": 1
+                  }
+                },
+                "required": [
+                  "file"
+                ],
+                "additionalProperties": false
+              },
+              "backdrop": {
+                "description": "What moves behind this scene, instead of theme.backdrop",
+                "type": "string",
+                "pattern": "^(?:none|glow|grid|dots|waves|particles|rays|rings|streaks|grain|confetti|shapes|aurora|paper|pulse|orb|logo|screen|terminal|chat|code|animations\\/[\\w-]{1,60}\\.js)$"
+              },
+              "position": {
+                "description": "Where the content of this scene goes, instead of the position of the video",
+                "type": "string",
+                "enum": [
+                  "center",
+                  "top",
+                  "bottom",
+                  "left",
+                  "right"
+                ]
+              },
+              "leave": {
+                "description": "How this scene gives way to the next, instead of theme.transition",
+                "type": "string",
+                "enum": [
+                  "cut",
+                  "fade",
+                  "blur",
+                  "slide",
+                  "push",
+                  "whip",
+                  "zoom",
+                  "wipe",
+                  "light",
+                  "morph",
+                  "melt",
+                  "square",
+                  "circle",
+                  "bars",
+                  "curtain",
+                  "turn"
+                ]
+              },
+              "sounds": {
+                "description": "Sound effects where something happens. See the guide, topic sound",
+                "maxItems": 20,
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "at": {
+                      "type": "number",
+                      "minimum": 0,
+                      "description": "Second in the scene"
+                    },
+                    "sound": {
+                      "type": "string",
+                      "enum": [
+                        "whoosh",
+                        "swish",
+                        "pop",
+                        "bubble",
+                        "click",
+                        "tick",
+                        "typing",
+                        "hit",
+                        "boom",
+                        "riser",
+                        "swell",
+                        "drop",
+                        "ding",
+                        "chime",
+                        "sparkle",
+                        "coin",
+                        "notify",
+                        "success",
+                        "error",
+                        "shutter",
+                        "page",
+                        "glitch",
+                        "heartbeat"
+                      ]
+                    },
+                    "file": {
+                      "description": "Or a sound of the project that the user may use",
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    "volume": {
+                      "description": "Default 0.6",
+                      "type": "number",
+                      "minimum": 0,
+                      "maximum": 1
+                    }
+                  },
+                  "required": [
+                    "at"
+                  ],
+                  "additionalProperties": false
+                }
+              },
+              "motion": {
+                "description": "How the title of this scene comes in, instead of theme.motion",
+                "type": "string",
+                "enum": [
+                  "rise",
+                  "fade",
+                  "slide",
+                  "stamp",
+                  "wave",
+                  "mask",
+                  "flip",
+                  "scramble",
+                  "track",
+                  "drop"
+                ]
+              },
+              "emphasis": {
+                "description": "Marks the words that matter, after they come in. One scene in three, at most",
+                "type": "object",
+                "properties": {
+                  "text": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 40,
+                    "description": "Words of the title or of the lines, exactly as they are there"
+                  },
+                  "style": {
+                    "description": "Default marker",
+                    "type": "string",
+                    "enum": [
+                      "marker",
+                      "underline",
+                      "sketch",
+                      "circle",
+                      "color"
+                    ]
+                  }
+                },
+                "required": [
+                  "text"
+                ],
+                "additionalProperties": false
+              },
+              "background": {
+                "description": "accent, dark, light, alert (theme colours) or any colour. Alternate them between scenes",
+                "type": "string",
+                "pattern": "^(?:accent|dark|light|alert|#(?:[0-9a-fA-F]{3}|[0-9a-fA-F]{6})|(?:rgb|hsl)\\(\\s*[\\d.]+(?:%|deg)?\\s*[, ]\\s*[\\d.]+(?:%|deg)?\\s*[, ]\\s*[\\d.]+(?:%|deg)?\\s*\\))$"
+              },
+              "color": {
+                "description": "Colour of the text, when the automatic one is not what the user wants",
+                "type": "string",
+                "pattern": "^(?:#(?:[0-9a-fA-F]{3}|[0-9a-fA-F]{6})|(?:rgb|hsl)\\(\\s*[\\d.]+(?:%|deg)?\\s*[, ]\\s*[\\d.]+(?:%|deg)?\\s*[, ]\\s*[\\d.]+(?:%|deg)?\\s*\\))$"
+              },
+              "images": {
+                "minItems": 2,
+                "maxItems": 9,
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              },
+              "layout": {
+                "default": "cut",
+                "description": "cut: one at a time over the whole frame, on the beat. grid: a mosaic. stack: printed photos on a table",
+                "type": "string",
+                "enum": [
+                  "cut",
+                  "grid",
+                  "stack"
+                ]
+              },
+              "title": {
+                "type": "string",
+                "maxLength": 40
+              },
+              "text": {
+                "type": "string",
+                "maxLength": 90
+              }
+            },
+            "required": [
+              "type",
+              "images"
+            ],
+            "additionalProperties": false,
+            "description": "Several pictures of the user"
+          },
+          {
+            "type": "object",
+            "properties": {
+              "type": {
+                "type": "string",
+                "const": "graphic"
+              },
+              "id": {
+                "description": "A name of its own, such as pricing. Edits can then say scenes[pricing].title, wherever the scene is",
+                "type": "string",
+                "pattern": "^[a-z][\\w-]{0,30}$"
+              },
+              "moment": {
+                "description": "What this scene is in the story, for the music to follow. reveal: the music opens up on its first frame, after holding its breath; for the product, the result or the answer, once in the video. build: it grows until the end of the scene. quiet: it steps back",
+                "type": "string",
+                "enum": [
+                  "quiet",
+                  "build",
+                  "reveal"
+                ]
+              },
+              "graphics": {
+                "minItems": 1,
+                "maxItems": 5,
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "kind": {
+                      "type": "string",
+                      "enum": [
+                        "like",
+                        "heart",
+                        "subscribe",
+                        "follow",
+                        "profile",
+                        "people",
+                        "social",
+                        "send",
+                        "bell",
+                        "reactions",
+                        "comment",
+                        "poll",
+                        "ask",
+                        "live",
+                        "messages",
+                        "speech",
+                        "notification",
+                        "search",
+                        "button",
+                        "link",
+                        "swipe",
+                        "install",
+                        "price",
+                        "coupon",
+                        "cart",
+                        "sticker",
+                        "counter",
+                        "rating",
+                        "progress",
+                        "gauge",
+                        "trend",
+                        "crowd",
+                        "bars",
+                        "line",
+                        "pie",
+                        "ranking",
+                        "versus",
+                        "name",
+                        "callout",
+                        "timeline",
+                        "steps",
+                        "checklist",
+                        "pin",
+                        "date",
+                        "timer",
+                        "countdown",
+                        "toggle",
+                        "loading",
+                        "award",
+                        "icon",
+                        "logos",
+                        "player",
+                        "code",
+                        "arrow",
+                        "ring",
+                        "spotlight",
+                        "rec",
+                        "ticker",
+                        "timebar",
+                        "confetti",
+                        "fireworks",
+                        "sparkle",
+                        "snow",
+                        "money"
+                      ]
+                    },
+                    "at": {
+                      "description": "Second in the scene. Default 0.3",
+                      "type": "number",
+                      "minimum": 0
+                    },
+                    "for": {
+                      "description": "Seconds. Default: until the scene ends",
+                      "type": "number",
+                      "minimum": 0.5
+                    },
+                    "title": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 40
+                    },
+                    "text": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 120
+                    },
+                    "done": {
+                      "description": "What a button says once pressed",
+                      "type": "string",
+                      "maxLength": 30
+                    },
+                    "value": {
+                      "description": "A true number, or one that the user gave",
+                      "type": "number"
+                    },
+                    "from": {
+                      "description": "Where a number starts",
+                      "type": "number"
+                    },
+                    "data": {
+                      "description": "bars, line, pie, ranking, versus, poll, profile",
+                      "minItems": 2,
+                      "maxItems": 6,
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "label": {
+                            "type": "string",
+                            "maxLength": 16
+                          },
+                          "value": {
+                            "type": "number",
+                            "minimum": 0
+                          }
+                        },
+                        "required": [
+                          "label",
+                          "value"
+                        ],
+                        "additionalProperties": false
+                      }
+                    },
+                    "icon": {
+                      "type": "string",
+                      "enum": [
+                        "heart",
+                        "thumb",
+                        "star",
+                        "comment",
+                        "share",
+                        "save",
+                        "bell",
+                        "eye",
+                        "play",
+                        "cart",
+                        "check",
+                        "pin",
+                        "clock",
+                        "lock",
+                        "bolt",
+                        "gift",
+                        "phone",
+                        "mail",
+                        "calendar",
+                        "download",
+                        "globe",
+                        "fire",
+                        "trophy",
+                        "music",
+                        "plane",
+                        "shield"
+                      ]
+                    },
+                    "items": {
+                      "description": "messages (> before ours), checklist, steps, code, timeline (2024: Opened)",
+                      "minItems": 1,
+                      "maxItems": 6,
+                      "type": "array",
+                      "items": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 70
+                      }
+                    },
+                    "images": {
+                      "description": "logos, people",
+                      "minItems": 1,
+                      "maxItems": 9,
+                      "type": "array",
+                      "items": {
+                        "type": "string",
+                        "minLength": 1
+                      }
+                    },
+                    "total": {
+                      "description": "crowd: out of how many",
+                      "type": "integer",
+                      "minimum": 2,
+                      "maximum": 10
+                    },
+                    "prefix": {
+                      "description": "Before a number: R$ ",
+                      "type": "string",
+                      "maxLength": 6
+                    },
+                    "suffix": {
+                      "description": "After it: % or k",
+                      "type": "string",
+                      "maxLength": 8
+                    },
+                    "image": {
+                      "description": "follow, comment, notification: the picture",
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    "color": {
+                      "description": "Default: the accent",
+                      "type": "string",
+                      "pattern": "^(?:#(?:[0-9a-fA-F]{3}|[0-9a-fA-F]{6})|(?:rgb|hsl)\\(\\s*[\\d.]+(?:%|deg)?\\s*[, ]\\s*[\\d.]+(?:%|deg)?\\s*[, ]\\s*[\\d.]+(?:%|deg)?\\s*\\))$"
+                    },
+                    "position": {
+                      "type": "string",
+                      "enum": [
+                        "center",
+                        "top",
+                        "bottom",
+                        "top-left",
+                        "top-right",
+                        "bottom-left",
+                        "bottom-right"
+                      ]
+                    },
+                    "size": {
+                      "description": "Default 1",
+                      "type": "number",
+                      "minimum": 0.4,
+                      "maximum": 2
+                    },
+                    "to": {
+                      "description": "callout, arrow, ring, spotlight: the point, from 0 to 1 of the width and height",
                       "type": "array",
                       "prefixItems": [
                         {
@@ -3491,7 +5301,7 @@
                 ]
               },
               "graphics": {
-                "description": "Motion graphics over the scene: guide, topic motion",
+                "description": "Motion graphics over the scene, up to five. All of them are in the guide, topic graphics",
                 "minItems": 1,
                 "maxItems": 5,
                 "type": "array",
@@ -3502,21 +5312,69 @@
                       "type": "string",
                       "enum": [
                         "like",
+                        "heart",
                         "subscribe",
                         "follow",
+                        "profile",
+                        "people",
                         "social",
+                        "send",
+                        "bell",
                         "reactions",
-                        "counter",
                         "comment",
+                        "poll",
+                        "ask",
+                        "live",
+                        "messages",
+                        "speech",
                         "notification",
+                        "search",
+                        "button",
+                        "link",
+                        "swipe",
+                        "install",
+                        "price",
+                        "coupon",
+                        "cart",
+                        "sticker",
+                        "counter",
                         "rating",
                         "progress",
+                        "gauge",
+                        "trend",
+                        "crowd",
                         "bars",
-                        "countdown",
+                        "line",
+                        "pie",
+                        "ranking",
+                        "versus",
                         "name",
                         "callout",
-                        "sticker",
-                        "swipe"
+                        "timeline",
+                        "steps",
+                        "checklist",
+                        "pin",
+                        "date",
+                        "timer",
+                        "countdown",
+                        "toggle",
+                        "loading",
+                        "award",
+                        "icon",
+                        "logos",
+                        "player",
+                        "code",
+                        "arrow",
+                        "ring",
+                        "spotlight",
+                        "rec",
+                        "ticker",
+                        "timebar",
+                        "confetti",
+                        "fireworks",
+                        "sparkle",
+                        "snow",
+                        "money"
                       ]
                     },
                     "at": {
@@ -3540,7 +5398,7 @@
                       "maxLength": 120
                     },
                     "done": {
-                      "description": "subscribe, follow: the button once pressed",
+                      "description": "What a button says once pressed",
                       "type": "string",
                       "maxLength": 30
                     },
@@ -3553,7 +5411,7 @@
                       "type": "number"
                     },
                     "data": {
-                      "description": "bars",
+                      "description": "bars, line, pie, ranking, versus, poll, profile",
                       "minItems": 2,
                       "maxItems": 6,
                       "type": "array",
@@ -3585,8 +5443,64 @@
                         "comment",
                         "share",
                         "save",
-                        "bell"
+                        "bell",
+                        "eye",
+                        "play",
+                        "cart",
+                        "check",
+                        "pin",
+                        "clock",
+                        "lock",
+                        "bolt",
+                        "gift",
+                        "phone",
+                        "mail",
+                        "calendar",
+                        "download",
+                        "globe",
+                        "fire",
+                        "trophy",
+                        "music",
+                        "plane",
+                        "shield"
                       ]
+                    },
+                    "items": {
+                      "description": "messages (> before ours), checklist, steps, code, timeline (2024: Opened)",
+                      "minItems": 1,
+                      "maxItems": 6,
+                      "type": "array",
+                      "items": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 70
+                      }
+                    },
+                    "images": {
+                      "description": "logos, people",
+                      "minItems": 1,
+                      "maxItems": 9,
+                      "type": "array",
+                      "items": {
+                        "type": "string",
+                        "minLength": 1
+                      }
+                    },
+                    "total": {
+                      "description": "crowd: out of how many",
+                      "type": "integer",
+                      "minimum": 2,
+                      "maximum": 10
+                    },
+                    "prefix": {
+                      "description": "Before a number: R$ ",
+                      "type": "string",
+                      "maxLength": 6
+                    },
+                    "suffix": {
+                      "description": "After it: % or k",
+                      "type": "string",
+                      "maxLength": 8
                     },
                     "image": {
                       "description": "follow, comment, notification: the picture",
@@ -3617,7 +5531,7 @@
                       "maximum": 2
                     },
                     "to": {
-                      "description": "callout: the point, as a part of the width and of the height",
+                      "description": "callout, arrow, ring, spotlight: the point, from 0 to 1 of the width and height",
                       "type": "array",
                       "prefixItems": [
                         {
@@ -3904,7 +5818,7 @@
                 ]
               },
               "graphics": {
-                "description": "Motion graphics over the scene: guide, topic motion",
+                "description": "Motion graphics over the scene, up to five. All of them are in the guide, topic graphics",
                 "minItems": 1,
                 "maxItems": 5,
                 "type": "array",
@@ -3915,21 +5829,69 @@
                       "type": "string",
                       "enum": [
                         "like",
+                        "heart",
                         "subscribe",
                         "follow",
+                        "profile",
+                        "people",
                         "social",
+                        "send",
+                        "bell",
                         "reactions",
-                        "counter",
                         "comment",
+                        "poll",
+                        "ask",
+                        "live",
+                        "messages",
+                        "speech",
                         "notification",
+                        "search",
+                        "button",
+                        "link",
+                        "swipe",
+                        "install",
+                        "price",
+                        "coupon",
+                        "cart",
+                        "sticker",
+                        "counter",
                         "rating",
                         "progress",
+                        "gauge",
+                        "trend",
+                        "crowd",
                         "bars",
-                        "countdown",
+                        "line",
+                        "pie",
+                        "ranking",
+                        "versus",
                         "name",
                         "callout",
-                        "sticker",
-                        "swipe"
+                        "timeline",
+                        "steps",
+                        "checklist",
+                        "pin",
+                        "date",
+                        "timer",
+                        "countdown",
+                        "toggle",
+                        "loading",
+                        "award",
+                        "icon",
+                        "logos",
+                        "player",
+                        "code",
+                        "arrow",
+                        "ring",
+                        "spotlight",
+                        "rec",
+                        "ticker",
+                        "timebar",
+                        "confetti",
+                        "fireworks",
+                        "sparkle",
+                        "snow",
+                        "money"
                       ]
                     },
                     "at": {
@@ -3953,7 +5915,7 @@
                       "maxLength": 120
                     },
                     "done": {
-                      "description": "subscribe, follow: the button once pressed",
+                      "description": "What a button says once pressed",
                       "type": "string",
                       "maxLength": 30
                     },
@@ -3966,7 +5928,7 @@
                       "type": "number"
                     },
                     "data": {
-                      "description": "bars",
+                      "description": "bars, line, pie, ranking, versus, poll, profile",
                       "minItems": 2,
                       "maxItems": 6,
                       "type": "array",
@@ -3998,8 +5960,64 @@
                         "comment",
                         "share",
                         "save",
-                        "bell"
+                        "bell",
+                        "eye",
+                        "play",
+                        "cart",
+                        "check",
+                        "pin",
+                        "clock",
+                        "lock",
+                        "bolt",
+                        "gift",
+                        "phone",
+                        "mail",
+                        "calendar",
+                        "download",
+                        "globe",
+                        "fire",
+                        "trophy",
+                        "music",
+                        "plane",
+                        "shield"
                       ]
+                    },
+                    "items": {
+                      "description": "messages (> before ours), checklist, steps, code, timeline (2024: Opened)",
+                      "minItems": 1,
+                      "maxItems": 6,
+                      "type": "array",
+                      "items": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 70
+                      }
+                    },
+                    "images": {
+                      "description": "logos, people",
+                      "minItems": 1,
+                      "maxItems": 9,
+                      "type": "array",
+                      "items": {
+                        "type": "string",
+                        "minLength": 1
+                      }
+                    },
+                    "total": {
+                      "description": "crowd: out of how many",
+                      "type": "integer",
+                      "minimum": 2,
+                      "maximum": 10
+                    },
+                    "prefix": {
+                      "description": "Before a number: R$ ",
+                      "type": "string",
+                      "maxLength": 6
+                    },
+                    "suffix": {
+                      "description": "After it: % or k",
+                      "type": "string",
+                      "maxLength": 8
                     },
                     "image": {
                       "description": "follow, comment, notification: the picture",
@@ -4030,7 +6048,7 @@
                       "maximum": 2
                     },
                     "to": {
-                      "description": "callout: the point, as a part of the width and of the height",
+                      "description": "callout, arrow, ring, spotlight: the point, from 0 to 1 of the width and height",
                       "type": "array",
                       "prefixItems": [
                         {
@@ -4291,7 +6309,7 @@
                 ]
               },
               "graphics": {
-                "description": "Motion graphics over the scene: guide, topic motion",
+                "description": "Motion graphics over the scene, up to five. All of them are in the guide, topic graphics",
                 "minItems": 1,
                 "maxItems": 5,
                 "type": "array",
@@ -4302,21 +6320,69 @@
                       "type": "string",
                       "enum": [
                         "like",
+                        "heart",
                         "subscribe",
                         "follow",
+                        "profile",
+                        "people",
                         "social",
+                        "send",
+                        "bell",
                         "reactions",
-                        "counter",
                         "comment",
+                        "poll",
+                        "ask",
+                        "live",
+                        "messages",
+                        "speech",
                         "notification",
+                        "search",
+                        "button",
+                        "link",
+                        "swipe",
+                        "install",
+                        "price",
+                        "coupon",
+                        "cart",
+                        "sticker",
+                        "counter",
                         "rating",
                         "progress",
+                        "gauge",
+                        "trend",
+                        "crowd",
                         "bars",
-                        "countdown",
+                        "line",
+                        "pie",
+                        "ranking",
+                        "versus",
                         "name",
                         "callout",
-                        "sticker",
-                        "swipe"
+                        "timeline",
+                        "steps",
+                        "checklist",
+                        "pin",
+                        "date",
+                        "timer",
+                        "countdown",
+                        "toggle",
+                        "loading",
+                        "award",
+                        "icon",
+                        "logos",
+                        "player",
+                        "code",
+                        "arrow",
+                        "ring",
+                        "spotlight",
+                        "rec",
+                        "ticker",
+                        "timebar",
+                        "confetti",
+                        "fireworks",
+                        "sparkle",
+                        "snow",
+                        "money"
                       ]
                     },
                     "at": {
@@ -4340,7 +6406,7 @@
                       "maxLength": 120
                     },
                     "done": {
-                      "description": "subscribe, follow: the button once pressed",
+                      "description": "What a button says once pressed",
                       "type": "string",
                       "maxLength": 30
                     },
@@ -4353,7 +6419,7 @@
                       "type": "number"
                     },
                     "data": {
-                      "description": "bars",
+                      "description": "bars, line, pie, ranking, versus, poll, profile",
                       "minItems": 2,
                       "maxItems": 6,
                       "type": "array",
@@ -4385,8 +6451,64 @@
                         "comment",
                         "share",
                         "save",
-                        "bell"
+                        "bell",
+                        "eye",
+                        "play",
+                        "cart",
+                        "check",
+                        "pin",
+                        "clock",
+                        "lock",
+                        "bolt",
+                        "gift",
+                        "phone",
+                        "mail",
+                        "calendar",
+                        "download",
+                        "globe",
+                        "fire",
+                        "trophy",
+                        "music",
+                        "plane",
+                        "shield"
                       ]
+                    },
+                    "items": {
+                      "description": "messages (> before ours), checklist, steps, code, timeline (2024: Opened)",
+                      "minItems": 1,
+                      "maxItems": 6,
+                      "type": "array",
+                      "items": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 70
+                      }
+                    },
+                    "images": {
+                      "description": "logos, people",
+                      "minItems": 1,
+                      "maxItems": 9,
+                      "type": "array",
+                      "items": {
+                        "type": "string",
+                        "minLength": 1
+                      }
+                    },
+                    "total": {
+                      "description": "crowd: out of how many",
+                      "type": "integer",
+                      "minimum": 2,
+                      "maximum": 10
+                    },
+                    "prefix": {
+                      "description": "Before a number: R$ ",
+                      "type": "string",
+                      "maxLength": 6
+                    },
+                    "suffix": {
+                      "description": "After it: % or k",
+                      "type": "string",
+                      "maxLength": 8
                     },
                     "image": {
                       "description": "follow, comment, notification: the picture",
@@ -4417,7 +6539,7 @@
                       "maximum": 2
                     },
                     "to": {
-                      "description": "callout: the point, as a part of the width and of the height",
+                      "description": "callout, arrow, ring, spotlight: the point, from 0 to 1 of the width and height",
                       "type": "array",
                       "prefixItems": [
                         {
@@ -4633,7 +6755,7 @@
                 ]
               },
               "graphics": {
-                "description": "Motion graphics over the scene: guide, topic motion",
+                "description": "Motion graphics over the scene, up to five. All of them are in the guide, topic graphics",
                 "minItems": 1,
                 "maxItems": 5,
                 "type": "array",
@@ -4644,21 +6766,69 @@
                       "type": "string",
                       "enum": [
                         "like",
+                        "heart",
                         "subscribe",
                         "follow",
+                        "profile",
+                        "people",
                         "social",
+                        "send",
+                        "bell",
                         "reactions",
-                        "counter",
                         "comment",
+                        "poll",
+                        "ask",
+                        "live",
+                        "messages",
+                        "speech",
                         "notification",
+                        "search",
+                        "button",
+                        "link",
+                        "swipe",
+                        "install",
+                        "price",
+                        "coupon",
+                        "cart",
+                        "sticker",
+                        "counter",
                         "rating",
                         "progress",
+                        "gauge",
+                        "trend",
+                        "crowd",
                         "bars",
-                        "countdown",
+                        "line",
+                        "pie",
+                        "ranking",
+                        "versus",
                         "name",
                         "callout",
-                        "sticker",
-                        "swipe"
+                        "timeline",
+                        "steps",
+                        "checklist",
+                        "pin",
+                        "date",
+                        "timer",
+                        "countdown",
+                        "toggle",
+                        "loading",
+                        "award",
+                        "icon",
+                        "logos",
+                        "player",
+                        "code",
+                        "arrow",
+                        "ring",
+                        "spotlight",
+                        "rec",
+                        "ticker",
+                        "timebar",
+                        "confetti",
+                        "fireworks",
+                        "sparkle",
+                        "snow",
+                        "money"
                       ]
                     },
                     "at": {
@@ -4682,7 +6852,7 @@
                       "maxLength": 120
                     },
                     "done": {
-                      "description": "subscribe, follow: the button once pressed",
+                      "description": "What a button says once pressed",
                       "type": "string",
                       "maxLength": 30
                     },
@@ -4695,7 +6865,7 @@
                       "type": "number"
                     },
                     "data": {
-                      "description": "bars",
+                      "description": "bars, line, pie, ranking, versus, poll, profile",
                       "minItems": 2,
                       "maxItems": 6,
                       "type": "array",
@@ -4727,8 +6897,64 @@
                         "comment",
                         "share",
                         "save",
-                        "bell"
+                        "bell",
+                        "eye",
+                        "play",
+                        "cart",
+                        "check",
+                        "pin",
+                        "clock",
+                        "lock",
+                        "bolt",
+                        "gift",
+                        "phone",
+                        "mail",
+                        "calendar",
+                        "download",
+                        "globe",
+                        "fire",
+                        "trophy",
+                        "music",
+                        "plane",
+                        "shield"
                       ]
+                    },
+                    "items": {
+                      "description": "messages (> before ours), checklist, steps, code, timeline (2024: Opened)",
+                      "minItems": 1,
+                      "maxItems": 6,
+                      "type": "array",
+                      "items": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 70
+                      }
+                    },
+                    "images": {
+                      "description": "logos, people",
+                      "minItems": 1,
+                      "maxItems": 9,
+                      "type": "array",
+                      "items": {
+                        "type": "string",
+                        "minLength": 1
+                      }
+                    },
+                    "total": {
+                      "description": "crowd: out of how many",
+                      "type": "integer",
+                      "minimum": 2,
+                      "maximum": 10
+                    },
+                    "prefix": {
+                      "description": "Before a number: R$ ",
+                      "type": "string",
+                      "maxLength": 6
+                    },
+                    "suffix": {
+                      "description": "After it: % or k",
+                      "type": "string",
+                      "maxLength": 8
                     },
                     "image": {
                       "description": "follow, comment, notification: the picture",
@@ -4759,7 +6985,7 @@
                       "maximum": 2
                     },
                     "to": {
-                      "description": "callout: the point, as a part of the width and of the height",
+                      "description": "callout, arrow, ring, spotlight: the point, from 0 to 1 of the width and height",
                       "type": "array",
                       "prefixItems": [
                         {

@@ -14,7 +14,9 @@ The agent measures what it delivers, changes only what you ask for, and no two v
 - **The story before filming.** `sketch` holds the place of a screen, and `storyboard` shows every scene on one image. Drafts can have them; the final video cannot.
 - **The second video starts further on.** `product` keeps the screens of a product and what each one is good for, and `open` shows it. `brand_profile` gives the identity of a brand to any project, and `brief` looks for the words that it never says.
 - **Real songs, free to use.** `song` finds them in the Internet Archive's netlabels, ccMixter and Openverse: only public domain, CC0 and CC BY, without covers. The video takes the tempo of the one you choose, its cuts fall on the beats, and the song opens up on the reveal. The credit goes in the text of the kit.
-- **Motion graphics**: `like`, `subscribe`, `follow`, `social`, `reactions`, `counter`, `rating`, `progress`, `bars`, `comment`, `notification`, `name`, `callout`, `sticker`, `countdown` and `swipe`, over any scene with `graphics`, or alone in the new scene `graphic`. Buttons and numbers in the language of the video.
+- **Your photos, videos and music.** The first question of every conversation and of every new video is what you have for it, and a new video does not start before your answer. Send the files, their folder or an address, or leave them in the `inbox` folder of the project: `add_file` and `makevid add` bring them all at once, show them on one image and say what each one is good for, with the tempo of a song.
+- **Two new scenes for them**: `video`, a clip over the whole frame, with its own sound if you want it and the music lower under it; and `photos`, two to nine pictures on the beat, in a mosaic or as prints on a table.
+- **64 motion graphics**, over any scene with `graphics`, or alone in the new scene `graphic`: likes, follow, subscribe and whole profiles, conversations, polls, prices, coupons, buttons, counters, charts, steps, checklists, dates, names, logos, arrows drawn by hand, a spotlight, confetti and more. Buttons and numbers in the language of the video. `gallery` and `makevid gallery` show each family, and the guide has a new topic, `graphics`.
 - **`makevid inspect`** draws the video and measures every text: contrast over what is behind it, size, what is cut, covered, under an app's buttons or without time to be read. A score, problems with their fixes and, apart, suggestions. **`makevid fix`** applies the fixes.
 - **Only what changed is rendered.** Scenes are kept, so changing the end does not draw the rest again, and a render that was stopped goes on. `render_status` says how long is left.
 - **Drafts**: `render --draft` makes a small video several times faster, and `preview --scene` shows a scene in twelve moments, to judge movement.
@@ -24,6 +26,7 @@ The agent measures what it delivers, changes only what you ask for, and no two v
 - **The camera goes to words**: `"focus": "Export"`, for recordings made from this version on.
 - **Scenes with a name**: `id`, and edits such as `scenes[pricing].title`.
 - **Eight more backdrops**: `aurora`, `paper`, `pulse`, `orb`, which crosses the cuts, `logo` and `screen`, from the product itself, `terminal` and `chat`. A new entrance, `drop`; a new transition, `turn`; a new mark, `sketch`.
+- Videos filmed upright on a phone keep their shape. Before, makevid measured them lying down.
 - `music.effects` also gives a sound to list items and comparisons.
 - The highlighted line of a `hook` has the colour of the theme. Before, on a dark background it was always the same red.
 - A browser that does not open gives way to another Chromium of the computer, and `makevid doctor` says which were tried. Before, a wrong `MAKEVID_CHROMIUM` stopped everything.

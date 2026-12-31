@@ -548,6 +548,9 @@
         return pics.get(path);
       };
 
+      /** Whether a scene is a picture of the user from edge to edge, with its title over it. */
+      const OVER = s =>
+        ["image", "video"].includes(s.type) || (s.type === "photos" && s.layout === "cut");
       /** The space for the content of a scene: inside the margins, and above the captions. */
       const free = s => ({
         x: Y.left,
@@ -570,7 +573,13 @@
       function beside(s) {
         const phone = s.type === "screen" && s.device === "phone";
         const side = ["left", "right"].includes(s.position);
-        if (!Y.beside || !s.head || ["text", "image"].includes(s.type) || !(phone || side)) return;
+        if (
+          !Y.beside ||
+          !s.head ||
+          ["text", "image", "video", "photos"].includes(s.type) ||
+          !(phone || side)
+        )
+          return;
         const gap = side ? 60 : 90;
         const w = phone ? Y.phone : Y.beside.window[0];
         const all = Y.beside.head + gap + w;
@@ -878,7 +887,16 @@
         const custom = /^animations\//.test(s.backdrop || "");
         const ready = window.BACKDROPS[s.backdrop];
         const own = s.type === "animation";
-        if (!show(c, custom || (!!ready && !["words", "image"].includes(s.type)) || own)) return;
+        if (
+          !show(
+            c,
+            custom ||
+              (!!ready && !["words", "image", "video"].includes(s.type)) ||
+              own ||
+              s.type === "photos",
+          )
+        )
+          return;
         if (c.width !== Y.width) {
           c.width = Y.width;
           c.height = Y.height;
@@ -935,18 +953,61 @@
         };
         if (custom) run(animation(s.backdrop), s.backdrop);
         else if (ready) run(ready, s.backdrop);
+        if (s.type === "photos") {
+          const [, , , ph] = area(s);
+          const room = s.layout === "cut" ? null : area(s);
+          run(
+            (g, i) =>
+              window.PHOTOS[s.layout](g, s, s.pictures, {
+                ...i,
+                zone: room,
+                spring,
+                seg,
+                ease: i.ease,
+                tall: ph,
+              }),
+            "photos",
+          );
+        }
         if (own) run(animation(s.file), s.file);
       }
 
       /** What the buttons say, by language. */
       const WORDS = {
-        en: ["Subscribe", "Subscribed", "Follow", "Following"],
-        pt: ["Inscrever-se", "Inscrito", "Seguir", "Seguindo"],
-        es: ["Suscribirse", "Suscrito", "Seguir", "Siguiendo"],
-        fr: ["S’abonner", "Abonné", "Suivre", "Suivi"],
-        de: ["Abonnieren", "Abonniert", "Folgen", "Gefolgt"],
-        it: ["Iscriviti", "Iscritto", "Segui", "Segui già"],
-        ja: ["登録する", "登録済み", "フォロー", "フォロー中"],
+        en: ["Subscribe", "Subscribed", "Follow", "Following", "Live", "Get", "Open", "Done"],
+        pt: [
+          "Inscrever-se",
+          "Inscrito",
+          "Seguir",
+          "Seguindo",
+          "Ao vivo",
+          "Obter",
+          "Abrir",
+          "Pronto",
+        ],
+        es: [
+          "Suscribirse",
+          "Suscrito",
+          "Seguir",
+          "Siguiendo",
+          "En vivo",
+          "Obtener",
+          "Abrir",
+          "Listo",
+        ],
+        fr: ["S’abonner", "Abonné", "Suivre", "Suivi", "En direct", "Obtenir", "Ouvrir", "Terminé"],
+        de: ["Abonnieren", "Abonniert", "Folgen", "Gefolgt", "Live", "Laden", "Öffnen", "Fertig"],
+        it: [
+          "Iscriviti",
+          "Iscritto",
+          "Segui",
+          "Segui già",
+          "In diretta",
+          "Ottieni",
+          "Apri",
+          "Fatto",
+        ],
+        ja: ["登録する", "登録済み", "フォロー", "フォロー中", "ライブ", "入手", "開く", "完了"],
       };
       /** The texts of the graphics of this frame, for window.texts. */
       let WRITTEN = [];
@@ -966,17 +1027,19 @@
         g.reset();
         const lang = V.language || "en";
         const words = WORDS[lang.slice(0, 2).toLowerCase()] || WORDS.en;
-        const bg = s.type === "image" ? "#222222" : s.bg || T.dark;
-        const ink = s.type === "image" ? "#ffffff" : s.ink || T.light;
+        const bg = OVER(s) ? "#222222" : s.bg || T.dark;
+        const ink = OVER(s) ? "#ffffff" : s.ink || T.light;
         const room = free(s);
         // On its own scene they are one under the other. Over another, each one has its place.
         const alone = s.type === "graphic";
         const all = s.graphics.map(x => {
           const type = window.GRAPHICS[x.kind];
           const font = (size, weight) => `${weight} ${size}px Text, "Text fallback", sans-serif`;
-          const wide = (text, size, weight) => {
-            g.font = font(size, weight);
-            g.letterSpacing = `${-0.03 * size}px`;
+          const wide = (text, size, weight, mono) => {
+            g.font = mono
+              ? `${weight} ${size}px Mono, "Mono fallback", monospace`
+              : font(size, weight);
+            g.letterSpacing = mono ? "0px" : `${-0.03 * size}px`;
             return g.measureText(text).width;
           };
           const color = x.color || (apart(T.accent, bg) ? T.accent : ink);
@@ -990,6 +1053,10 @@
               subscribed: words[1],
               follow: words[2],
               following: words[3],
+              live: words[4],
+              get: words[5],
+              open: words[6],
+              ready: words[7],
             },
             on: inkOn,
             beat: B,
@@ -998,6 +1065,16 @@
             seg,
             mix,
             random: rnd,
+            // The whole frame, the part of it that is free, and the clock of the video.
+            width: Y.width,
+            height: Y.height,
+            zone: [room.x, room.y, room.w, room.h],
+            t: s.a + u,
+            seconds: V.seconds,
+            back: bg,
+            pictures: x.pictures || [],
+            /** A number with what goes before and after it: R$ 49,90 or 87%. */
+            amount: (v, digits = 0) => `${x.prefix ?? ""}${o.number(v, digits)}${x.suffix ?? ""}`,
             wide,
             /** The width of a number whose digits are all as wide as a zero. */
             even: (text, size, weight) =>
@@ -1030,13 +1107,13 @@
               px,
               py,
               size,
-              {ink: i = ink, weight = 600, align = "center", most, even, quiet} = {},
+              {ink: i = ink, weight = 600, align = "center", most, even, quiet, mono} = {},
             ) {
               text = String(text);
-              let w = wide(text, size, weight);
+              let w = wide(text, size, weight, mono);
               if (most && w > most) {
                 size *= most / w;
-                w = wide(text, size, weight);
+                w = wide(text, size, weight, mono);
               }
               const cell = even ? wide("0", size, weight) : 0;
               const widths = even
@@ -1074,18 +1151,42 @@
               }
             },
           };
-          return {x, type, o, box: type.size(o)};
+          return {x, type, o, box: type.full ? [0, 0] : type.size(o)};
         });
         const zone = alone ? area(s) : [room.x, room.y, room.w, room.h];
         const gap = 70;
-        const tall = all.reduce((n, {x, box}) => n + box[1] * (x.size || 1) + gap, -gap);
+        // What covers the whole frame takes no place among the others.
+        const placed = all.filter(({type}) => !type.full);
+        const tall = placed.reduce((n, {x, box}) => n + box[1] * (x.size || 1) + gap, -gap);
         // On its own scene, a graphic is as large as the frame lets it be, within reason.
-        const widest = Math.max(...all.map(({x, box}) => box[0] * (x.size || 1)));
+        const widest = Math.max(1, ...placed.map(({x, box}) => box[0] * (x.size || 1)));
         const fitting = alone
           ? Math.min(1.6, zone[2] / widest, (zone[3] * (tall > zone[3] ? 1 : 0.86)) / tall)
           : 1;
         let top = zone[1] + Math.max(0, (zone[3] - tall * fitting) / 2);
         for (const {x, type, o, box} of all) {
+          if (type.full) {
+            if (!now.includes(x)) continue;
+            g.save();
+            const gone = x.until ? inn(seg(u, x.until, x.until + 0.35)) : 0;
+            if (o.to) o.to = [o.to[0] * Y.width, o.to[1] * Y.height];
+            g.globalAlpha = 1;
+            // Its own way out, or none: it only becomes transparent.
+            c.style.opacity = "";
+            try {
+              if (gone && !["spotlight", "ticker"].includes(x.kind)) {
+                const layer = new OffscreenCanvas(Y.width, Y.height);
+                const under = layer.getContext("2d");
+                type.draw(under, o, u - x.at, gone);
+                g.globalAlpha = 1 - gone;
+                g.drawImage(layer, 0, 0);
+              } else type.draw(g, o, u - x.at, gone);
+            } catch (e) {
+              throw new Error(`${x.kind} in scenes[${s.index}]: ${e.message}`);
+            }
+            g.restore();
+            continue;
+          }
           const [w, h] = box;
           const k = Math.min(fitting * (x.size || 1), zone[2] / w, zone[3] / h);
           let cx = zone[0] + zone[2] / 2;
@@ -1107,8 +1208,7 @@
           const v = u - x.at;
           const gone = x.until ? inn(seg(u, x.until, x.until + 0.35)) : 0;
           // Those that draw their own entrance come in as they are.
-          const own = ["name", "reactions", "social", "rating", "bars", "swipe"].includes(x.kind);
-          const come = own ? 1 : spring(v, 2.1, 7);
+          const come = type.own ? 1 : spring(v, 2.1, 7);
           g.save();
           g.globalAlpha = 1;
           if (type.from === "top") {
@@ -1177,13 +1277,16 @@
           e.onerror = () => no(new Error("backdrops.js is missing"));
           document.head.append(e);
         });
-        await new Promise((ok, no) => {
-          const e = document.createElement("script");
-          e.src = base + "/graphics.js";
-          e.onload = ok;
-          e.onerror = () => no(new Error("graphics.js is missing"));
-          document.head.append(e);
-        });
+        // In this order: the second one uses what the first one leaves.
+        for (const name of ["graphics.js", "collection.js"]) {
+          await new Promise((ok, no) => {
+            const e = document.createElement("script");
+            e.src = `${base}/${name}`;
+            e.onload = ok;
+            e.onerror = () => no(new Error(`${name} is missing`));
+            document.head.append(e);
+          });
+        }
         if (T.logo) {
           $("#logo").src = T.logo;
           await $("#logo").decode();
@@ -1212,15 +1315,23 @@
         $("#shapes").innerHTML = Array.from({length: 16}, () => `<div class="abs"></div>`).join("");
         for (const s of S) {
           if (
-            ["screen", "text", "image", "compare", "list", "animation", "graphic"].includes(
-              s.type,
-            ) &&
+            [
+              "screen",
+              "text",
+              "image",
+              "video",
+              "photos",
+              "compare",
+              "list",
+              "animation",
+              "graphic",
+            ].includes(s.type) &&
             (s.title || s.text)
           ) {
             const solo = s.type === "text";
-            const over = s.type === "image";
+            const over = OVER(s);
             const h = (s.head = make(
-              `<div class="abs head" style="color:${s.type === "image" ? "#fff" : s.ink}"><h1>${s.title ? letters(s.title, s.emphasis) : ""}</h1>${s.text ? `<p>${esc(s.text)}</p>` : ""}</div>`,
+              `<div class="abs head" style="color:${over ? "#fff" : s.ink}"><h1>${s.title ? letters(s.title, s.emphasis) : ""}</h1>${s.text ? `<p>${esc(s.text)}</p>` : ""}</div>`,
               $("#heads"),
             ));
             const side = beside(s);
@@ -1251,7 +1362,11 @@
             await Promise.all(s.source.images.map(picture));
           }
           if (s.type === "image") await picture(s.image);
-          for (const g of s.graphics || []) if (g.image) g.picture = await picture(g.image);
+          if (s.type === "photos") s.pictures = await Promise.all(s.images.map(picture));
+          for (const g of s.graphics || []) {
+            if (g.image) g.picture = await picture(g.image);
+            g.pictures = await Promise.all((g.images || []).map(picture));
+          }
           if (s.still) s.stillPicture = await picture(s.still);
           if (s.images) s.pictures = await Promise.all(s.images.map(picture));
           if (s.type === "compare") await compare(s);
@@ -1407,7 +1522,7 @@
 
         // Backdrop: code lit around the pointer on dark scenes, drifting squares on the others
         const dark = luma(colour) < 0.25;
-        const quiet = ["words", "image"].includes(s.type);
+        const quiet = ["words", "image", "video"].includes(s.type) || s.layout === "cut";
         const coded = s.backdrop === "code" && dark && !quiet && s.type !== "hook";
         const c = $("#code");
         if (show(c, coded)) {
@@ -1428,14 +1543,24 @@
             e.style.cssText = `width:${z}px;height:${z}px;left:${rnd(i + 40) * Y.width - z / 2}px;top:${((rnd(i + 60) * H - ((t * sp) % H) + H) % H) - 120}px;background:${dark ? T.accent : s.ink};opacity:${dark ? 0.16 : 0.08};transform:rotate(${t * 20 * (rnd(i) - 0.5)}deg)`;
           });
         }
-        if (show($("#photo"), s.type === "image")) {
+        // Behind everything: a photo that comes closer, a video of the user, or only the shade that
+        // a title needs over their photos.
+        const wall = s.layout === "cut" && !!s.head;
+        if (show($("#photo"), s.type === "image" || s.type === "video" || wall)) {
           const i = $("#photo img");
-          if (i.dataset.path !== s.image) {
-            i.src = s.image;
-            i.dataset.path = s.image;
+          const n = s.clip
+            ? Math.max(1, Math.min(s.source.frames, Math.floor(u * V.fps * (s.speed || 1)) + 1))
+            : 0;
+          const path = s.clip
+            ? `${FRAMES}/clip-${s.index}-${String(n).padStart(5, "0")}.jpg`
+            : s.image;
+          show(i, !wall);
+          if (path && i.dataset.path !== path) {
+            i.src = path;
+            i.dataset.path = path;
             await i.decode();
           }
-          i.style.transform = `scale(${mix(1.02, 1.14, u / s.length)})`;
+          i.style.transform = s.clip ? "" : `scale(${mix(1.02, 1.14, u / s.length)})`;
           if (show($("#shade"), !!s.head)) {
             $("#shade").style.background =
               {

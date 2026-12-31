@@ -1,11 +1,11 @@
 // Motion graphics: each one is drawn, says what it should and stays in the frame.
 import assert from "node:assert/strict";
-import {mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync} from "node:fs";
+import {copyFileSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync} from "node:fs";
 import {tmpdir} from "node:os";
 import {join} from "node:path";
 import {after, test} from "node:test";
 import {inspect} from "../src/inspect.js";
-import {GRAPHICS, issues, Video, VideoInput} from "../src/spec.js";
+import {FAMILIES, GRAPHICS, issues, Video, VideoInput} from "../src/spec.js";
 import {build} from "../src/timeline.js";
 
 const home = mkdtempSync(join(tmpdir(), "makevid-graphics-"));
@@ -19,66 +19,70 @@ const FULL = {
     {label: "Feb", value: 3},
   ],
   to: [0.8, 0.8],
+  items: ["2024: Opened", "2025: Grew"],
+  images: ["a.png", "a.png"],
 };
 const needed = kind => Object.fromEntries(GRAPHICS[kind].map(k => [k, FULL[k]]));
 
-test("every graphic is drawn whole in every format, and can be read", async () => {
-  const kinds = Object.keys(GRAPHICS);
-  await Promise.all(
-    ["vertical", "horizontal"].map(async format => {
-      const dir = join(home, format);
-      mkdirSync(dir);
-      writeFileSync(
-        join(dir, "video.json"),
-        JSON.stringify({
-          format,
-          language: "pt-BR",
-          theme: {transition: "cut", accent: "#5b3df6", light: "#f7f2e8"},
-          scenes: [
-            ...kinds.map((kind, i) => ({
-              type: "graphic",
-              seconds: 3,
-              background: i % 2 ? "light" : "dark",
-              graphics: [{kind, ...needed(kind), ...(kind === "countdown" && {for: 3})}],
-            })),
-            {
-              type: "graphic",
-              title: "Like it?",
-              seconds: 3,
-              graphics: [{kind: "like", value: 1284}, {kind: "subscribe"}],
-            },
-            // Digits of the same width take more room than they seem to.
-            {type: "graphic", seconds: 3, graphics: [{kind: "counter", value: 1284000}]},
-          ],
-        }),
-      );
-      const {problems, scenes} = await inspect(dir);
-      assert.deepEqual(
-        problems.map(p => p.message),
-        [],
-        format,
-      );
-      // The colours are the ones of the scene, and their contrast was really measured.
-      for (const x of scenes.flatMap(s => s.texts)) {
-        assert.match(x.colour, /^#[\da-f]{6}$/i, x.path);
-        assert.ok(x.contrast >= 3, `${x.path} ${x.contrast}`);
-      }
-      const ink = scenes[kinds.indexOf("rating")].texts[0].colour;
-      assert.equal(ink.toLowerCase(), "#f7f2e8");
-      const said = kind => scenes[kinds.indexOf(kind)].texts.map(t => t.text).join(" ");
-      assert.equal(said("subscribe"), "Inscrito");
-      assert.match(said("follow"), /Ana Seguindo/);
-      assert.equal(said("rating"), "4,5");
-      assert.match(
-        scenes
-          .at(-2)
-          .texts.map(t => t.text)
-          .join(" "),
-        /Like it\? 1\.284 Inscrito/,
-      );
-    }),
+/** What is wrong and what is written in a video with these scenes. */
+async function drawn(name, format, scenes) {
+  const dir = join(home, `${name}-${format}`);
+  mkdirSync(dir);
+  copyFileSync(new URL("../branding/makevid-icon-128.png", import.meta.url), join(dir, "a.png"));
+  const theme = {transition: "cut", accent: "#5b3df6", light: "#f7f2e8"};
+  writeFileSync(
+    join(dir, "video.json"),
+    JSON.stringify({format, language: "pt-BR", theme, scenes}),
   );
-});
+  const found = await inspect(dir);
+  assert.deepEqual(
+    found.problems.map(p => p.message),
+    [],
+    dir,
+  );
+  // The colours are the ones of the scene, and their contrast was really measured.
+  for (const x of found.scenes.flatMap(s => s.texts)) {
+    assert.match(x.colour, /^#[\da-f]{6}$/i, x.path);
+    assert.ok(x.contrast >= 3, `${x.path} ${x.contrast}`);
+  }
+  return found.scenes.map(s => s.texts.map(t => t.text).join(" "));
+}
+
+for (const format of ["vertical", "horizontal"]) {
+  test(`every graphic is drawn whole and can be read, ${format}`, async () => {
+    const families = await Promise.all(
+      Object.entries(FAMILIES).map(async ([family, kinds]) => {
+        const said = await drawn(
+          family,
+          format,
+          kinds.map((kind, i) => ({
+            type: "graphic",
+            seconds: 3,
+            background: i % 2 ? "light" : "dark",
+            graphics: [{kind, ...needed(kind), ...(kind === "countdown" && {for: 3})}],
+          })),
+        );
+        return kinds.map((kind, i) => [kind, said[i]]);
+      }),
+    );
+    const said = Object.fromEntries(families.flat());
+    assert.equal(said.subscribe, "Inscrito");
+    assert.match(said.follow, /Ana Seguindo/);
+    assert.equal(said.rating, "4,5");
+    assert.match(said.live, /Ao vivo/);
+    const [both] = await drawn("both", format, [
+      {
+        type: "graphic",
+        title: "Like it?",
+        seconds: 3,
+        graphics: [{kind: "like", value: 1284}, {kind: "subscribe"}],
+      },
+      // Digits of the same width take more room than they seem to.
+      {type: "graphic", seconds: 3, graphics: [{kind: "counter", value: 1284000}]},
+    ]);
+    assert.match(both, /Like it\? 1\.284 Inscrito/);
+  });
+}
 
 test("what a graphic lacks, or has too late, is said", () => {
   const video = graphics =>
@@ -99,7 +103,7 @@ test("what a graphic lacks, or has too late, is said", () => {
 });
 
 test("the guide has every graphic and every field", () => {
-  const guide = readFileSync(new URL("../guide/motion.md", import.meta.url), "utf8");
+  const guide = readFileSync(new URL("../guide/graphics.md", import.meta.url), "utf8");
   for (const [kind, fields] of Object.entries(GRAPHICS)) {
     const row = guide
       .split("\n")

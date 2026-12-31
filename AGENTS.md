@@ -13,7 +13,9 @@ To make a video with makevid, read [`guide.md`](guide.md) instead: it is what th
 | `src/voice.js`, `src/captions.js` | Narration files: where there is voice, the music under it, and when each word is said |
 | `src/animation.js`, `engine/backdrops.js` | Animations that an agent writes for a video, and the ready-made backdrops, drawn the same way |
 | `src/songs.js`, `src/beats.js` | Real songs: the libraries, which licenses are good, the credit; and their tempo and climax |
-| `engine/graphics.js` | The motion graphics. Their fields are in `GRAPHICS`, in `src/spec.js` |
+| `engine/graphics.js`, `engine/collection.js` | The motion graphics: the pieces they share and the first ones; the rest, and the layouts of `photos`. Their fields are in `GRAPHICS`, in `src/spec.js`, and in `guide/graphics.md` |
+| `src/gallery.js` | A sample of each graphic, by family |
+| `src/material.js` | The files that the user sends, and the question that comes before a new video |
 | `src/sounds.js` | The sound effects |
 | `src/skills.js` | The skills that `guide` gives to every agent |
 | `src/templates.js` | Starting points, one per purpose |

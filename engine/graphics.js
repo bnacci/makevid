@@ -122,6 +122,8 @@ window.GRAPHICS = (() => {
   const PAPER = "#ffffff";
   const INK = "#17171b";
 
+  window.GRAPHICS_KIT = {icon, box, face, burst, press, pointer, roll, digits, ICONS, PAPER, INK};
+
   return {
     /** A heart, or a thumb, that is pressed and counts. */
     like: {
@@ -205,6 +207,7 @@ window.GRAPHICS = (() => {
     },
     /** Like, comment, share and save, one after the other on the half beat. */
     social: {
+      own: true,
       size: () => [860, 190],
       draw(g, o, u) {
         ["heart", "comment", "share", "save"].forEach((name, i) => {
@@ -222,6 +225,7 @@ window.GRAPHICS = (() => {
     },
     /** Hearts that go up without stopping. */
     reactions: {
+      own: true,
       size: () => [340, 860],
       draw(g, o, u) {
         const every = 0.17;
@@ -245,14 +249,14 @@ window.GRAPHICS = (() => {
     counter: {
       size: o => [
         Math.max(
-          o.even(o.number(o.value, digits(o.value)), 250, 700),
+          o.even(o.amount(o.value, digits(o.value)), 250, 700),
           o.title ? o.wide(o.title, 58, 600) : 0,
         ),
         o.title ? 340 : 240,
       ],
       draw(g, o, u) {
         const y = o.title ? -45 : 0;
-        const now = o.number(roll(o, u), digits(o.value));
+        const now = o.amount(roll(o, u), digits(o.value));
         const landed = u - 1.6;
         const k = 1 + (landed > 0 ? 0.07 * Math.exp(-landed * 8) : 0);
         g.save();
@@ -316,6 +320,7 @@ window.GRAPHICS = (() => {
     },
     /** Five stars that fill up to the value. */
     rating: {
+      own: true,
       size: () => [800, 330],
       draw(g, o, u) {
         for (let i = 0; i < 5; i++) {
@@ -361,6 +366,7 @@ window.GRAPHICS = (() => {
     },
     /** A small chart: one bar for each value. */
     bars: {
+      own: true,
       size: () => [880, 640],
       draw(g, o, u) {
         const most = Math.max(...o.data.map(d => d.value), 1e-9);
@@ -403,6 +409,7 @@ window.GRAPHICS = (() => {
     },
     /** Who is speaking, or where this is: a line that opens a name. */
     name: {
+      own: true,
       size: o => [
         Math.max(o.wide(o.title, 74, 700), o.text ? o.wide(o.text, 44, 560) : 0) + 110,
         o.text ? 210 : 140,
@@ -504,6 +511,7 @@ window.GRAPHICS = (() => {
     },
     /** Arrows that go up, and what is there. */
     swipe: {
+      own: true,
       size: o => [Math.max(200, o.text ? o.wide(o.text, 56, 680) : 0), o.text ? 330 : 230],
       draw(g, o, u) {
         g.strokeStyle = o.color;

@@ -4,13 +4,14 @@ You open the user's real product, record it, write a short script (`video.json`)
 
 There is no standard video. The opening, the animations, the transitions and the soundtrack are decided for this subject and this request, with the user. If your plan would fit another product by changing the name, it is not ready.
 
-`guide` has more topics. Read `direction` before recording; `motion` and `sound` before writing the script; `review` before rendering. If you have a makevid skill that fits the request, follow it too.
+`guide` has more topics. Read `direction` before recording; `motion`, `graphics` and `sound` before writing the script; `review` before rendering. If you have a makevid skill that fits the request, follow it too.
 
 Talk to the user, and write the video, in the user's language unless they ask for another.
 
 ## The steps
 
-1. **Understand the request.** Start with `brief`: the words of the user in `request`, and one item per thing they want, with `said` when it is their words and without it when you suppose. It answers with what is worth asking. What it is for, for whom, where it goes and how it should feel. Much of it is in what the user said and in the product. "Make a video of my site" is enough to start: open it, look, and bring ideas instead of a questionnaire. Ask first only what stops you, such as the address or a login.
+1. **Ask for their material, and understand the request.** The first question of every conversation, and of every new video, is if they have pictures, videos, music, a logo or anything else for it. Nothing starts before the answer, which `brief` keeps in `material`. Skip the question only if they already sent files or said it here. What they send goes in with `add_file` (next section): look at it before having ideas.
+   Then `brief` again: the words of the user in `request`, and one item per thing they want, with `said` when it is their words and without it when you suppose. It answers with what is worth asking. What it is for, for whom, where it goes and how it should feel. Much of it is in what the user said and in the product. "Make a video of my site" is enough to start: open it, look, and bring ideas instead of a questionnaire. Ask first only what stops you, such as the address or a login.
 2. **`open`** the product, if there is one to film. If it was filmed before, it comes with what is known of it. If a program is missing, makevid asks the user before installing it. When the answer you get contains that question, pass it on in their language, wait, and only after a yes call `setup` with `user_agreed: true`. Never install these programs in another way.
 3. **Explore** with `look`, `act` and, for sites, `brand`. If the user gave colours, fonts or a logo, `set_style` first: theirs win over the site's. Read the headings, visit the main pages, try the main feature. Find out what it does, for whom, and what changes on screen when it works. Keep it with `product`, for the next video.
 4. **Agree on a direction.** Propose two or three that are really different, in a few lines each, say which one you would follow and why, and wait. `direction` says how. The user can mix them, or say "you choose". Skip it only if they already gave the direction, or asked you to decide everything. In the same message, ask how it should end: with something in the last seconds (an address, a handle, a phone, a date, a price), or with nothing of the kind.
@@ -25,6 +26,18 @@ When the user asks for a change ("shorter", "our blue and Poppins",  "start with
 
 When they change the same kind of thing as in another video (the music, the backdrop, the pace), that is taste: ask in one line if they want it in every video, and keep it with `preferences` after a yes. The identity of a brand with several videos goes in `brand_profile`: colours, fonts, logo, how it speaks and what it never says.
 
+## What the user sends
+
+`add_file` takes paths, a whole folder or addresses, several at once. Without `from`, it takes what they left in the project's `inbox` folder. It shows everything on one image and says what each file is and how it can be used.
+
+- **A picture pasted in the chat** can be seen by you, but may not be a file that you can use. If you have no path to it, say so and ask for one, or for the file in `inbox`.
+- **Photos** fill the frame in `image` and `photos`, or go in an `animation`. A photo of the product's screen is the `image` of a `screen`. Small ones go in a graphic, never stretched. Leave out the blurred and the repeated, and say which.
+- **Videos** are `video` scenes. Choose the best seconds with `from` and `seconds`: `preview` with `scene` shows them. A recording of a screen is the `clip` of a `screen`. If somebody speaks in it, `volume: 1`, and do not cover their words with a title that says something else.
+- **Music** is `music.file`, with `sync: true` for the cuts to fall on its beats, and `bpm` as `add_file` measured it. It takes the place of the samples of step 8.
+- **A logo, colours or a font** go through `set_style`.
+- **Use what they sent.** If something does not fit, say which and why; do not leave it out in silence. Their real photo is better than an animation of the same thing.
+- **Rights.** A song by somebody else, photos from the internet, people who may not know: ask once if they may publish it. Look for what is private in the pictures too: plates, documents, children, addresses.
+
 ## Opening each kind of product
 
 | Product | `open` | Notes |
@@ -37,7 +50,7 @@ When they change the same kind of thing as in another video (the music, the back
 | iOS app | `ios`, `app: "com.example.App"` | Simulator on a Mac. Tapping needs `idb`; without it the user taps and you call `act` with `manual` |
 | Any other desktop program | `desktop`, `app: "Window title"` | Clicks by x and y. It uses the real mouse: tell the user not to touch it meanwhile |
 | Anything else, or a physical iPhone | `add_file` | The user records the screen; the video becomes a `clip` scene |
-| Only pictures | `add_file` | `image` in a screen scene, or an image scene |
+| Only pictures and videos, or no screen at all | `add_file` | `image`, `photos` and `video` scenes; `image` in a screen scene for a screenshot |
 
 If the project's source is at hand, starting it on `localhost` with sample data often gives better screens than the public site.
 
@@ -66,8 +79,10 @@ Start from the direction, and take from here the parts that serve it. None is ma
 | --- | --- | --- |
 | `animation` | What a camera cannot show: a process, a feeling, a number, a metaphor. You draw it: topic `motion` | 2.5 to 6 |
 | `screen` | One idea on the real product: a title of one or two words and one line of support | 2.5 to 4 |
-| `graphic` | Motion graphics alone: a counter, a chart, a like, a subscribe button. They also go over any scene, in `graphics`: topic `motion` | 2.5 to 4 |
+| `video` | A video of the user over the whole frame: the place, the people, the product in use. `volume: 1` when its own sound matters; the music goes down under it | 2 to 6 |
+| `photos` | Two to nine photos: `cut`, one per beat over the whole frame; `grid`, a mosaic; `stack`, prints on a table | 3 to 6 |
 | `image` | A photo of the place, the product, the people | 2 to 4 |
+| `graphic` | Motion graphics alone: a counter, a chart, a like, a subscribe button. They also go over any scene, in `graphics`: topic `graphics` | 2.5 to 4 |
 | `hook` | Two to four short lines: a question, a problem, a surprise. `highlight` one of them | 2 to 3.5 |
 | `text` | One statement. Something that cannot be shown | 2 to 3 |
 | `logo` | The name, and one line that says what it is. `badge` for a version | 2.5 to 3 |

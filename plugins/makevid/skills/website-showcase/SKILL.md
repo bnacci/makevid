@@ -11,7 +11,7 @@ metadata:
 
 A site presented with its own identity.
 
-Tools: `guide`, `open`, `look`, `act`, `record`, `brand`, `set_style`, `save_video`, `edit_video`, `preview`, `render`, `render_status`
+Tools: `guide`, `brief`, `add_file`, `open`, `look`, `act`, `record`, `brand`, `set_style`, `save_video`, `edit_video`, `preview`, `render`, `render_status`
 
 ## When to use
 
@@ -19,7 +19,7 @@ The thing to film opens in a browser: a public site, a shop, a portfolio or a we
 
 ## Steps
 
-1. Call `guide`, and `guide` with topic `direction`.
+1. Ask first if the user has pictures, videos, music, a logo or anything else for the video, unless they already said it: `add_file` brings what they send, and `brief` keeps the answer in `material`. Then call `guide`, and `guide` with topic `direction`.
 2. `open` with `target: "web"`. Close cookie banners and chat bubbles.
 3. `brand`: name, description, colours, fonts and logo. What the user gave wins, with `set_style`.
 4. Visit the main pages. In a page that is only read, record a `scroll` to one or two sections; where something reacts (filter, cart, search), record that instead.

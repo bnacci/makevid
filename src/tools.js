@@ -76,8 +76,12 @@ export async function probe(file) {
   }
   const video = text.match(/Stream #.*Video:.*?(\d{2,5})x(\d{2,5})/);
   const time = text.match(/Duration: (\d+):(\d+):([\d.]+)/);
+  // A phone films lying down and writes how to turn it; ffmpeg turns it when it reads the frames.
+  const turned =
+    Math.abs(Number(text.match(/rotation of (-?[\d.]+) degrees/)?.[1] ?? 0)) % 180 === 90;
+  const [w, h] = turned ? [2, 1] : [1, 2];
   return {
-    ...(video && {width: Number(video[1]), height: Number(video[2])}),
+    ...(video && {width: Number(video[w]), height: Number(video[h])}),
     ...(time && {seconds: Number(time[1]) * 3600 + Number(time[2]) * 60 + Number(time[3])}),
     audio: /Stream #.*Audio:/.test(text),
   };

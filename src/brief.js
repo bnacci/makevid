@@ -58,6 +58,7 @@ export const Item = z.strictObject({
 /** The whole file. */
 export const Brief = z.strictObject({
   request: z.string().max(3000).optional(),
+  material: z.string().min(1).max(500).optional(),
   brand: Name.optional(),
   items: z.array(Item).max(40).default([]),
 });
@@ -67,7 +68,7 @@ const path = dir => join(dir, "brief.json");
 /**
  * The brief of a project, or an empty one.
  * @param {string} dir
- * @returns {{request?: string, brand?: string, items: any[]}}
+ * @returns {{request?: string, material?: string, brand?: string, items: any[]}}
  */
 export function brief(dir) {
   if (!existsSync(path(dir))) return {items: []};
@@ -112,10 +113,10 @@ export function write(dir, data) {
 /**
  * Changes the brief: new items, others in the place of some, and which scene shows each one.
  * @param {string} dir
- * @param {{request?: string, items?: any[], remove?: number[], shown?: {item: number, scene: number | string}[]}} change `remove` and
+ * @param {{request?: string, material?: string, items?: any[], remove?: number[], shown?: {item: number, scene: number | string}[]}} change `remove` and
  *   `item` are numbers of the list, from 1
  */
-export function update(dir, {request, items = [], remove = [], shown = []}) {
+export function update(dir, {request, material, items = [], remove = [], shown = []}) {
   const now = brief(dir);
   const script = existsSync(join(dir, "video.json"))
     ? JSON.parse(readFileSync(join(dir, "video.json"), "utf8"))
@@ -139,7 +140,7 @@ export function update(dir, {request, items = [], remove = [], shown = []}) {
     if (i < 0) kept.push(x);
     else kept[i] = {...kept[i], ...x};
   }
-  return write(dir, {...now, ...(request && {request}), items: kept});
+  return write(dir, {...now, ...(request && {request}), ...(material && {material}), items: kept});
 }
 
 /**
@@ -300,10 +301,12 @@ export function told({brief: asked, results, built}) {
  */
 export async function pending(dir) {
   if (!existsSync(path(dir))) return "";
-  const {results} = await verify(dir);
+  const {brief: asked, results} = await verify(dir);
   const not = results.filter(r => r.state === "not");
   const look = results.filter(r => r.state === "look");
   return [
+    !asked.material &&
+      "Nobody asked if the user has pictures, videos, music or a logo for it: `material` in the brief.",
     not.length && `Not as the user asked: ${not.map(r => `${r.text} (${r.why})`).join("; ")}.`,
     look.length && `Nobody checked: ${look.map(r => r.text).join("; ")}. Use brief with \`shown\`.`,
   ]

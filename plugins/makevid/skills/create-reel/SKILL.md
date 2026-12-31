@@ -11,7 +11,7 @@ metadata:
 
 A vertical video that has to earn the next second from the first one.
 
-Tools: `guide`, `brief`, `reference`, `storyboard`, `product`, `open`, `look`, `act`, `record`, `brand`, `set_style`, `template`, `animation`, `listen`, `song`, `save_video`, `edit_video`, `preview`, `inspect`, `render`, `render_status`
+Tools: `guide`, `brief`, `add_file`, `reference`, `storyboard`, `product`, `open`, `look`, `act`, `record`, `brand`, `set_style`, `template`, `animation`, `listen`, `song`, `save_video`, `edit_video`, `preview`, `inspect`, `render`, `render_status`
 
 ## When to use
 
@@ -19,7 +19,7 @@ The video is for Reels, TikTok, Shorts or Stories, or the user asks for somethin
 
 ## Steps
 
-1. Follow create-video: `guide`, and its topics `direction`, `motion` and `sound`.
+1. Ask first if the user has pictures, videos, music, a logo or anything else for the video, unless they already said it: `add_file` brings what they send, and `brief` keeps the answer in `material`. Follow create-video: `guide`, and its topics `direction`, `motion` and `sound`.
 2. Look for the most visual change in the product, and build the video around it.
 3. Record at the default window, or `device: "phone"` when people use the product on a phone.
 4. Propose two or three openings that are really different, with how each one moves, sounds and ends, and wait for the choice. Ask if they want an address or a handle at the end. The first 2 s decide: the result already on screen, an animation of the subject, a photo, a number, a question.

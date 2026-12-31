@@ -2,10 +2,11 @@
 
 For agents that run commands and do not have makevid's MCP tools. With the MCP server (`makevid install` connects it), you can also open the product, click and record it; from the terminal you use pictures and clips that you or the user already have.
 
-`makevid guide video` explains the script and what makes it good; its tool names are the MCP ones. `makevid guide direction` helps to choose what to show and to agree on it with the user, `makevid guide motion` to make the animations, `makevid guide sound` with music, effects and voice, and `makevid guide review` to check it.
+`makevid guide video` explains the script and what makes it good; its tool names are the MCP ones. `makevid guide direction` helps to choose what to show and to agree on it with the user, `makevid guide motion` to make the animations, `makevid guide graphics` for the ready-made motion graphics (`makevid gallery acme social` draws them), `makevid guide sound` with music, effects and voice, and `makevid guide review` to check it.
 
 ## The steps
 
+0. **Their material.** Before anything else, in every conversation and for every new video, ask the user if they have pictures, videos, music, a logo or anything else for it, and write what they answer in `material`, in `brief.json`. `makevid add acme ~/Pictures/shop song.mp3` brings files or whole folders, and `makevid add acme` what they left in `~/makevid/acme/inbox/`. It prints what each one is and how to use it, and the path of an image with all of them: look at it.
 1. **Folder.** `~/makevid/acme/`, with a `video.json` and an `assets/` folder. Commands take `acme`, or the path of a folder that has a `video.json`.
 2. **Identity.** `makevid brand acme acme.example` prints JSON: `theme` is ready to copy, and the logo candidates are saved in `assets/`. Look at `logosImage` before choosing one. It suggests only what is clear on the page; `fonts` has the names it uses.
    For a brand that has other videos, `makevid brand-profile acme --use acme` brings its identity, and `--save` keeps it.
@@ -51,6 +52,7 @@ Voice and captions are only for a user who asks for them; you may suggest them o
 
 ```json
 {
+  "material": "I have three photos of the bread and our logo",
   "request": "A 15 second reel for my bakery, that says we open at eight",
   "items": [
     { "topic": "length", "text": "15 s", "said": "15 second", "seconds": [13, 17] },
@@ -61,6 +63,7 @@ Voice and captions are only for a user who asks for them; you may suggest them o
 }
 ```
 
+- `material` is what the user answered about their files, also when it is "no".
 - `said` has the user's own words. Without it, the item is your guess, and is shown as such.
 - `topic`: `message`, `audience`, `place`, `goal`, `ending`, `length`, `tone`, `must`, `avoid`, `sound` or `other`.
 - `seconds`, `format` and `words` are checked by makevid. For the rest, look at the preview.

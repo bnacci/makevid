@@ -231,23 +231,122 @@ const sounds = z
 
 /** The motion graphics, drawn by engine/graphics.js, with what each one cannot do without. */
 export const GRAPHICS = {
+  // Social
   like: [],
+  heart: [],
   subscribe: [],
   follow: ["title"],
+  profile: ["title"],
+  people: ["value"],
   social: [],
+  send: [],
+  bell: [],
   reactions: [],
-  counter: ["value"],
   comment: ["title", "text"],
+  poll: ["title", "data"],
+  ask: ["title"],
+  live: [],
+  // Messages
+  messages: ["items"],
+  speech: ["text"],
   notification: ["title"],
+  search: ["text"],
+  // Calls to action
+  button: ["text"],
+  link: ["text"],
+  swipe: [],
+  install: ["title"],
+  price: ["value"],
+  coupon: ["text"],
+  cart: [],
+  sticker: ["text"],
+  // Numbers
+  counter: ["value"],
   rating: ["value"],
   progress: ["value"],
+  gauge: ["value"],
+  trend: ["value"],
+  crowd: ["value"],
   bars: ["data"],
-  countdown: [],
+  line: ["data"],
+  pie: ["data"],
+  ranking: ["data"],
+  versus: ["data"],
+  // Information
   name: ["title"],
   callout: ["text", "to"],
-  sticker: ["text"],
-  swipe: [],
+  timeline: ["items"],
+  steps: ["items"],
+  checklist: ["items"],
+  pin: ["title"],
+  date: ["title"],
+  timer: ["value"],
+  countdown: [],
+  toggle: ["text"],
+  loading: [],
+  award: ["title"],
+  icon: [],
+  logos: ["images"],
+  player: ["title"],
+  code: ["items"],
+  // Over the whole frame
+  arrow: ["to"],
+  ring: ["to"],
+  spotlight: ["to"],
+  rec: [],
+  ticker: ["text"],
+  timebar: [],
+  confetti: [],
+  fireworks: [],
+  sparkle: [],
+  snow: [],
+  money: [],
 };
+
+/** The families of the graphics, for people to choose from: `makevid gallery`. */
+export const FAMILIES = Object.fromEntries(
+  [
+    ["social", "like", "live"],
+    ["messages", "messages", "search"],
+    ["actions", "button", "sticker"],
+    ["numbers", "counter", "versus"],
+    ["information", "name", "code"],
+    ["frame", "arrow", "money"],
+  ].map(([family, from, to]) => {
+    const all = Object.keys(GRAPHICS);
+    return [family, all.slice(all.indexOf(from), all.indexOf(to) + 1)];
+  }),
+);
+
+/** The icons that a graphic can have. Drawn in engine/. */
+const ICONS = [
+  "heart",
+  "thumb",
+  "star",
+  "comment",
+  "share",
+  "save",
+  "bell",
+  "eye",
+  "play",
+  "cart",
+  "check",
+  "pin",
+  "clock",
+  "lock",
+  "bolt",
+  "gift",
+  "phone",
+  "mail",
+  "calendar",
+  "download",
+  "globe",
+  "fire",
+  "trophy",
+  "music",
+  "plane",
+  "shield",
+];
 const graphics = z
   .array(
     z.strictObject({
@@ -256,7 +355,7 @@ const graphics = z
       for: z.number().min(0.5).optional().describe("Seconds. Default: until the scene ends"),
       title: z.string().min(1).max(40).optional(),
       text: z.string().min(1).max(120).optional(),
-      done: z.string().max(30).optional().describe("subscribe, follow: the button once pressed"),
+      done: z.string().max(30).optional().describe("What a button says once pressed"),
       value: z.number().optional().describe("A true number, or one that the user gave"),
       from: z.number().optional().describe("Where a number starts"),
       data: z
@@ -264,8 +363,18 @@ const graphics = z
         .min(2)
         .max(6)
         .optional()
-        .describe("bars"),
-      icon: z.enum(["heart", "thumb", "star", "comment", "share", "save", "bell"]).optional(),
+        .describe("bars, line, pie, ranking, versus, poll, profile"),
+      icon: z.enum(ICONS).optional(),
+      items: z
+        .array(z.string().min(1).max(70))
+        .min(1)
+        .max(6)
+        .optional()
+        .describe("messages (> before ours), checklist, steps, code, timeline (2024: Opened)"),
+      images: z.array(file).min(1).max(9).optional().describe("logos, people"),
+      total: z.number().int().min(2).max(10).optional().describe("crowd: out of how many"),
+      prefix: z.string().max(6).optional().describe("Before a number: R$ "),
+      suffix: z.string().max(8).optional().describe("After it: % or k"),
       image: file.optional().describe("follow, comment, notification: the picture"),
       color: color.describe("Default: the accent"),
       position: z
@@ -275,13 +384,17 @@ const graphics = z
       to: z
         .tuple([z.number().min(0).max(1), z.number().min(0).max(1)])
         .optional()
-        .describe("callout: the point, as a part of the width and of the height"),
+        .describe(
+          "callout, arrow, ring, spotlight: the point, from 0 to 1 of the width and height",
+        ),
     }),
   )
   .min(1)
   .max(5)
   .optional()
-  .describe("Motion graphics over the scene: guide, topic motion");
+  .describe(
+    "Motion graphics over the scene, up to five. All of them are in the guide, topic graphics",
+  );
 
 /** The name of a scene, for edits: scenes[pricing].title. */
 const id = z
@@ -521,6 +634,60 @@ const scene = z.discriminatedUnion("type", [
       images: z.array(file).max(12).optional().describe("Pictures it reads as s.images"),
     })
     .describe("An animation that you wrote for this video. See the guide, topic motion"),
+  z
+    .strictObject({
+      type: z.literal("video"),
+      id,
+      moment,
+      graphics,
+      seconds,
+      voice,
+      position,
+      leave,
+      sounds,
+      motion,
+      emphasis,
+      color,
+      clip: file.describe("A video of the user"),
+      from: z.number().min(0).optional().describe("Second of the clip to start at"),
+      speed: z.number().min(0.25).max(8).optional(),
+      volume: z
+        .number()
+        .min(0)
+        .max(1)
+        .optional()
+        .describe("Of its own sound; the music goes down under it. Default 0: silent"),
+      title: z.string().max(40).optional(),
+      text: z.string().max(90).optional(),
+    })
+    .describe("A video of the user over the whole frame"),
+  z
+    .strictObject({
+      type: z.literal("photos"),
+      id,
+      moment,
+      graphics,
+      seconds,
+      voice,
+      backdrop,
+      position,
+      leave,
+      sounds,
+      motion,
+      emphasis,
+      background,
+      color,
+      images: z.array(file).min(2).max(9),
+      layout: z
+        .enum(["cut", "grid", "stack"])
+        .default("cut")
+        .describe(
+          "cut: one at a time over the whole frame, on the beat. grid: a mosaic. stack: printed photos on a table",
+        ),
+      title: z.string().max(40).optional(),
+      text: z.string().max(90).optional(),
+    })
+    .describe("Several pictures of the user"),
   z
     .strictObject({
       type: z.literal("graphic"),
@@ -923,8 +1090,8 @@ export const VideoInput = Video.extend({
             const has = /** @type {any} */ (o.shape);
             const short = {
               graphics: z
-                .array(z.looseObject({kind: z.enum(Object.keys(GRAPHICS))}))
-                .describe("Motion graphics. Fields of each kind: guide, topic motion"),
+                .array(z.looseObject({kind: z.string()}))
+                .describe("Motion graphics. Fields of each kind: guide, topic graphics"),
               sounds: z
                 .array(z.looseObject({at: z.number()}))
                 .describe("{at, sound or file, volume}: guide, topic sound"),

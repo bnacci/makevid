@@ -50,6 +50,11 @@ test("introduces itself and its tools", async () => {
 });
 
 test("opens a site, reads its brand and records it", async () => {
+  // Not before the user was asked for their files.
+  const early = await mcp.call("open", {project: "shop", target: "web", url});
+  assert.ok(early.error);
+  assert.match(early.text, /pictures, videos, music[\s\S]*inbox/);
+  await mcp.ok("brief", {project: "shop", material: "No, only the site"});
   const seen = await mcp.ok("open", {project: "shop", target: "web", url});
   assert.match(seen.text, /Tiny Shop[\s\S]*button "Add to cart" \[ref=/);
   assert.doesNotMatch(seen.text, /About us/);
@@ -175,7 +180,7 @@ test("writes, edits, previews and renders", async () => {
         name: "own.mp4",
       })
     ).text,
-    /"width": 1920/,
+    /"width":1920/,
   );
   await mcp.ok("edit_video", {
     project: "shop",

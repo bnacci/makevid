@@ -11,7 +11,7 @@ metadata:
 
 One real task, from the problem to the result.
 
-Tools: `guide`, `open`, `look`, `act`, `record`, `brand`, `set_style`, `save_video`, `edit_video`, `preview`, `render`, `render_status`
+Tools: `guide`, `brief`, `add_file`, `open`, `look`, `act`, `record`, `brand`, `set_style`, `save_video`, `edit_video`, `preview`, `render`, `render_status`
 
 ## When to use
 
@@ -19,7 +19,7 @@ The user wants to show how the product works to somebody who may buy or adopt it
 
 ## Steps
 
-1. Call `guide`, and `guide` with topic `direction`.
+1. Ask first if the user has pictures, videos, music, a logo or anything else for the video, unless they already said it: `add_file` brings what they send, and `brief` keeps the answer in `material`. Then call `guide`, and `guide` with topic `direction`.
 2. Choose one task with a result that can be seen. Do it once with `act`, without recording, to learn the way and the waits.
 3. Prepare believable sample data. On `localhost`, use the project's own seed or fixtures if it has them.
 4. Record the task in 3 to 6 parts, each one a change on screen. Leave out logins, menus and forms that prove nothing.

@@ -11,7 +11,7 @@ metadata:
 
 One feature, one proof, out.
 
-Tools: `guide`, `open`, `look`, `act`, `record`, `brand`, `set_style`, `save_video`, `edit_video`, `preview`, `render`, `render_status`
+Tools: `guide`, `brief`, `add_file`, `open`, `look`, `act`, `record`, `brand`, `set_style`, `save_video`, `edit_video`, `preview`, `render`, `render_status`
 
 ## When to use
 
@@ -19,7 +19,7 @@ There is exactly one thing to show. For several, use release-video or product-de
 
 ## Steps
 
-1. Call `guide`, and `guide` with topic `direction`.
+1. Ask first if the user has pictures, videos, music, a logo or anything else for the video, unless they already said it: `add_file` brings what they send, and `brief` keeps the answer in `material`. Then call `guide`, and `guide` with topic `direction`.
 2. Try the feature and find its before and after: the slow way and the new one, the mess and the result.
 3. Record it once, whole, in 2 to 4 actions; a second recording only for another angle that adds something.
 4. Script: `hook` or `text` with the need, one or two `screen` scenes, `end`. The logo can go only in the end.

@@ -26,7 +26,8 @@ makevid is an [MCP](https://modelcontextprotocol.io) server. Through it, the age
 - **No editing.** Camera, pointer, timing and sound effects are worked out from what was recorded.
 - **Any shape.** Vertical for Reels, Stories, TikTok and Shorts; square; or horizontal.
 - **Music with nothing to license.** It is synthesized for each video, which gets a tune of its own, with its climax on the scene that matters. Or a real song: the agent finds ones that are free to use, with their credit, and cuts the video on their beats. Or a file of yours.
-- **Motion graphics.** Like, subscribe, counters, ratings, charts, notifications and more, over a scene or alone.
+- **Your photos, videos and music.** The agent asks for them first, and builds the video around them.
+- **64 motion graphics.** Likes, follow, subscribe, conversations, prices, counters, charts, confetti and more, over a scene or alone.
 - **On your computer.** makevid has no account, no server and no key. What your agent sees (screens and page text) goes to the AI service that agent uses.
 
 ## Contents
@@ -284,6 +285,8 @@ You do not need to touch this file: the agent writes it. But it is plain JSON, a
 | `hook` | Short lines that come in one by one | `lines`, `highlight`, `effect` (`typed` is a cursor writing) |
 | `logo` | The logo and the name | `name`, `badge`, `text` |
 | `screen` | A recording, picture or clip in a frame | `title`, `text`, one of `recording`, `image`, `clip` or, before filming, `sketch`; `device`, `result`, `focus`, `zoom`, `from`, `speed`, `camera`, `shots`, `clicks` |
+| `video` | A clip of yours over the whole frame | `clip`, `from`, `speed`, `volume` (of its own sound), `title`, `text` |
+| `photos` | Two to nine pictures of yours | `images`, `layout` (`cut`, `grid`, `stack`), `title`, `text` |
 | `graphic` | Motion graphics alone | `graphics`, `title`, `text` |
 | `image` | A full-screen picture | `image`, `title`, `text` |
 | `text` | A statement | `title`, `text` |
@@ -313,6 +316,8 @@ Every scene takes `seconds`, `voice` (`{"file": "assets/voice.wav", "text": "Wha
 | `makevid animation <project> <name>` | Moments of `animations/<name>.js`, on one image |
 | `makevid listen <project> [what…]` | Samples to hear: styles, as `lofi` or `drive:0.8`, and effects, as `pop`. Without them, three different ones |
 | `makevid brief <project>` | What was asked for, and whether the video has it |
+| `makevid add <project> [files…]` | Brings your pictures, videos and music, or what is in the `inbox/` of the project |
+| `makevid gallery <project> [family]` | The motion graphics, to choose by looking |
 | `makevid storyboard <project>` | One frame of each scene, before filming |
 | `makevid reference <project> <file>` | Measures a video that you like: pace, colours, music |
 | `makevid at <project> <second>` | What there is at a second, and how to change it |
@@ -343,7 +348,7 @@ makevid render makevid/examples/locdev
 
 ## Tools
 
-What the agent gets: `guide` (how to make a good video), `brief` (what you asked for, and whether the video has it), `storyboard`, `reference` (a video you like, measured), `at_second` (a comment about a second), `product` and `brand_profile` (what is known for the next video), `setup`, `open`, `look`, `act`, `record`, `close`, `brand` (name, colours, fonts and logo of a site), `set_style`, `add_file`, `template`, `animation` (keeps one that the agent wrote, and shows it), `listen` (samples of music and effects), `song` (real ones, free to use), `save_video`, `edit_video`, `get_video`, `history` (back and forward), `preview`, `inspect` (measures what is hard to read), `fix`, `compare_versions` (several ideas on one image), `render`, `render_status`, `preferences` and `render_cancel`. There is also a `make-video` prompt, for clients that list prompts.
+What the agent gets: `guide` (how to make a good video), `brief` (what you asked for, and whether the video has it), `storyboard`, `reference` (a video you like, measured), `at_second` (a comment about a second), `product` and `brand_profile` (what is known for the next video), `setup`, `open`, `look`, `act`, `record`, `close`, `brand` (name, colours, fonts and logo of a site), `set_style`, `add_file` (your pictures, videos, music and logo), `gallery` (the motion graphics, drawn), `template`, `animation` (keeps one that the agent wrote, and shows it), `listen` (samples of music and effects), `song` (real ones, free to use), `save_video`, `edit_video`, `get_video`, `history` (back and forward), `preview`, `inspect` (measures what is hard to read), `fix`, `compare_versions` (several ideas on one image), `render`, `render_status`, `preferences` and `render_cancel`. There is also a `make-video` prompt, for clients that list prompts.
 
 ## Settings
 

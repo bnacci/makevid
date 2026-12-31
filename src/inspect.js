@@ -206,7 +206,9 @@ export const inspect = (dir, {signal} = {}) =>
         for (const s of timeline.scenes.filter(s => t >= s.a && t < s.b)) {
           // Titles and lines under them. The other texts are already in the timeline's warnings.
           if (
-            !["screen", "text", "image", "animation", "logo", "end"].includes(s.type) ||
+            !["screen", "text", "image", "video", "photos", "animation", "logo", "end"].includes(
+              s.type,
+            ) ||
             s.voice
           ) {
             continue;
@@ -296,8 +298,7 @@ function style(timeline, video, say) {
     const before = scenes[i];
     if (
       tone(before) === start(s) &&
-      !["image"].includes(s.type) &&
-      before.type !== "image" &&
+      ![s.type, before.type].some(t => ["image", "video", "photos"].includes(t)) &&
       !["melt", "cut"].includes(before.leave)
     ) {
       say(

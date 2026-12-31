@@ -11,7 +11,7 @@ metadata:
 
 What changed, shown working.
 
-Tools: `guide`, `open`, `look`, `act`, `record`, `brand`, `set_style`, `save_video`, `edit_video`, `preview`, `render`, `render_status`
+Tools: `guide`, `brief`, `add_file`, `open`, `look`, `act`, `record`, `brand`, `set_style`, `save_video`, `edit_video`, `preview`, `render`, `render_status`
 
 ## When to use
 
@@ -19,7 +19,7 @@ A new version is out or about to be, and the user wants to announce it.
 
 ## Steps
 
-1. Call `guide`, and `guide` with topic `direction`.
+1. Ask first if the user has pictures, videos, music, a logo or anything else for the video, unless they already said it: `add_file` brings what they send, and `brief` keeps the answer in `material`. Then call `guide`, and `guide` with topic `direction`.
 2. Find what is new: what the user said; then, in the project they are working on, the changelog, the release notes and the commits since the last tag. Read other places only if they ask.
 3. Keep 2 to 4 changes that a user notices and that can be seen. Leave out refactors, dependencies and internal fixes. If the choice is not obvious, say which ones you chose and go on.
 4. Run the new version: a public site may still have the old one. Record each change working.

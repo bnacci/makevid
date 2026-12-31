@@ -77,7 +77,7 @@ export async function plan(dir, video = load(dir)) {
       s.before?.image,
       s.after?.image,
       ...(s.images ?? []),
-      ...(s.graphics ?? []).map(g => g.image),
+      ...(s.graphics ?? []).flatMap(g => [g.image, ...(g.images ?? [])]),
     ].filter(Boolean)) {
       if (!existsSync(join(dir, file))) {
         throw new Error(`scenes[${i}] (${s.type}): ${file} does not exist in the project`);
@@ -377,8 +377,9 @@ export async function inWorkFolder(job) {
  * @param {string} [file]
  * @param {any} [video] Instead of the one in video.json
  * @param {AbortSignal} [signal]
+ * @param {(i: number) => string} [badge] What to write on each one
  */
-export const sheet = (dir, wanted, file = join(dir, "out", "preview.jpg"), video, signal) =>
+export const sheet = (dir, wanted, file = join(dir, "out", "preview.jpg"), video, signal, badge) =>
   inWorkFolder(async work => {
     const {timeline} = await plan(dir, video);
     const asked = typeof wanted === "function" ? wanted(timeline) : wanted;
@@ -386,7 +387,7 @@ export const sheet = (dir, wanted, file = join(dir, "out", "preview.jpg"), video
       .filter(t => t >= 0 && t <= timeline.seconds)
       .slice(0, 24);
     if (!times.length) throw new Error(`The video goes from 0 to ${timeline.seconds} s`);
-    await draw(dir, timeline, times, work, {quality: 90, signal});
+    await draw(dir, timeline, times, work, {quality: 90, signal, badge});
     const wide = timeline.format === "horizontal";
     const most = wide ? 3 : timeline.format === "square" ? 4 : 6;
     const columns = Math.min(most, times.length);
@@ -523,12 +524,46 @@ export async function soundtrack(dir, timeline, music) {
       ),
     );
   } else bed = synthesize(timeline, {...music, samples});
+  bed = await withClips(dir, timeline, bed);
   return said.length
     ? narrate(
         bed,
         said.map((s, i) => ({...s.voice, sound: sounds[i]})),
       )
     : bed;
+}
+
+/**
+ * The sound of the videos of the user, over the music, which goes down while they sound.
+ * @param {string} dir
+ * @param {any} timeline
+ * @param {Float32Array<ArrayBuffer>[]} bed
+ */
+async function withClips(dir, timeline, bed) {
+  const loud = timeline.scenes.filter(s => s.type === "video" && s.volume > 0);
+  if (!loud.length) return bed;
+  const out = bed.map(ch => Float32Array.from(ch));
+  for (const s of loud) {
+    const speed = s.speed ?? 1;
+    let sound;
+    try {
+      sound = await decode(join(dir, s.clip), {seconds: s.length * speed, from: s.from ?? 0});
+    } catch {
+      continue; // it has no sound
+    }
+    const start = Math.round(s.a * RATE);
+    const n = Math.min(Math.round(s.length * RATE), out[0].length - start);
+    const edge = 0.18 * RATE;
+    for (const c of [0, 1]) {
+      for (let i = 0; i < n; i++) {
+        const k = Math.min(1, i / edge, (n - i) / edge);
+        // At another speed the pitch moves with it, as on a tape.
+        const own = (sound[c][Math.floor(i * speed)] ?? 0) * s.volume * k;
+        out[c][start + i] = gentle(out[c][start + i] * (1 - 0.7 * s.volume * k) + own);
+      }
+    }
+  }
+  return out;
 }
 
 /**
@@ -659,7 +694,7 @@ async function audio(samples, wav, file) {
 const BT709 = ["-colorspace", "bt709", "-color_primaries", "bt709", "-color_trc", "bt709"];
 
 /** What a scene has that is not seen: changing it does not draw it again. */
-const UNSEEN = ["id", "moment", "sounds", "subtitles"];
+const UNSEEN = ["id", "moment", "sounds", "subtitles", "volume"];
 
 /**
  * The scenes of a timeline as pieces of video: which frames each one has, and a key that changes
@@ -684,6 +719,7 @@ function pieces(dir, timeline, how) {
     hash(readFileSync(page(dir))),
     hash(readFileSync(join(ENGINE, "backdrops.js"))),
     hash(readFileSync(join(ENGINE, "graphics.js"))),
+    hash(readFileSync(join(ENGINE, "collection.js"))),
     theme,
     [theme.logo, theme.pointer, theme.font, theme.mono]
       .flat()
@@ -707,7 +743,7 @@ function pieces(dir, timeline, how) {
       s.before?.image,
       s.after?.image,
       ...(s.images ?? []),
-      ...(s.graphics ?? []).map(g => g.image),
+      ...(s.graphics ?? []).flatMap(g => [g.image, ...(g.images ?? [])]),
       ...(s.source?.images ?? []),
     ].filter(Boolean);
     return [seen, used.map(content), [s.backdrop, s.file].map(f => timeline.animations[f] ?? null)];

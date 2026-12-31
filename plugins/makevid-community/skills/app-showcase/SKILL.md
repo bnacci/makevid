@@ -10,7 +10,7 @@ The app as an object worth looking at.
 
 ## Steps
 
-1. From screenshots, the store page or a description, choose four to six screens that change visibly when used. Splash, empty lists and settings rarely do.
+1. Before anything else, ask if the user has pictures, videos, music, a logo or other files for the video, unless they already said it. Plan around what they have. From screenshots, the store page or a description, choose four to six screens that change visibly when used. Splash, empty lists and settings rarely do.
 2. Decide the mood in three words, and let it choose light or dark background, pace and music.
 3. Alternate the shots: the whole device, close on what the finger does, the result filling the picture. Let one shot in three stay still.
 4. Script of 20 to 40 s: an opening made for this app, the name, the screens from the strongest to the one that surprises, the closing with where to get it.

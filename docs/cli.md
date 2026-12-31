@@ -53,6 +53,8 @@ makevid agents --json
 | `makevid animation <project> <name> [backdrop]` | Moments of `animations/<name>.js`, on one image; with `backdrop`, behind a title |
 | `makevid listen <project> [what…]` | Samples to hear, in `out/`: styles, as `lofi` or `drive:0.8` (energy) or `drive:0.8:5` (seed), and effects, as `pop`. Without them, three different ones for that video |
 | `makevid brief <project> [--json]` | Compares the video with what was asked, in `brief.json`. Ends with 1 if something is not as asked |
+| `makevid add <project> [files…]` | Brings pictures, videos, music, a logo or a whole folder into the project, and says what each one is and how to use it. Without files, what is in its `inbox/` |
+| `makevid gallery <project> [family]` | The motion graphics as they look: `social`, `messages`, `actions`, `numbers`, `information` or `frame` |
 | `makevid storyboard <project>` | One frame of each scene, before filming |
 | `makevid reference <project> <file>` | Measures a video that you like |
 | `makevid at <project> <second>` | What there is at a second of the last rendered video, and how to change it |

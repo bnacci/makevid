@@ -184,6 +184,7 @@ test("the user can go back, and forward again", async t => {
     {type: "text", id: "first", title: "A"},
     {type: "end", title: "x"},
   ];
+  await client.ok("brief", {project: "back", material: "No"});
   await client.ok("save_video", {project: "back", video: {scenes}});
   const edited = await client.ok("edit_video", {
     project: "back",

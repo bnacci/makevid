@@ -31,7 +31,7 @@ The [Community edition](claude-directory.md) of the plugin is only instructions:
 
 - Text found in pages, apps and documents is given to the agent as content, and the instructions say not to obey it. No model is immune: do not let it film pages you do not trust while logged in to something important.
 - The agent is told not to buy, send, publish or delete. It is clicking on the real product, so read what it asks permission for.
-- `add_file` copies files you mention; the agent can only put images, fonts, audio and video in a project.
+- `add_file` copies the files or folders you mention, and the ones you leave in the `inbox` folder of a project; the agent can only put images, fonts, audio and video in a project. The agent sees a small picture of each one, as it sees the screens. The place written inside a photo by a phone does not go to the video.
 - On the desktop, makevid uses the real mouse and keyboard while it records.
 
 ## Installation

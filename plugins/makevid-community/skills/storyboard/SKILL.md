@@ -10,7 +10,7 @@ The video on paper, where changing it is cheap.
 
 ## Steps
 
-1. Write goal, audience, place and total length, one line each.
+1. Before anything else, ask if the user has pictures, videos, music, a logo or other files for the video, unless they already said it. Plan around what they have. Write goal, audience, place and total length, one line each.
 2. Choose the three to six moments that prove the message, ordered by meaning: the problem, the moment it is solved, what else it brings.
 3. Write one row per scene:
 

@@ -59,7 +59,7 @@ A list of 1 to 30. Each one has a `type`, and can have these (`words`, only the 
 | --- | --- | --- |
 | `id` | letters and digits, without spaces | A name of its own, such as pricing. Edits can then say scenes[pricing].title, wherever the scene is |
 | `moment` | quiet, build, reveal | What this scene is in the story, for the music to follow. reveal: the music opens up on its first frame, after holding its breath; for the product, the result or the answer, once in the video. build: it grows until the end of the scene. quiet: it steps back |
-| `graphics` | list of 1 to 5: object: `kind` (like, subscribe, follow, social, reactions, counter, comment, notification, rating, progress, bars, countdown, name, callout, sticker, swipe), `at` (number; second in the scene. Default 0.3), `for` (number; seconds. Default: until the scene ends), `title` (text, up to 40 characters), `text` (text, up to 120 characters), `done` (text, up to 30 characters; subscribe, follow: the button once pressed), `value` (number; a true number, or one that the user gave), `from` (number; where a number starts), `data` (list of 2 to 6: object: `label` (text, up to 16 characters), `value` (number); bars), `icon` (heart, thumb, star, comment, share, save, bell), `image` (file in the project; follow, comment, notification: the picture), `color` (colour; default: the accent), `position` (center, top, bottom, top-left, top-right, bottom-left, bottom-right), `size` (0.4 to 2; default 1), `to` (0 to 1 and 0 to 1; callout: the point, as a part of the width and of the height) | Motion graphics over the scene: guide, topic motion |
+| `graphics` | list of 1 to 5: object: `kind` (like, heart, subscribe, follow, profile, people, social, send, bell, reactions, comment, poll, ask, live, messages, speech, notification, search, button, link, swipe, install, price, coupon, cart, sticker, counter, rating, progress, gauge, trend, crowd, bars, line, pie, ranking, versus, name, callout, timeline, steps, checklist, pin, date, timer, countdown, toggle, loading, award, icon, logos, player, code, arrow, ring, spotlight, rec, ticker, timebar, confetti, fireworks, sparkle, snow, money), `at` (number; second in the scene. Default 0.3), `for` (number; seconds. Default: until the scene ends), `title` (text, up to 40 characters), `text` (text, up to 120 characters), `done` (text, up to 30 characters; what a button says once pressed), `value` (number; a true number, or one that the user gave), `from` (number; where a number starts), `data` (list of 2 to 6: object: `label` (text, up to 16 characters), `value` (number); bars, line, pie, ranking, versus, poll, profile), `icon` (heart, thumb, star, comment, share, save, bell, eye, play, cart, check, pin, clock, lock, bolt, gift, phone, mail, calendar, download, globe, fire, trophy, music, plane, shield), `items` (list of 1 to 6: text, up to 70 characters; messages (> before ours), checklist, steps, code, timeline (2024: Opened)), `images` (list of 1 to 9: file in the project; logos, people), `total` (2 to 10; crowd: out of how many), `prefix` (text, up to 6 characters; before a number: R$ ), `suffix` (text, up to 8 characters; after it: % or k), `image` (file in the project; follow, comment, notification: the picture), `color` (colour; default: the accent), `position` (center, top, bottom, top-left, top-right, bottom-left, bottom-right), `size` (0.4 to 2; default 1), `to` (0 to 1 and 0 to 1; callout, arrow, ring, spotlight: the point, from 0 to 1 of the width and height) | Motion graphics over the scene, up to five. All of them are in the guide, topic graphics |
 | `seconds` | 0.5 to 60 | Length. Rounded to the beat; left out, it follows the content |
 | `voice` | object: `file` (file in the project; an audio file: a recording of a person, or a synthetic voice the user has the right to use), `text` (text, up to 600 characters; exactly what the file says. Captions, if the user asked for them, come from here), `captions` (file in the project; or an .srt or .vtt of that file, for exact times) | Narration of the scene. The music goes down under it, and without seconds the scene lasts as long as the voice |
 | `leave` | cut, fade, blur, slide, push, whip, zoom, wipe, light, morph, melt, square, circle, bars, curtain, turn | How this scene gives way to the next, instead of theme.transition |
@@ -67,6 +67,17 @@ A list of 1 to 30. Each one has a `type`, and can have these (`words`, only the 
 | `backdrop` | none, glow, grid, dots, waves, particles, rays, rings, streaks, grain, confetti, shapes, aurora, paper, pulse, orb, logo, screen, terminal, chat, code | What moves behind this scene, instead of theme.backdrop |
 | `background` | accent, dark, light, alert or a colour | accent, dark, light, alert (theme colours) or any colour. Alternate them between scenes |
 | `color` | colour | Colour of the text, when the automatic one is not what the user wants |
+
+### graphics
+
+Motion graphics over the scene, or alone in a `graphic`. What each `kind` cannot do without is in brackets. Their numbers, names and comments are true, and come from the user.
+
+- social: `like`, `heart`, `subscribe`, `follow` (title), `profile` (title), `people` (value), `social`, `send`, `bell`, `reactions`, `comment` (title, text), `poll` (title, data), `ask` (title), `live`
+- messages: `messages` (items), `speech` (text), `notification` (title), `search` (text)
+- actions: `button` (text), `link` (text), `swipe`, `install` (title), `price` (value), `coupon` (text), `cart`, `sticker` (text)
+- numbers: `counter` (value), `rating` (value), `progress` (value), `gauge` (value), `trend` (value), `crowd` (value), `bars` (data), `line` (data), `pie` (data), `ranking` (data), `versus` (data)
+- information: `name` (title), `callout` (text, to), `timeline` (items), `steps` (items), `checklist` (items), `pin` (title), `date` (title), `timer` (value), `countdown`, `toggle` (text), `loading`, `award` (title), `icon`, `logos` (images), `player` (title), `code` (items)
+- frame: `arrow` (to), `ring` (to), `spotlight` (to), `rec`, `ticker` (text), `timebar`, `confetti`, `fireworks`, `sparkle`, `snow`, `money`
 
 ### hook
 
@@ -145,6 +156,36 @@ Quick words, one hit each. Good right before the end.
 | --- | --- | --- |
 | `backgrounds` | list of 1 to 8: colour | Colours the words take turns with |
 | `words` (required) | list of 1 to 8: text, up to 30 characters | One per beat, full screen |
+
+### video
+
+A video of the user over the whole frame.
+
+| Field | Value | What it is |
+| --- | --- | --- |
+| `position` | center, top, bottom, left, right | Where the content of this scene goes, instead of the position of the video |
+| `motion` | rise, fade, slide, stamp, wave, mask, flip, scramble, track, drop | How the title of this scene comes in, instead of theme.motion |
+| `emphasis` | object: `text` (text, up to 40 characters; words of the title or of the lines, exactly as they are there), `style` (marker, underline, sketch, circle, color; default marker) | Marks the words that matter, after they come in. One scene in three, at most |
+| `clip` (required) | file in the project | A video of the user |
+| `from` | number | Second of the clip to start at |
+| `speed` | 0.25 to 8 |  |
+| `volume` | 0 to 1 | Of its own sound; the music goes down under it. Default 0: silent |
+| `title` | text, up to 40 characters |  |
+| `text` | text, up to 90 characters |  |
+
+### photos
+
+Several pictures of the user.
+
+| Field | Value | What it is |
+| --- | --- | --- |
+| `position` | center, top, bottom, left, right | Where the content of this scene goes, instead of the position of the video |
+| `motion` | rise, fade, slide, stamp, wave, mask, flip, scramble, track, drop | How the title of this scene comes in, instead of theme.motion |
+| `emphasis` | object: `text` (text, up to 40 characters; words of the title or of the lines, exactly as they are there), `style` (marker, underline, sketch, circle, color; default marker) | Marks the words that matter, after they come in. One scene in three, at most |
+| `images` (required) | list of 2 to 9: file in the project |  |
+| `layout` | cut, grid, stack. Default cut | cut: one at a time over the whole frame, on the beat. grid: a mosaic. stack: printed photos on a table |
+| `title` | text, up to 40 characters |  |
+| `text` | text, up to 90 characters |  |
 
 ### graphic
 

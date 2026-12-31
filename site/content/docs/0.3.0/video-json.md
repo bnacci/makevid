@@ -60,10 +60,9 @@ Three more have fields of their own: [`theme`](#theme), with the colours, fonts 
 | --- | --- | --- |
 | `id` | string | A name of its own, such as pricing. Edits can then say scenes[pricing].title, wherever the scene is |
 | `moment` | `quiet`, `build`, `reveal` | What this scene is in the story, for the music to follow. reveal: the music opens up on its first frame, after holding its breath; for the product, the result or the answer, once in the video. build: it grows until the end of the scene. quiet: it steps back |
-| `graphics` | list of object: `kind`, `at`, `for`, `title`, `text`, `done`, `value`, `from`, `data`, `icon`, `image`, `color`, `position`, `size`, `to` | Motion graphics over the scene: guide, topic motion |
+| `graphics` | list of object: `kind`, `at`, `for`, `title`, `text`, `done`, `value`, `from`, `data`, `icon`, `items`, `images`, `total`, `prefix`, `suffix`, `image`, `color`, `position`, `size`, `to` | Motion graphics over the scene, up to five. All of them are in the guide, topic graphics |
 | `seconds` | number, 0.5 to 60 | Length. Rounded to the beat; left out, it follows the content |
 | `voice` | object: `file`, `text`, `captions` | Narration of the scene. The music goes down under it, and without seconds the scene lasts as long as the voice |
-| `backdrop` | string | What moves behind this scene, instead of theme.backdrop |
 | `leave` | `cut`, `fade`, `blur`, `slide`, `push`, `whip`, `zoom`, `wipe`, `light`, `morph`, `melt`, `square`, `circle`, `bars`, `curtain`, `turn` | How this scene gives way to the next, instead of theme.transition |
 | `sounds` | list of object: `at`, `sound`, `file`, `volume` | Sound effects where something happens. See the guide, topic sound |
 
@@ -74,6 +73,7 @@ An opening made of words. One way to start, not the only one: a screen, a pictur
 | Field | Takes | |
 | --- | --- | --- |
 | `effect` | `rise`, `fade`, `slide`, `stamp`, `wave`, `mask`, `flip`, `scramble`, `track`, `drop`, `typed` | How the lines come in. Default: theme.motion. typed is a cursor writing, with key sounds: only when writing is part of the subject |
+| `backdrop` | string | What moves behind this scene, instead of theme.backdrop |
 | `position` | `center`, `top`, `bottom`, `left`, `right` | Where the content of this scene goes, instead of the position of the video |
 | `emphasis` | object: `text`, `style` | Marks the words that matter, after they come in. One scene in three, at most |
 | `background` | colour | accent, dark, light, alert (theme colours) or any colour. Alternate them between scenes |
@@ -87,6 +87,7 @@ The logo lands, with the product's name
 
 | Field | Takes | |
 | --- | --- | --- |
+| `backdrop` | string | What moves behind this scene, instead of theme.backdrop |
 | `position` | `center`, `top`, `bottom`, `left`, `right` | Where the content of this scene goes, instead of the position of the video |
 | `motion` | `rise`, `fade`, `slide`, `stamp`, `wave`, `mask`, `flip`, `scramble`, `track`, `drop` | How the title of this scene comes in, instead of theme.motion |
 | `background` | colour | accent, dark, light, alert (theme colours) or any colour. Alternate them between scenes |
@@ -101,6 +102,7 @@ The real interface in a 3D frame, with moving camera and pointer
 
 | Field | Takes | |
 | --- | --- | --- |
+| `backdrop` | string | What moves behind this scene, instead of theme.backdrop |
 | `position` | `center`, `top`, `bottom`, `left`, `right` | Where the content of this scene goes, instead of the position of the video |
 | `motion` | `rise`, `fade`, `slide`, `stamp`, `wave`, `mask`, `flip`, `scramble`, `track`, `drop` | How the title of this scene comes in, instead of theme.motion |
 | `emphasis` | object: `text`, `style` | Marks the words that matter, after they come in. One scene in three, at most |
@@ -128,6 +130,7 @@ A full-bleed picture with a slow zoom
 
 | Field | Takes | |
 | --- | --- | --- |
+| `backdrop` | string | What moves behind this scene, instead of theme.backdrop |
 | `position` | `center`, `top`, `bottom`, `left`, `right` | Where the content of this scene goes, instead of the position of the video |
 | `motion` | `rise`, `fade`, `slide`, `stamp`, `wave`, `mask`, `flip`, `scramble`, `track`, `drop` | How the title of this scene comes in, instead of theme.motion |
 | `emphasis` | object: `text`, `style` | Marks the words that matter, after they come in. One scene in three, at most |
@@ -143,6 +146,7 @@ A statement on a plain background
 
 | Field | Takes | |
 | --- | --- | --- |
+| `backdrop` | string | What moves behind this scene, instead of theme.backdrop |
 | `position` | `center`, `top`, `bottom`, `left`, `right` | Where the content of this scene goes, instead of the position of the video |
 | `motion` | `rise`, `fade`, `slide`, `stamp`, `wave`, `mask`, `flip`, `scramble`, `track`, `drop` | How the title of this scene comes in, instead of theme.motion |
 | `emphasis` | object: `text`, `style` | Marks the words that matter, after they come in. One scene in three, at most |
@@ -157,6 +161,7 @@ Quick words, one hit each. Good right before the end
 
 | Field | Takes | |
 | --- | --- | --- |
+| `backdrop` | string | What moves behind this scene, instead of theme.backdrop |
 | `backgrounds` | list of colour | Colours the words take turns with |
 | `words` (required) | list of string | One per beat, full screen |
 
@@ -166,6 +171,7 @@ An animation that you wrote for this video. See the guide, topic motion
 
 | Field | Takes | |
 | --- | --- | --- |
+| `backdrop` | string | What moves behind this scene, instead of theme.backdrop |
 | `position` | `center`, `top`, `bottom`, `left`, `right` | Where the content of this scene goes, instead of the position of the video |
 | `motion` | `rise`, `fade`, `slide`, `stamp`, `wave`, `mask`, `flip`, `scramble`, `track`, `drop` | How the title of this scene comes in, instead of theme.motion |
 | `emphasis` | object: `text`, `style` | Marks the words that matter, after they come in. One scene in three, at most |
@@ -177,12 +183,47 @@ An animation that you wrote for this video. See the guide, topic motion
 | `data` | object | What the animation reads as s.data: words, numbers |
 | `images` | list of string | Pictures it reads as s.images |
 
+## `video` scene
+
+A video of the user over the whole frame
+
+| Field | Takes | |
+| --- | --- | --- |
+| `position` | `center`, `top`, `bottom`, `left`, `right` | Where the content of this scene goes, instead of the position of the video |
+| `motion` | `rise`, `fade`, `slide`, `stamp`, `wave`, `mask`, `flip`, `scramble`, `track`, `drop` | How the title of this scene comes in, instead of theme.motion |
+| `emphasis` | object: `text`, `style` | Marks the words that matter, after they come in. One scene in three, at most |
+| `color` | colour | Colour of the text, when the automatic one is not what the user wants |
+| `clip` (required) | string | A video of the user |
+| `from` | number | Second of the clip to start at |
+| `speed` | number, 0.25 to 8 |  |
+| `volume` | number, 0 to 1 | Of its own sound; the music goes down under it. Default 0: silent |
+| `title` | string |  |
+| `text` | string |  |
+
+## `photos` scene
+
+Several pictures of the user
+
+| Field | Takes | |
+| --- | --- | --- |
+| `backdrop` | string | What moves behind this scene, instead of theme.backdrop |
+| `position` | `center`, `top`, `bottom`, `left`, `right` | Where the content of this scene goes, instead of the position of the video |
+| `motion` | `rise`, `fade`, `slide`, `stamp`, `wave`, `mask`, `flip`, `scramble`, `track`, `drop` | How the title of this scene comes in, instead of theme.motion |
+| `emphasis` | object: `text`, `style` | Marks the words that matter, after they come in. One scene in three, at most |
+| `background` | colour | accent, dark, light, alert (theme colours) or any colour. Alternate them between scenes |
+| `color` | colour | Colour of the text, when the automatic one is not what the user wants |
+| `images` (required) | list of string |  |
+| `layout` | `cut`, `grid`, `stack` | cut: one at a time over the whole frame, on the beat. grid: a mosaic. stack: printed photos on a table. Default `cut` |
+| `title` | string |  |
+| `text` | string |  |
+
 ## `graphic` scene
 
 Motion graphics alone, large and one under the other: a counter, a subscribe button
 
 | Field | Takes | |
 | --- | --- | --- |
+| `backdrop` | string | What moves behind this scene, instead of theme.backdrop |
 | `position` | `center`, `top`, `bottom`, `left`, `right` | Where the content of this scene goes, instead of the position of the video |
 | `motion` | `rise`, `fade`, `slide`, `stamp`, `wave`, `mask`, `flip`, `scramble`, `track`, `drop` | How the title of this scene comes in, instead of theme.motion |
 | `emphasis` | object: `text`, `style` | Marks the words that matter, after they come in. One scene in three, at most |
@@ -197,6 +238,7 @@ Before and after. Two pictures of the same place: a line uncovers the second. Or
 
 | Field | Takes | |
 | --- | --- | --- |
+| `backdrop` | string | What moves behind this scene, instead of theme.backdrop |
 | `position` | `center`, `top`, `bottom`, `left`, `right` | Where the content of this scene goes, instead of the position of the video |
 | `motion` | `rise`, `fade`, `slide`, `stamp`, `wave`, `mask`, `flip`, `scramble`, `track`, `drop` | How the title of this scene comes in, instead of theme.motion |
 | `emphasis` | object: `text`, `style` | Marks the words that matter, after they come in. One scene in three, at most |
@@ -213,6 +255,7 @@ Short points that enter one by one
 
 | Field | Takes | |
 | --- | --- | --- |
+| `backdrop` | string | What moves behind this scene, instead of theme.backdrop |
 | `position` | `center`, `top`, `bottom`, `left`, `right` | Where the content of this scene goes, instead of the position of the video |
 | `motion` | `rise`, `fade`, `slide`, `stamp`, `wave`, `mask`, `flip`, `scramble`, `track`, `drop` | How the title of this scene comes in, instead of theme.motion |
 | `emphasis` | object: `text`, `style` | Marks the words that matter, after they come in. One scene in three, at most |
@@ -228,6 +271,7 @@ Somebody's words about the product
 
 | Field | Takes | |
 | --- | --- | --- |
+| `backdrop` | string | What moves behind this scene, instead of theme.backdrop |
 | `position` | `center`, `top`, `bottom`, `left`, `right` | Where the content of this scene goes, instead of the position of the video |
 | `background` | colour | accent, dark, light, alert (theme colours) or any colour. Alternate them between scenes |
 | `color` | colour | Colour of the text, when the automatic one is not what the user wants |
@@ -242,6 +286,7 @@ One way to finish: a sentence, with the logo and one more line if the user wants
 
 | Field | Takes | |
 | --- | --- | --- |
+| `backdrop` | string | What moves behind this scene, instead of theme.backdrop |
 | `position` | `center`, `top`, `bottom`, `left`, `right` | Where the content of this scene goes, instead of the position of the video |
 | `motion` | `rise`, `fade`, `slide`, `stamp`, `wave`, `mask`, `flip`, `scramble`, `track`, `drop` | How the title of this scene comes in, instead of theme.motion |
 | `emphasis` | object: `text`, `style` | Marks the words that matter, after they come in. One scene in three, at most |

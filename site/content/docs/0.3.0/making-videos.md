@@ -186,6 +186,8 @@ You do not need to touch this file: the agent writes it. But it is plain JSON, a
 | `hook` | Short lines that come in one by one | `lines`, `highlight`, `effect` (`typed` is a cursor writing) |
 | `logo` | The logo and the name | `name`, `badge`, `text` |
 | `screen` | A recording, picture or clip in a frame | `title`, `text`, one of `recording`, `image`, `clip` or, before filming, `sketch`; `device`, `result`, `focus`, `zoom`, `from`, `speed`, `camera`, `shots`, `clicks` |
+| `video` | A clip of yours over the whole frame | `clip`, `from`, `speed`, `volume` (of its own sound), `title`, `text` |
+| `photos` | Two to nine pictures of yours | `images`, `layout` (`cut`, `grid`, `stack`), `title`, `text` |
 | `graphic` | Motion graphics alone | `graphics`, `title`, `text` |
 | `image` | A full-screen picture | `image`, `title`, `text` |
 | `text` | A statement | `title`, `text` |

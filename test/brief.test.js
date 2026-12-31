@@ -254,6 +254,7 @@ test("an agent uses all of it", async t => {
     items: [{topic: "must", text: "The name", said: "with our name", words: ["Acme"]}],
   });
   assert.match(first.text, /Worth asking/);
+  await client.ok("brief", {project: "agent", material: "No"});
   const saved = await client.ok("save_video", {
     project: "agent",
     video: {

@@ -188,6 +188,7 @@ test("the agent draws, shows and lets the user hear", async t => {
   t.after(() => client.close());
   assert.match((await client.ok("guide", {topic: "motion"})).text, /^# Motion/);
   assert.match((await client.ok("guide", {topic: "sound"})).text, /^# Sound/);
+  await client.ok("brief", {project: "shop", material: "No, nothing"});
   assert.match(
     (
       await client.ok("save_video", {
@@ -375,6 +376,8 @@ test("every agent reads the skills that keep a video good", async t => {
     assert.ok(main.includes(line), name);
     assert.ok(!other.includes(line), name);
   }
+  assert.match(main.split("\n\n")[1], /^\*\*Before anything else[\s\S]*pictures, videos, music/);
+  await client.ok("brief", {project: "kept", material: "No"});
   await client.ok("save_video", {
     project: "kept",
     video: {

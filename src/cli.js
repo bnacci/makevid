@@ -35,6 +35,11 @@ const HELP = `makevid: promo videos of your website or app, made by your AI agen
                                      them, three different ones
   makevid brief <project>            what was asked for, in brief.json, and whether
                                      the video has it
+  makevid add <project> [files…]     brings your pictures, videos, music or a whole
+                                     folder, and says what each one is. Without
+                                     files, what is in the project's inbox/
+  makevid gallery <project> <family> motion graphics, to choose by looking: social,
+                                     messages, actions, numbers, information, frame
   makevid storyboard <project>       one frame of each scene, before filming
   makevid reference <project> <file> measures a video that you like: pace, colours,
                                      music
@@ -135,6 +140,7 @@ try {
       video: "guide.md",
       direction: "guide/direction.md",
       motion: "guide/motion.md",
+      graphics: "guide/graphics.md",
       sound: "guide/sound.md",
       review: "guide/review.md",
     };
@@ -263,13 +269,30 @@ try {
       }
       console.log(describeBrand(brandOf(name)));
     }
-  } else if (["brief", "storyboard", "reference", "at"].includes(command) && name) {
+  } else if (
+    ["add", "gallery", "brief", "storyboard", "reference", "at"].includes(command) &&
+    name
+  ) {
     const {projectDir} = await import("./spec.js");
     const dir =
       /[\\/]/.test(name) || existsSync(join(resolve(name), "video.json"))
         ? resolve(name)
         : projectDir(name);
-    if (command === "brief") {
+    if (command === "add") {
+      const {gather} = await import("./material.js");
+      const {files, left, sheet} = await gather(dir, process.argv.slice(4));
+      for (const f of files) console.log(JSON.stringify(f));
+      for (const l of left) console.error(`not used: ${l}`);
+      if (sheet) console.log(sheet.file);
+    } else if (command === "gallery") {
+      const {gallery} = await import("./gallery.js");
+      const {FAMILIES} = await import("./spec.js");
+      for (const family of value ? [value] : Object.keys(FAMILIES)) {
+        console.log((await gallery(dir, family)).file);
+      }
+    } else if (command === "brief") {
+      const missing = (await import("./material.js")).unasked(dir);
+      if (missing) console.log(`${missing}\n`);
       const {told, verify} = await import("./brief.js");
       const found = await verify(dir);
       console.log(

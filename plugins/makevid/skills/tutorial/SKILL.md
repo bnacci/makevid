@@ -11,7 +11,7 @@ metadata:
 
 Clear before beautiful: the viewer will do it at the same time.
 
-Tools: `guide`, `open`, `look`, `act`, `record`, `brand`, `set_style`, `save_video`, `edit_video`, `preview`, `render`, `render_status`
+Tools: `guide`, `brief`, `add_file`, `open`, `look`, `act`, `record`, `brand`, `set_style`, `save_video`, `edit_video`, `preview`, `render`, `render_status`
 
 ## When to use
 
@@ -19,7 +19,7 @@ The viewer already has the product and wants to do something with it.
 
 ## Steps
 
-1. Call `guide`. Its script does not apply here: no hook, no slogans.
+1. Ask first if the user has pictures, videos, music, a logo or anything else for the video, unless they already said it: `add_file` brings what they send, and `brief` keeps the answer in `material`. Then call `guide`. Its script does not apply here: no hook, no slogans.
 2. Do the whole task once with `act`, without recording, and write down the steps as the interface names them.
 3. Record one step per recording, starting on the screen where the previous one ended.
 4. Script: `text` with what will be learnt, one `screen` per step, `end` with the result or where to get help. Number the titles: "1. Export".

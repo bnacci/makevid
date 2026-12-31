@@ -10,7 +10,7 @@ One real task, from start to result.
 
 ## Steps
 
-1. Choose one person and one task they care about. A demo of everything convinces nobody.
+1. Before anything else, ask if the user has pictures, videos, music, a logo or other files for the video, unless they already said it. Plan around what they have. Choose one person and one task they care about. A demo of everything convinces nobody.
 2. Write the path as it will be clicked: start already at the right place, then each action and what changes on screen. Cut logins, menus and settings.
 3. List the sample data to prepare, believable and invented: names, amounts, files.
 4. Divide it: the problem (3 to 5 s), three to six steps with their result (3 to 6 s each), what the person gained, what to do next.

@@ -95,7 +95,15 @@ export const TAIL = 0.35; // silence around a voice
 const READ = 16;
 
 /** Seconds after which a graphic is pressed. engine/graphics.js draws it then. */
-const PRESSED = {like: 0.45, subscribe: 1, follow: 1.1};
+const PRESSED = {
+  like: 0.45,
+  subscribe: 1,
+  follow: 1.1,
+  profile: 1.3,
+  button: 1,
+  toggle: 0.95,
+  install: 1,
+};
 
 /** Border and padding around the picture of a window, in pixels. */
 const FRAME = 16; // border and padding around the picture
@@ -457,6 +465,28 @@ export function build(video, recordings = {}, clips = {}, voices = {}) {
     else if (s.type === "end") natural = s.button ? 4.5 : 3.5;
     else if (s.type === "text") natural = 2 + (s.text ? 1 : 0);
     else if (s.type === "graphic") natural = 3.5;
+    else if (s.type === "photos")
+      natural =
+        s.layout === "cut" ? s.images.length * Math.max(beat * 2, 0.8) : 3 + s.images.length * 0.35;
+    else if (s.type === "video") {
+      const size = clips[s.clip] ?? {width: 1920, height: 1080};
+      const rest = ((size.seconds ?? 4) - (s.from ?? 0)) / (s.speed ?? 1);
+      natural = clamp(rest, 1, 6);
+      s.source = {width: size.width, height: size.height, images: [], moves: []};
+      if (s.seconds > rest + 0.3) {
+        warn(
+          "clip-ends",
+          `${at}.seconds`,
+          `${where}: the clip has ${round(Math.max(0, rest))} s from there, and then it stays still`,
+          {
+            suggestion: `Give it ${round(Math.max(1, Math.floor(rest / beat) * beat))} s, or a lower speed`,
+            edits: [
+              {path: `${at}.seconds`, value: round(Math.max(1, Math.floor(rest / beat) * beat))},
+            ],
+          },
+        );
+      }
+    }
     // 2. The voice: when it sounds, and when each word is said.
     const heard = voices[index];
     const first = heard?.segments[0][0];
@@ -990,7 +1020,9 @@ export function cover(timeline, chosen) {
   const {scenes} = timeline;
   const s =
     scenes.find(x => x.moment === "reveal" && x.type !== "words") ??
-    scenes.find(x => ["screen", "image", "animation", "compare"].includes(x.type)) ??
+    scenes.find(x =>
+      ["screen", "image", "video", "photos", "animation", "compare"].includes(x.type),
+    ) ??
     scenes.find(x => x.type !== "words") ??
     scenes[0];
   return round(s.a + s.length * 0.75);
