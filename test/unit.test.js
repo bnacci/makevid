@@ -324,3 +324,26 @@ test("the example is valid and only uses files that exist", async () => {
   // On the beats of its own tempo.
   assert.ok(Math.abs(timeline.seconds - 30) < 1.5, String(timeline.seconds));
 });
+
+test("a picture that the browser could not take is asked again", async () => {
+  const {shoot} = await import("../src/render.js");
+  const page = (times, message) => {
+    let asked = 0;
+    return {
+      asked: () => asked,
+      screenshot: async () => {
+        if (asked++ < times) throw new Error(message);
+        return "picture";
+      },
+    };
+  };
+  const busy = "Protocol error (Page.captureScreenshot): Unable to capture screenshot";
+  const once = page(2, busy);
+  assert.equal(await shoot(once, {}), "picture");
+  assert.equal(once.asked(), 3);
+  // Not for ever, and not what asking again does not solve.
+  await assert.rejects(shoot(page(9, busy), {}), /Unable to capture/);
+  const closed = page(1, "Target page has been closed");
+  await assert.rejects(shoot(closed, {}), /closed/);
+  assert.equal(closed.asked(), 1);
+});

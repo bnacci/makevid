@@ -4,7 +4,7 @@
 import {mkdirSync} from "node:fs";
 import {dirname, join} from "node:path";
 import {ffmpeg} from "./tools.js";
-import {inWorkFolder, openStage, plan} from "./render.js";
+import {inWorkFolder, openStage, plan, shoot} from "./render.js";
 import {contrast, luminance, settled} from "./timeline.js";
 
 /** Pixels, in a frame of 1080 on its short side, under which a text is hard to read on a phone. */
@@ -116,7 +116,7 @@ export const inspect = (dir, {signal} = {}) =>
         );
         // The same frame without its letters, to see what they are over.
         await page.evaluate(() => window.blank?.(true));
-        const empty = await page.screenshot({type: "jpeg", quality: 90});
+        const empty = await shoot(page, {type: "jpeg", quality: 90});
         await page.evaluate(() => window.blank?.(false));
         const colours = await eye.evaluate(behind, [
           `data:image/jpeg;base64,${empty.toString("base64")}`,
@@ -239,7 +239,7 @@ export const inspect = (dir, {signal} = {}) =>
             );
           }
         }, flagged);
-        await page.screenshot({
+        await shoot(page, {
           path: join(work, `frame-${String(n).padStart(5, "0")}.jpg`),
           type: "jpeg",
           quality: 88,

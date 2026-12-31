@@ -218,6 +218,25 @@ async function size(file) {
   return found;
 }
 
+/**
+ * A picture of the page. A computer at its limit, such as an old Mac with several pages drawing,
+ * sometimes has no picture to give at that instant: the page did not change, so it is asked again
+ * instead of losing the whole video. Any other error is said at once.
+ * @param {any} page
+ * @param {any} options Those of `page.screenshot`
+ * @returns {Promise<Buffer>}
+ */
+export async function shoot(page, options) {
+  for (let tries = 1; ; tries++) {
+    try {
+      return await page.screenshot(options);
+    } catch (error) {
+      if (tries === 4 || !/Unable to capture screenshot/.test(error.message)) throw error;
+      await new Promise(r => setTimeout(r, 250 * tries));
+    }
+  }
+}
+
 /** Pages that draw may run code that came with a project: they never reach the network. */
 const OFFLINE = ["--host-resolver-rules=MAP * ~NOTFOUND", "--no-proxy-server"];
 
@@ -360,7 +379,7 @@ async function draw(
               document.body.append(e);
             }, badge(i));
           }
-          await page.screenshot({path: join(work, frame(i)), type: "jpeg", quality});
+          await shoot(page, {path: join(work, frame(i)), type: "jpeg", quality});
           drawn(i);
           progress(++done / times.length);
         }
