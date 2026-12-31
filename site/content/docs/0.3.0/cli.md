@@ -52,6 +52,7 @@ makevid agents --json
 | `makevid new <project> [template]` | Starts a video from a template. Without one, says which there are |
 | `makevid animation <project> <name> [backdrop]` | Moments of `animations/<name>.js`, on one image; with `backdrop`, behind a title |
 | `makevid listen <project> [what…]` | Samples to hear, in `out/`: styles, as `lofi` or `drive:0.8` (energy) or `drive:0.8:5` (seed), and effects, as `pop`. Without them, three different ones for that video |
+| `makevid song <project> <words…>` | Real songs that are free to use, with license and page. `--use <id>` downloads one and puts it in the video; `--use <id> <file>`, one that you downloaded |
 | `makevid brand <project> <address>` | Colours, fonts and logo of a website, as JSON with a `theme` ready to use |
 | `makevid check <project> [--json]` | What is wrong, how to fix it, and how long the render takes |
 | `makevid preferences [add "…"\|remove <number>]` | What you want in every video |
@@ -89,6 +90,14 @@ Each problem has `severity`, `code`, `path`, `message` and, when there is one, a
 | `--formats vertical,square,horizontal` | A kit with one MP4 and one cover for each. The scenes are laid out again for each format |
 
 Each scene is kept in the project's `.cache/`. The next render draws only the scenes in which something that is seen changed, and their neighbours, which share a transition with them. A render that was stopped goes on from the last whole scene. The music is always made again. The folder is about as large as the video, and can be deleted.
+
+### `song`
+
+Searches the Internet Archive's netlabels, ccMixter and Openverse, with one to three words in English. Only public domain, CC0 and CC BY are shown: no license against selling (NC), against changes (ND) or that makes the video free too (SA), and no covers or remixes of somebody else's song. The license is read again before the download. ccMixter gives its files to people, not to programs: download it on its page and give the file.
+
+The tempo of the song is worked out from its sound. The video takes it, so that its cuts fall on the beats, and with a `reveal` the song starts where it opens up on it. A CC BY song has to be credited where you publish: `render --kit` writes the line in the text.
+
+makevid does not check who really owns a song: the license is what the uploader declared, with the page kept in `music.credit`. A platform can still claim a free song by mistake; that page is the answer.
 
 ### `brand`
 

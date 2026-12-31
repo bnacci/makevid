@@ -48,6 +48,9 @@ Three more have fields of their own: [`theme`](#theme), with the colours, fonts 
 | `energy` | number, 0 to 1 | How much happens: 0 almost no drums, 1 everything. The default depends on the style, from 0.2 (ambient) to 0.7 (chiptune) |
 | `seed` | integer | Another number is another tune: key, chords, rhythm and melody. Leave it out: each project gets its own. Set it only to change the tune or to keep the one the user chose |
 | `file` | string | An audio file to use instead. The user must have the right to it |
+| `from` | number | file: second of the song at which the video starts. It wins over sync |
+| `sync` | boolean | file: true starts the song where its beats fall on the cuts, and where it opens up on the reveal. Needs bpm to be the song's: the song tool sets both |
+| `credit` | object: `title`, `author`, `page`, `license`, `licenseUrl` | Whose song it is, written by the song tool. Do not change it |
 | `effects` | boolean | true adds the sound of clicks, keys, results, list items and comparisons. Default false: only the music, and what is in the `sounds` of a scene |
 | `cuts` | `whoosh`, `swish`, `pop`, `hit`, `tick`, `none` | Sound of every change of scene. Default none |
 
@@ -57,6 +60,7 @@ Three more have fields of their own: [`theme`](#theme), with the colours, fonts 
 | --- | --- | --- |
 | `id` | string | A name of its own, such as pricing. Edits can then say scenes[pricing].title, wherever the scene is |
 | `moment` | `quiet`, `build`, `reveal` | What this scene is in the story, for the music to follow. reveal: the music opens up on its first frame, after holding its breath; for the product, the result or the answer, once in the video. build: it grows until the end of the scene. quiet: it steps back |
+| `graphics` | list of object: `kind`, `at`, `for`, `title`, `text`, `done`, `value`, `from`, `data`, `icon`, `image`, `color`, `position`, `size`, `to` | Motion graphics over the scene: guide, topic motion |
 | `seconds` | number, 0.5 to 60 | Length. Rounded to the beat; left out, it follows the content |
 | `voice` | object: `file`, `text`, `captions` | Narration of the scene. The music goes down under it, and without seconds the scene lasts as long as the voice |
 | `backdrop` | string | What moves behind this scene, instead of theme.backdrop |
@@ -171,6 +175,20 @@ An animation that you wrote for this video. See the guide, topic motion
 | `file` (required) | string |  |
 | `data` | object | What the animation reads as s.data: words, numbers |
 | `images` | list of string | Pictures it reads as s.images |
+
+## `graphic` scene
+
+Motion graphics alone, large and one under the other: a counter, a subscribe button
+
+| Field | Takes | |
+| --- | --- | --- |
+| `position` | `center`, `top`, `bottom`, `left`, `right` | Where the content of this scene goes, instead of the position of the video |
+| `motion` | `rise`, `fade`, `slide`, `stamp`, `wave`, `mask`, `flip`, `scramble`, `track`, `drop` | How the title of this scene comes in, instead of theme.motion |
+| `emphasis` | object: `text`, `style` | Marks the words that matter, after they come in. One scene in three, at most |
+| `background` | colour | accent, dark, light, alert (theme colours) or any colour. Alternate them between scenes |
+| `color` | colour | Colour of the text, when the automatic one is not what the user wants |
+| `title` | string |  |
+| `text` | string |  |
 
 ## `compare` scene
 

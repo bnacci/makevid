@@ -37,6 +37,7 @@ Changes, after the first version:
 - "Make an animation of coffee being poured for the opening." "Let me hear two kinds of music."
 - "It was better before, go back." "Show me three versions side by side."
 - "Give me everything to post: vertical and square, with a cover and the text."
+- "Use a real funk song, free to use." "End with a subscribe button." "Count up to our 1,284 customers."
 - "Another tune." "Lofi music, with less energy." "No music, only the sounds."
 
 And other kinds of video. There is a [skill](skills.md) for each, which the agent picks by itself:
@@ -112,7 +113,7 @@ The scene lasts as long as the voice, and the music goes down while it speaks. T
 - **Password fields are never recorded.**
 - **Private data.** Prefer an account with sample data. The agent can also blur something: "hide the e-mail at the top". Look at the preview before posting: what is in the video is what was on the screen.
 - **Your real account.** The agent is told not to buy, send, publish or delete anything while filming, but it is clicking on the real product. Watch what it asks permission for.
-- **What leaves your computer.** makevid itself sends nothing about you. It opens the addresses you ask for, downloads the programs you allow and the Google Fonts you name, and hands screens and text to your agent.
+- **What leaves your computer.** makevid itself sends nothing about you. It opens the addresses you ask for, downloads the programs you allow, the Google Fonts you name and the songs you choose, and hands screens and text to your agent.
 
 ## Where things are
 
@@ -170,6 +171,7 @@ You do not need to touch this file: the agent writes it. But it is plain JSON, a
 | `music.mode` | `major`, open, or `minor`, serious. Each style has its own |
 | `music.energy` | From 0, almost no drums, to 1, everything |
 | `music.seed` | Any whole number: another tune in the same style. Without it, each project has its own |
+| `music.file` with `sync`, `from`, `credit` | A song: starting where its beats fall on the cuts, or at a second; and whose it is. `song` writes them |
 | `cover`, `post` | The second of the cover, and the text and hashtags to publish: `{ "text": "…", "hashtags": ["bread"] }`. For `render --kit` |
 | `music.cuts` | A sound on every change of scene: `whoosh`, `swish`, `pop`, `hit` or `tick`. Without it, none |
 | `music.file`, `effects` | Your own audio file (you must have the right to use it) · `true` adds the sound of clicks, keys, results, list items and comparisons |
@@ -180,6 +182,7 @@ You do not need to touch this file: the agent writes it. But it is plain JSON, a
 | `hook` | Short lines that come in one by one | `lines`, `highlight`, `effect` (`typed` is a cursor writing) |
 | `logo` | The logo and the name | `name`, `badge`, `text` |
 | `screen` | A recording, picture or clip in a frame | `title`, `text`, one of `recording`, `image`, `clip`; `device`, `result`, `focus`, `zoom`, `from`, `speed`, `camera`, `shots`, `clicks` |
+| `graphic` | Motion graphics alone | `graphics`, `title`, `text` |
 | `image` | A full-screen picture | `image`, `title`, `text` |
 | `text` | A statement | `title`, `text` |
 | `compare` | Before and after | `before` and `after`, each with `image` or `text`, and `label`; `title`, `text` |
@@ -188,6 +191,6 @@ You do not need to touch this file: the agent writes it. But it is plain JSON, a
 | `words` | One word per beat | `words`, `backgrounds` |
 | `end` | A last sentence, with the logo | `title`, `text`, `logo` (`false` leaves it out), `button` (an address, a handle…), `style` (`plain`, `underline`, `button`) |
 
-Every scene takes `seconds`, `voice` (`{"file": "assets/voice.wav", "text": "What it says"}`), `sounds` (`[{"at": 1.2, "sound": "ding"}]`, or with a `file`) and `leave`, its own transition. `id` names it, for edits such as `scenes[pricing].title`, and `moment` tells the music what it is: `reveal`, `build` or `quiet`. In `screen`, `focus` is what the camera ends on: words of the screen, such as `"Export"`, or `[x, y, width, height]`. Those with a title take `motion` and `emphasis` (`{"text": "at eight", "style": "marker"}`; also `underline`, `sketch`, `circle` and `color`). All but `words` take `backdrop` and `background`: `accent`, `dark`, `light`, `alert` or any colour, and `color` for the text. [`guide.md`](../guide.md), which the agent reads, explains how to use them well. [`examples/locdev`](../examples/locdev) is a complete project.
+Every scene takes `seconds`, `voice` (`{"file": "assets/voice.wav", "text": "What it says"}`), `sounds` (`[{"at": 1.2, "sound": "ding"}]`, or with a `file`) and `leave`, its own transition. `id` names it, for edits such as `scenes[pricing].title`, and `moment` tells the music what it is: `reveal`, `build` or `quiet`. In `screen`, `focus` is what the camera ends on: words of the screen, such as `"Export"`, or `[x, y, width, height]`. `graphics` puts motion graphics over it: `[{"kind": "subscribe", "at": 1}]`, with `like`, `subscribe`, `follow`, `social`, `reactions`, `counter`, `comment`, `notification`, `rating`, `progress`, `bars`, `countdown`, `name`, `callout`, `sticker` and `swipe` ([their fields](../guide/motion.md#motion-graphics)). Those with a title take `motion` and `emphasis` (`{"text": "at eight", "style": "marker"}`; also `underline`, `sketch`, `circle` and `color`). All but `words` take `backdrop` and `background`: `accent`, `dark`, `light`, `alert` or any colour, and `color` for the text. [`guide.md`](../guide.md), which the agent reads, explains how to use them well. [`examples/locdev`](../examples/locdev) is a complete project.
 
 **To change the animation itself**, `makevid eject <project>` copies the page that draws the video to the project as `stage.html`. That video then uses your copy.
