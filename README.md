@@ -7,7 +7,7 @@
 
 **English** · [Português](README.pt-BR.md) · Site and documentation: [English](https://www.triooo.com.br/makevid/en), [Português](https://www.triooo.com.br/makevid/pt-BR), [Español](https://www.triooo.com.br/makevid/es), [日本語](https://www.triooo.com.br/makevid/ja)
 
-[![Makevid MCP on mcprush](https://mcprush.com/badge/makevid-mcp/score.svg)](https://mcprush.com/to/makevid-mcp?ref=badge) ![npm/mo](https://img.shields.io/npm/dm/@triooo/makevid?label=npm%2Fmo&labelColor=211A30&color=7951CC&style=flat)
+[![Makevid MCP on mcprush](https://mcprush.com/badge/makevid-mcp/score.svg)](https://mcprush.com/to/makevid-mcp?ref=badge) ![npm/mo](https://img.shields.io/npm/dm/@triooo/makevid?label=npm%2Fmo&labelColor=211A30&color=7951CC&style=flat)[![M8ven Score](https://m8ven.ai/badge/mcp/bnacci/makevid)](https://m8ven.ai/mcp/bnacci/makevid?s=readme)
 
 **Give your AI agent a video studio.** Ask for a promo video of your website or app, and get an MP4.
 
