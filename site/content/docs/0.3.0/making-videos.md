@@ -91,16 +91,16 @@ The scene lasts as long as the voice, and the music goes down while it speaks. T
 
 ## What can be filmed
 
-| What | What you need | Say |
-| --- | --- | --- |
-| Website or web app | Nothing | "Film acme.example" · "as on a phone" · "in dark mode" |
-| Your project in development | It running | "Film localhost:5173" |
-| Electron app | The program, or its source with dependencies installed | "Film the Electron app in this folder" |
-| Chrome, Electron or WebView2 (Tauri on Windows) already open | It started with `--remote-debugging-port=9222` | "Film the program on port 9222" |
-| Android app | An emulator or a phone with USB debugging on | "Film com.acme.app on my Android" |
-| iOS app | A Mac with Xcode and a simulator running. To tap by itself, [`idb`](https://fbidb.io), which needs macOS 15 and Xcode 26 | "Film com.acme.App on the simulator" |
-| Any other desktop program | It open. See below for each system | "Film the Acme window" |
-| Physical iPhone, or anything else | A screen recording made with the device | "Use this recording: …" |
+| What                                                         | What you need                                                                                                            | Say                                                    |
+| ------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------ |
+| Website or web app                                           | Nothing                                                                                                                  | "Film acme.example" · "as on a phone" · "in dark mode" |
+| Your project in development                                  | It running                                                                                                               | "Film localhost:5173"                                  |
+| Electron app                                                 | The program, or its source with dependencies installed                                                                   | "Film the Electron app in this folder"                 |
+| Chrome, Electron or WebView2 (Tauri on Windows) already open | It started with `--remote-debugging-port=9222`                                                                           | "Film the program on port 9222"                        |
+| Android app                                                  | An emulator or a phone with USB debugging on                                                                             | "Film com.acme.app on my Android"                      |
+| iOS app                                                      | A Mac with Xcode and a simulator running. To tap by itself, [`idb`](https://fbidb.io), which needs macOS 15 and Xcode 26 | "Film com.acme.App on the simulator"                   |
+| Any other desktop program                                    | It open. See below for each system                                                                                       | "Film the Acme window"                                 |
+| Physical iPhone, or anything else                            | A screen recording made with the device                                                                                  | "Use this recording: …"                                |
 
 **Desktop programs** are driven with the real mouse and keyboard, so do not touch them while the agent records.
 
@@ -157,45 +157,45 @@ You do not need to touch this file: the agent writes it. But it is plain JSON, a
 }
 ```
 
-| Field | Values |
-| --- | --- |
-| `format` | `vertical` (1080×1920), `square` (1080×1080), `horizontal` (1920×1080) |
-| `position` | Where texts and pictures go: `center` (default), `top`, `bottom`, `left` or `right`. A scene can have its own |
-| `safe` | `reels` adds margins, away from the buttons and the caption of the app. The agent uses it when you ask for a Reel |
-| `captions` | `highlight` (marks the word being said) or `plain`. Without it, there are none |
-| `bpm`, `fps` | 70 to 160. Without it, each project has its own, inside its music style · 24, 25, 30 (default) or 60. Scenes are rounded to the beat |
-| `theme.accent`, `dark`, `light`, `alert` | Colours, as `#2F6BFF`, `#26f`, `rgb(…)` or `hsl(…)` |
-| `theme.logo`, `font`, `mono`, `pointer` | Files in the project. `font` and `mono` also take the name of a Google Fonts family, such as `"Montserrat"`, downloaded once, or one file per weight: `[{ "file": "assets/a.woff2", "weight": 700 }]`. `pointer` replaces the arrow, for instance with a mascot |
-| `direction`, `decisions` | The idea of the video, and what you chose, so that the agent does not forget |
-| `theme.backdrop` | `none`, `glow`, `grid`, `dots`, `waves`, `particles`, `rays`, `rings`, `streaks`, `grain`, `confetti`, `shapes`, `aurora`, `paper`, `pulse`, `orb`, `logo` and `screen` (the product's own, out of focus), `terminal` and `chat` (your `theme.snippets`), `code` (also shows `theme.snippets`), or an animation such as `animations/steam.js` |
-| `theme.motion` | How titles come in: `rise`, `mask`, `fade`, `track`, `slide`, `stamp`, `flip`, `wave`, `drop` or `scramble` |
-| `theme.transition` | `cut`, `fade`, `blur`, `slide`, `push`, `whip`, `zoom`, `wipe`, `light`, `morph`, `melt`, `square`, `circle`, `bars`, `curtain` or `turn` |
-| `theme.depth` | From 0, flat screens, to 1, turning in 3D |
-| `music.style` | `drive`, `bright`, `calm`, `lofi`, `piano`, `cinematic`, `funk`, `ambient`, `chiptune`, `bossa`, `trap` or `none` |
-| `music.mode` | `major`, open, or `minor`, serious. Each style has its own |
-| `music.energy` | From 0, almost no drums, to 1, everything |
-| `music.seed` | Any whole number: another tune in the same style. Without it, each project has its own |
-| `music.file` with `sync`, `from`, `credit` | A song: starting where its beats fall on the cuts, or at a second; and whose it is. `song` writes them |
-| `cover`, `post` | The second of the cover, and the text and hashtags to publish: `{ "text": "…", "hashtags": ["bread"] }`. For `render --kit` |
-| `music.cuts` | A sound on every change of scene: `whoosh`, `swish`, `pop`, `hit` or `tick`. Without it, none |
-| `music.file`, `effects` | Your own audio file (you must have the right to use it) · `true` adds the sound of clicks, keys, results, list items and comparisons |
+| Field                                      | Values                                                                                                                                                                                                                                                                                                                                        |
+| ------------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `format`                                   | `vertical` (1080×1920), `square` (1080×1080), `horizontal` (1920×1080)                                                                                                                                                                                                                                                                        |
+| `position`                                 | Where texts and pictures go: `center` (default), `top`, `bottom`, `left` or `right`. A scene can have its own                                                                                                                                                                                                                                 |
+| `safe`                                     | `reels` adds margins, away from the buttons and the caption of the app. The agent uses it when you ask for a Reel                                                                                                                                                                                                                             |
+| `captions`                                 | `highlight` (marks the word being said) or `plain`. Without it, there are none                                                                                                                                                                                                                                                                |
+| `bpm`, `fps`                               | 70 to 160. Without it, each project has its own, inside its music style · 24, 25, 30 (default) or 60. Scenes are rounded to the beat                                                                                                                                                                                                          |
+| `theme.accent`, `dark`, `light`, `alert`   | Colours, as `#2F6BFF`, `#26f`, `rgb(…)` or `hsl(…)`                                                                                                                                                                                                                                                                                           |
+| `theme.logo`, `font`, `mono`, `pointer`    | Files in the project. `font` and `mono` also take the name of a Google Fonts family, such as `"Montserrat"`, downloaded once, or one file per weight: `[{ "file": "assets/a.woff2", "weight": 700 }]`. `pointer` replaces the arrow, for instance with a mascot                                                                               |
+| `direction`, `decisions`                   | The idea of the video, and what you chose, so that the agent does not forget                                                                                                                                                                                                                                                                  |
+| `theme.backdrop`                           | `none`, `glow`, `grid`, `dots`, `waves`, `particles`, `rays`, `rings`, `streaks`, `grain`, `confetti`, `shapes`, `aurora`, `paper`, `pulse`, `orb`, `logo` and `screen` (the product's own, out of focus), `terminal` and `chat` (your `theme.snippets`), `code` (also shows `theme.snippets`), or an animation such as `animations/steam.js` |
+| `theme.motion`                             | How titles come in: `rise`, `mask`, `fade`, `track`, `slide`, `stamp`, `flip`, `wave`, `drop` or `scramble`                                                                                                                                                                                                                                   |
+| `theme.transition`                         | `cut`, `fade`, `blur`, `slide`, `push`, `whip`, `zoom`, `wipe`, `light`, `morph`, `melt`, `square`, `circle`, `bars`, `curtain` or `turn`                                                                                                                                                                                                     |
+| `theme.depth`                              | From 0, flat screens, to 1, turning in 3D                                                                                                                                                                                                                                                                                                     |
+| `music.style`                              | `drive`, `bright`, `calm`, `lofi`, `piano`, `cinematic`, `funk`, `ambient`, `chiptune`, `bossa`, `trap` or `none`                                                                                                                                                                                                                             |
+| `music.mode`                               | `major`, open, or `minor`, serious. Each style has its own                                                                                                                                                                                                                                                                                    |
+| `music.energy`                             | From 0, almost no drums, to 1, everything                                                                                                                                                                                                                                                                                                     |
+| `music.seed`                               | Any whole number: another tune in the same style. Without it, each project has its own                                                                                                                                                                                                                                                        |
+| `music.file` with `sync`, `from`, `credit` | A song: starting where its beats fall on the cuts, or at a second; and whose it is. `song` writes them                                                                                                                                                                                                                                        |
+| `cover`, `post`                            | The second of the cover, and the text and hashtags to publish: `{ "text": "…", "hashtags": ["bread"] }`. For `render --kit`                                                                                                                                                                                                                   |
+| `music.cuts`                               | A sound on every change of scene: `whoosh`, `swish`, `pop`, `hit` or `tick`. Without it, none                                                                                                                                                                                                                                                 |
+| `music.file`, `effects`                    | Your own audio file (you must have the right to use it) · `true` adds the sound of clicks, keys, results, list items and comparisons                                                                                                                                                                                                          |
 
-| Scene | What it is | Fields |
-| --- | --- | --- |
-| `animation` | An animation written for this video | `file`, `data`, `images`, `title`, `text` |
-| `hook` | Short lines that come in one by one | `lines`, `highlight`, `effect` (`typed` is a cursor writing) |
-| `logo` | The logo and the name | `name`, `badge`, `text` |
-| `screen` | A recording, picture or clip in a frame | `title`, `text`, one of `recording`, `image`, `clip` or, before filming, `sketch`; `device`, `result`, `focus`, `zoom`, `from`, `speed`, `camera`, `shots`, `clicks` |
-| `video` | A clip of yours over the whole frame | `clip`, `from`, `speed`, `volume` (of its own sound), `title`, `text` |
-| `photos` | Two to nine pictures of yours | `images`, `layout` (`cut`, `grid`, `stack`), `title`, `text` |
-| `graphic` | Motion graphics alone | `graphics`, `title`, `text` |
-| `image` | A full-screen picture | `image`, `title`, `text` |
-| `text` | A statement | `title`, `text` |
-| `compare` | Before and after | `before` and `after`, each with `image` or `text`, and `label`; `title`, `text` |
-| `list` | Items that enter one by one | `items`, `title`, `marker` (`check`, `number`, `cross` or `dot`) |
-| `quote` | What somebody said | `quote`, `author`, `role`, `image` |
-| `words` | One word per beat | `words`, `backgrounds` |
-| `end` | A last sentence. Any scene can be the last one | `title`, `layout` (`center` under the logo, `fill` the frame, `corner`), `text`, `logo` (`false` leaves it out), `button` (an address, a handle…), `style` (`plain`, `underline`, `button`) |
+| Scene       | What it is                                     | Fields                                                                                                                                                                                      |
+| ----------- | ---------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `animation` | An animation written for this video            | `file`, `data`, `images`, `title`, `text`                                                                                                                                                   |
+| `hook`      | Short lines that come in one by one            | `lines`, `highlight`, `effect` (`typed` is a cursor writing)                                                                                                                                |
+| `logo`      | The logo and the name                          | `name`, `badge`, `text`                                                                                                                                                                     |
+| `screen`    | A recording, picture or clip in a frame        | `title`, `text`, one of `recording`, `image`, `clip` or, before filming, `sketch`; `device`, `result`, `focus`, `zoom`, `from`, `speed`, `camera`, `shots`, `clicks`                        |
+| `video`     | A clip of yours over the whole frame           | `clip`, `from`, `speed`, `volume` (of its own sound), `title`, `text`                                                                                                                       |
+| `photos`    | Two to nine pictures of yours                  | `images`, `layout` (`cut`, `grid`, `stack`), `title`, `text`                                                                                                                                |
+| `graphic`   | Motion graphics alone                          | `graphics`, `title`, `text`                                                                                                                                                                 |
+| `image`     | A full-screen picture                          | `image`, `title`, `text`                                                                                                                                                                    |
+| `text`      | A statement                                    | `title`, `text`                                                                                                                                                                             |
+| `compare`   | Before and after                               | `before` and `after`, each with `image` or `text`, and `label`; `title`, `text`                                                                                                             |
+| `list`      | Items that enter one by one                    | `items`, `title`, `marker` (`check`, `number`, `cross` or `dot`)                                                                                                                            |
+| `quote`     | What somebody said                             | `quote`, `author`, `role`, `image`                                                                                                                                                          |
+| `words`     | One word per beat                              | `words`, `backgrounds`                                                                                                                                                                      |
+| `end`       | A last sentence. Any scene can be the last one | `title`, `layout` (`center` under the logo, `fill` the frame, `corner`), `text`, `logo` (`false` leaves it out), `button` (an address, a handle…), `style` (`plain`, `underline`, `button`) |
 
 Every scene takes `seconds`, `voice` (`{"file": "assets/voice.wav", "text": "What it says"}`), `sounds` (`[{"at": 1.2, "sound": "ding"}]`, or with a `file`) and `leave`, its own transition. `id` names it, for edits such as `scenes[pricing].title`, and `moment` tells the music what it is: `reveal`, `build` or `quiet`. In `screen`, `focus` is what the camera ends on: words of the screen, such as `"Export"`, or `[x, y, width, height]`. `graphics` puts motion graphics over it: `[{"kind": "subscribe", "at": 1}]`, with `like`, `subscribe`, `follow`, `social`, `reactions`, `counter`, `comment`, `notification`, `rating`, `progress`, `bars`, `countdown`, `name`, `callout`, `sticker` and `swipe` ([their fields](../guide/motion.md#motion-graphics)). Those with a title take `motion` and `emphasis` (`{"text": "at eight", "style": "marker"}`; also `underline`, `sketch`, `circle` and `color`). All but `words` take `backdrop` and `background`: `accent`, `dark`, `light`, `alert` or any colour, and `color` for the text. [`guide.md`](../guide.md), which the agent reads, explains how to use them well. [`examples/locdev`](../examples/locdev) is a complete project.
 
