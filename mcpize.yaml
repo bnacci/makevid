@@ -1,0 +1,24 @@
+# MCPize Configuration
+# Docs: https://mcpize.com/docs/mcpize-yaml
+
+version: 1
+
+name: "Makevid"
+slug: "makevid"
+
+runtime: typescript
+entry: "src/cli.js"
+
+build:
+  install: "npm install"
+  command: "npm run build"
+
+start:
+  type: stdio
+  command: "node"
+  args:
+    - "src/cli.js"
+    - "mcp"
+
+bridge:
+  mode: stdio
