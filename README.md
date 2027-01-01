@@ -7,6 +7,8 @@
 
 **English** · [Português](README.pt-BR.md) · Site and documentation: [English](https://www.triooo.com.br/makevid/en), [Português](https://www.triooo.com.br/makevid/pt-BR), [Español](https://www.triooo.com.br/makevid/es), [日本語](https://www.triooo.com.br/makevid/ja)
 
+[![Makevid MCP on mcprush](https://mcprush.com/badge/makevid-mcp/score.svg)](https://mcprush.com/to/makevid-mcp?ref=badge) ![npm/mo](https://img.shields.io/npm/dm/@triooo/makevid?label=npm%2Fmo&labelColor=211A30&color=7951CC&style=flat)[![M8ven Score](https://m8ven.ai/badge/mcp/bnacci/makevid)](https://m8ven.ai/mcp/bnacci/makevid?s=readme)
+
 **Give your AI agent a video studio.** Ask for a promo video of your website or app, and get an MP4.
 
 ```sh
@@ -49,13 +51,13 @@ Already have it? `makevid update` gets the newest version and refreshes your age
 
 That is all. When a video needs a program that you do not have, makevid says what it is, how big it is and where it comes from, and **asks before it downloads anything**:
 
-| Program | For | Download | Installed in |
-| --- | --- | --- | --- |
-| Chromium | Every video. Not needed if you have Chrome or Edge | 360 MB, from Playwright | Playwright's folder |
-| ffmpeg | Every video. Not needed if you have it | 30 MB, from [ffmpeg-static](https://github.com/eugeneware/ffmpeg-static) | `~/makevid/.tools` |
-| adb | Android apps | 10 MB, from Google | `~/makevid/.tools` |
-| xdotool and ImageMagick | Desktop windows on Linux | A few MB, from your distribution | The system |
-| idb | Tapping in iOS simulators | About 100 MB, from Homebrew and PyPI | Homebrew's and pipx's folders |
+| Program                 | For                                                | Download                                                                 | Installed in                  |
+| ----------------------- | -------------------------------------------------- | ------------------------------------------------------------------------ | ----------------------------- |
+| Chromium                | Every video. Not needed if you have Chrome or Edge | 360 MB, from Playwright                                                  | Playwright's folder           |
+| ffmpeg                  | Every video. Not needed if you have it             | 30 MB, from [ffmpeg-static](https://github.com/eugeneware/ffmpeg-static) | `~/makevid/.tools`            |
+| adb                     | Android apps                                       | 10 MB, from Google                                                       | `~/makevid/.tools`            |
+| xdotool and ImageMagick | Desktop windows on Linux                           | A few MB, from your distribution                                         | The system                    |
+| idb                     | Tapping in iOS simulators                          | About 100 MB, from Homebrew and PyPI                                     | Homebrew's and pipx's folders |
 
 Some agents show the question in a window of their own; in others, the agent asks in the chat. If you say no, nothing is installed and it is not asked again in that session. If something needs an administrator's password, makevid gives you the command to run.
 
@@ -67,18 +69,18 @@ To remove, `makevid uninstall --all` and then `npm uninstall -g @triooo/makevid`
 
 `makevid install` does it. For one agent, say which: `makevid install claude`. For one project only, add `--project`. To see what would change before anything does, `--dry-run`.
 
-| Agent | Name | What it gets | Only in a project | Checked with the real program |
-| --- | --- | --- | --- | --- |
-| [Claude Code](docs/claude-code.md) | `claude` | Plugin | Yes | Yes |
-| [Codex](docs/codex.md) | `codex` | Plugin | No | Yes |
-| [Gemini CLI](docs/gemini-cli.md) | `gemini` | Server and skills, or an extension | Yes | Yes |
-| [OpenCode](docs/opencode.md) | `opencode` | Server and skills | Yes | Yes |
-| [Claude Desktop](docs/claude-desktop.md) | `claude-desktop` | Server, or a bundle to open | No | Not yet |
-| [Cursor](docs/cursor.md) | `cursor` | Server and skills | Yes | Not yet |
-| [VS Code (GitHub Copilot)](docs/vscode.md) | `vscode` | Server and skills | Yes | Not yet |
-| [Windsurf](docs/windsurf.md) | `windsurf` | Server and skills | Yes | Not yet |
-| [Cline](docs/cline.md) | `cline` | Server and skills | No | Not yet |
-| [Roo Code](docs/mcp.md) | `roo` | Server and skills | Only so | Not yet |
+| Agent                                      | Name             | What it gets                       | Only in a project | Checked with the real program |
+| ------------------------------------------ | ---------------- | ---------------------------------- | ----------------- | ----------------------------- |
+| [Claude Code](docs/claude-code.md)         | `claude`         | Plugin                             | Yes               | Yes                           |
+| [Codex](docs/codex.md)                     | `codex`          | Plugin                             | No                | Yes                           |
+| [Gemini CLI](docs/gemini-cli.md)           | `gemini`         | Server and skills, or an extension | Yes               | Yes                           |
+| [OpenCode](docs/opencode.md)               | `opencode`       | Server and skills                  | Yes               | Yes                           |
+| [Claude Desktop](docs/claude-desktop.md)   | `claude-desktop` | Server, or a bundle to open        | No                | Not yet                       |
+| [Cursor](docs/cursor.md)                   | `cursor`         | Server and skills                  | Yes               | Not yet                       |
+| [VS Code (GitHub Copilot)](docs/vscode.md) | `vscode`         | Server and skills                  | Yes               | Not yet                       |
+| [Windsurf](docs/windsurf.md)               | `windsurf`       | Server and skills                  | Yes               | Not yet                       |
+| [Cline](docs/cline.md)                     | `cline`          | Server and skills                  | No                | Not yet                       |
+| [Roo Code](docs/mcp.md)                    | `roo`            | Server and skills                  | Only so           | Not yet                       |
 
 "Not yet" means that the files follow the agent's documentation and are tested, but nobody has opened that agent with them. [Any other MCP client](docs/mcp.md) runs the command `makevid mcp`. An agent that only has a terminal can also make videos, from pictures and clips: tell it to run `makevid guide`. The model must be able to see images.
 
@@ -93,11 +95,11 @@ and for Codex, `codex plugin marketplace add bnacci/makevid` and `codex plugin a
 
 There are two editions of the plugin:
 
-| | Full (`makevid@bnacci`) | [Community](docs/claude-directory.md) |
-| --- | --- | --- |
-| Get it | The commands above | Prepared for Claude's directory; not listed yet |
-| Plans, scripts, storyboards, captions, reviews | Yes | Yes |
-| Films your product and renders the MP4 | Yes | No: it is only skills, and the server is installed separately |
+|                                                | Full (`makevid@bnacci`) | [Community](docs/claude-directory.md)                         |
+| ---------------------------------------------- | ----------------------- | ------------------------------------------------------------- |
+| Get it                                         | The commands above      | Prepared for Claude's directory; not listed yet               |
+| Plans, scripts, storyboards, captions, reviews | Yes                     | Yes                                                           |
+| Films your product and renders the MP4         | Yes                     | No: it is only skills, and the server is installed separately |
 
 Your files are safe: only makevid's entry changes, there is a copy from before, and what fails is undone. [How it works](docs/cli.md#what-happens-to-your-files).
 
@@ -190,16 +192,16 @@ The scene lasts as long as the voice, and the music goes down while it speaks. T
 
 ## What can be filmed
 
-| What | What you need | Say |
-| --- | --- | --- |
-| Website or web app | Nothing | "Film acme.example" · "as on a phone" · "in dark mode" |
-| Your project in development | It running | "Film localhost:5173" |
-| Electron app | The program, or its source with dependencies installed | "Film the Electron app in this folder" |
-| Chrome, Electron or WebView2 (Tauri on Windows) already open | It started with `--remote-debugging-port=9222` | "Film the program on port 9222" |
-| Android app | An emulator or a phone with USB debugging on | "Film com.acme.app on my Android" |
-| iOS app | A Mac with Xcode and a simulator running. To tap by itself, [`idb`](https://fbidb.io), which needs macOS 15 and Xcode 26 | "Film com.acme.App on the simulator" |
-| Any other desktop program | It open. See below for each system | "Film the Acme window" |
-| Physical iPhone, or anything else | A screen recording made with the device | "Use this recording: …" |
+| What                                                         | What you need                                                                                                            | Say                                                    |
+| ------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------ |
+| Website or web app                                           | Nothing                                                                                                                  | "Film acme.example" · "as on a phone" · "in dark mode" |
+| Your project in development                                  | It running                                                                                                               | "Film localhost:5173"                                  |
+| Electron app                                                 | The program, or its source with dependencies installed                                                                   | "Film the Electron app in this folder"                 |
+| Chrome, Electron or WebView2 (Tauri on Windows) already open | It started with `--remote-debugging-port=9222`                                                                           | "Film the program on port 9222"                        |
+| Android app                                                  | An emulator or a phone with USB debugging on                                                                             | "Film com.acme.app on my Android"                      |
+| iOS app                                                      | A Mac with Xcode and a simulator running. To tap by itself, [`idb`](https://fbidb.io), which needs macOS 15 and Xcode 26 | "Film com.acme.App on the simulator"                   |
+| Any other desktop program                                    | It open. See below for each system                                                                                       | "Film the Acme window"                                 |
+| Physical iPhone, or anything else                            | A screen recording made with the device                                                                                  | "Use this recording: …"                                |
 
 **Desktop programs** are driven with the real mouse and keyboard, so do not touch them while the agent records.
 
@@ -256,45 +258,45 @@ You do not need to touch this file: the agent writes it. But it is plain JSON, a
 }
 ```
 
-| Field | Values |
-| --- | --- |
-| `format` | `vertical` (1080×1920), `square` (1080×1080), `horizontal` (1920×1080) |
-| `position` | Where texts and pictures go: `center` (default), `top`, `bottom`, `left` or `right`. A scene can have its own |
-| `safe` | `reels` adds margins, away from the buttons and the caption of the app. The agent uses it when you ask for a Reel |
-| `captions` | `highlight` (marks the word being said) or `plain`. Without it, there are none |
-| `bpm`, `fps` | 70 to 160. Without it, each project has its own, inside its music style · 24, 25, 30 (default) or 60. Scenes are rounded to the beat |
-| `theme.accent`, `dark`, `light`, `alert` | Colours, as `#2F6BFF`, `#26f`, `rgb(…)` or `hsl(…)` |
-| `theme.logo`, `font`, `mono`, `pointer` | Files in the project. `font` and `mono` also take the name of a Google Fonts family, such as `"Montserrat"`, downloaded once, or one file per weight: `[{ "file": "assets/a.woff2", "weight": 700 }]`. `pointer` replaces the arrow, for instance with a mascot |
-| `direction`, `decisions` | The idea of the video, and what you chose, so that the agent does not forget |
-| `theme.backdrop` | `none`, `glow`, `grid`, `dots`, `waves`, `particles`, `rays`, `rings`, `streaks`, `grain`, `confetti`, `shapes`, `aurora`, `paper`, `pulse`, `orb`, `logo` and `screen` (the product's own, out of focus), `terminal` and `chat` (your `theme.snippets`), `code` (also shows `theme.snippets`), or an animation such as `animations/steam.js` |
-| `theme.motion` | How titles come in: `rise`, `mask`, `fade`, `track`, `slide`, `stamp`, `flip`, `wave`, `drop` or `scramble` |
-| `theme.transition` | `cut`, `fade`, `blur`, `slide`, `push`, `whip`, `zoom`, `wipe`, `light`, `morph`, `melt`, `square`, `circle`, `bars`, `curtain` or `turn` |
-| `theme.depth` | From 0, flat screens, to 1, turning in 3D |
-| `music.style` | `drive`, `bright`, `calm`, `lofi`, `piano`, `cinematic`, `funk`, `ambient`, `chiptune`, `bossa`, `trap` or `none` |
-| `music.mode` | `major`, open, or `minor`, serious. Each style has its own |
-| `music.energy` | From 0, almost no drums, to 1, everything |
-| `music.seed` | Any whole number: another tune in the same style. Without it, each project has its own |
-| `music.file` with `sync`, `from`, `credit` | A song: starting where its beats fall on the cuts, or at a second; and whose it is. `song` writes them |
-| `cover`, `post` | The second of the cover, and the text and hashtags to publish: `{ "text": "…", "hashtags": ["bread"] }`. For `render --kit` |
-| `music.cuts` | A sound on every change of scene: `whoosh`, `swish`, `pop`, `hit` or `tick`. Without it, none |
-| `music.file`, `effects` | Your own audio file (you must have the right to use it) · `true` adds the sound of clicks, keys, results, list items and comparisons |
+| Field                                      | Values                                                                                                                                                                                                                                                                                                                                        |
+| ------------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `format`                                   | `vertical` (1080×1920), `square` (1080×1080), `horizontal` (1920×1080)                                                                                                                                                                                                                                                                        |
+| `position`                                 | Where texts and pictures go: `center` (default), `top`, `bottom`, `left` or `right`. A scene can have its own                                                                                                                                                                                                                                 |
+| `safe`                                     | `reels` adds margins, away from the buttons and the caption of the app. The agent uses it when you ask for a Reel                                                                                                                                                                                                                             |
+| `captions`                                 | `highlight` (marks the word being said) or `plain`. Without it, there are none                                                                                                                                                                                                                                                                |
+| `bpm`, `fps`                               | 70 to 160. Without it, each project has its own, inside its music style · 24, 25, 30 (default) or 60. Scenes are rounded to the beat                                                                                                                                                                                                          |
+| `theme.accent`, `dark`, `light`, `alert`   | Colours, as `#2F6BFF`, `#26f`, `rgb(…)` or `hsl(…)`                                                                                                                                                                                                                                                                                           |
+| `theme.logo`, `font`, `mono`, `pointer`    | Files in the project. `font` and `mono` also take the name of a Google Fonts family, such as `"Montserrat"`, downloaded once, or one file per weight: `[{ "file": "assets/a.woff2", "weight": 700 }]`. `pointer` replaces the arrow, for instance with a mascot                                                                               |
+| `direction`, `decisions`                   | The idea of the video, and what you chose, so that the agent does not forget                                                                                                                                                                                                                                                                  |
+| `theme.backdrop`                           | `none`, `glow`, `grid`, `dots`, `waves`, `particles`, `rays`, `rings`, `streaks`, `grain`, `confetti`, `shapes`, `aurora`, `paper`, `pulse`, `orb`, `logo` and `screen` (the product's own, out of focus), `terminal` and `chat` (your `theme.snippets`), `code` (also shows `theme.snippets`), or an animation such as `animations/steam.js` |
+| `theme.motion`                             | How titles come in: `rise`, `mask`, `fade`, `track`, `slide`, `stamp`, `flip`, `wave`, `drop` or `scramble`                                                                                                                                                                                                                                   |
+| `theme.transition`                         | `cut`, `fade`, `blur`, `slide`, `push`, `whip`, `zoom`, `wipe`, `light`, `morph`, `melt`, `square`, `circle`, `bars`, `curtain` or `turn`                                                                                                                                                                                                     |
+| `theme.depth`                              | From 0, flat screens, to 1, turning in 3D                                                                                                                                                                                                                                                                                                     |
+| `music.style`                              | `drive`, `bright`, `calm`, `lofi`, `piano`, `cinematic`, `funk`, `ambient`, `chiptune`, `bossa`, `trap` or `none`                                                                                                                                                                                                                             |
+| `music.mode`                               | `major`, open, or `minor`, serious. Each style has its own                                                                                                                                                                                                                                                                                    |
+| `music.energy`                             | From 0, almost no drums, to 1, everything                                                                                                                                                                                                                                                                                                     |
+| `music.seed`                               | Any whole number: another tune in the same style. Without it, each project has its own                                                                                                                                                                                                                                                        |
+| `music.file` with `sync`, `from`, `credit` | A song: starting where its beats fall on the cuts, or at a second; and whose it is. `song` writes them                                                                                                                                                                                                                                        |
+| `cover`, `post`                            | The second of the cover, and the text and hashtags to publish: `{ "text": "…", "hashtags": ["bread"] }`. For `render --kit`                                                                                                                                                                                                                   |
+| `music.cuts`                               | A sound on every change of scene: `whoosh`, `swish`, `pop`, `hit` or `tick`. Without it, none                                                                                                                                                                                                                                                 |
+| `music.file`, `effects`                    | Your own audio file (you must have the right to use it) · `true` adds the sound of clicks, keys, results, list items and comparisons                                                                                                                                                                                                          |
 
-| Scene | What it is | Fields |
-| --- | --- | --- |
-| `animation` | An animation written for this video | `file`, `data`, `images`, `title`, `text` |
-| `hook` | Short lines that come in one by one | `lines`, `highlight`, `effect` (`typed` is a cursor writing) |
-| `logo` | The logo and the name | `name`, `badge`, `text` |
-| `screen` | A recording, picture or clip in a frame | `title`, `text`, one of `recording`, `image`, `clip` or, before filming, `sketch`; `device`, `result`, `focus`, `zoom`, `from`, `speed`, `camera`, `shots`, `clicks` |
-| `video` | A clip of yours over the whole frame | `clip`, `from`, `speed`, `volume` (of its own sound), `title`, `text` |
-| `photos` | Two to nine pictures of yours | `images`, `layout` (`cut`, `grid`, `stack`), `title`, `text` |
-| `graphic` | Motion graphics alone | `graphics`, `title`, `text` |
-| `image` | A full-screen picture | `image`, `title`, `text` |
-| `text` | A statement | `title`, `text` |
-| `compare` | Before and after | `before` and `after`, each with `image` or `text`, and `label`; `title`, `text` |
-| `list` | Items that enter one by one | `items`, `title`, `marker` (`check`, `number`, `cross` or `dot`) |
-| `quote` | What somebody said | `quote`, `author`, `role`, `image` |
-| `words` | One word per beat | `words`, `backgrounds` |
-| `end` | A last sentence. Any scene can be the last one | `title`, `layout` (`center` under the logo, `fill` the frame, `corner`), `text`, `logo` (`false` leaves it out), `button` (an address, a handle…), `style` (`plain`, `underline`, `button`) |
+| Scene       | What it is                                     | Fields                                                                                                                                                                                      |
+| ----------- | ---------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `animation` | An animation written for this video            | `file`, `data`, `images`, `title`, `text`                                                                                                                                                   |
+| `hook`      | Short lines that come in one by one            | `lines`, `highlight`, `effect` (`typed` is a cursor writing)                                                                                                                                |
+| `logo`      | The logo and the name                          | `name`, `badge`, `text`                                                                                                                                                                     |
+| `screen`    | A recording, picture or clip in a frame        | `title`, `text`, one of `recording`, `image`, `clip` or, before filming, `sketch`; `device`, `result`, `focus`, `zoom`, `from`, `speed`, `camera`, `shots`, `clicks`                        |
+| `video`     | A clip of yours over the whole frame           | `clip`, `from`, `speed`, `volume` (of its own sound), `title`, `text`                                                                                                                       |
+| `photos`    | Two to nine pictures of yours                  | `images`, `layout` (`cut`, `grid`, `stack`), `title`, `text`                                                                                                                                |
+| `graphic`   | Motion graphics alone                          | `graphics`, `title`, `text`                                                                                                                                                                 |
+| `image`     | A full-screen picture                          | `image`, `title`, `text`                                                                                                                                                                    |
+| `text`      | A statement                                    | `title`, `text`                                                                                                                                                                             |
+| `compare`   | Before and after                               | `before` and `after`, each with `image` or `text`, and `label`; `title`, `text`                                                                                                             |
+| `list`      | Items that enter one by one                    | `items`, `title`, `marker` (`check`, `number`, `cross` or `dot`)                                                                                                                            |
+| `quote`     | What somebody said                             | `quote`, `author`, `role`, `image`                                                                                                                                                          |
+| `words`     | One word per beat                              | `words`, `backgrounds`                                                                                                                                                                      |
+| `end`       | A last sentence. Any scene can be the last one | `title`, `layout` (`center` under the logo, `fill` the frame, `corner`), `text`, `logo` (`false` leaves it out), `button` (an address, a handle…), `style` (`plain`, `underline`, `button`) |
 
 Every scene takes `seconds`, `voice` (`{"file": "assets/voice.wav", "text": "What it says"}`), `sounds` (`[{"at": 1.2, "sound": "ding"}]`, or with a `file`) and `leave`, its own transition. `id` names it, for edits such as `scenes[pricing].title`, and `moment` tells the music what it is: `reveal`, `build` or `quiet`. In `screen`, `focus` is what the camera ends on: words of the screen, such as `"Export"`, or `[x, y, width, height]`. `graphics` puts motion graphics over it: `[{"kind": "subscribe", "at": 1}]`, with `like`, `subscribe`, `follow`, `social`, `reactions`, `counter`, `comment`, `notification`, `rating`, `progress`, `bars`, `countdown`, `name`, `callout`, `sticker` and `swipe` ([their fields](guide/motion.md#motion-graphics)). Those with a title take `motion` and `emphasis` (`{"text": "at eight", "style": "marker"}`; also `underline`, `sketch`, `circle` and `color`). All but `words` take `backdrop` and `background`: `accent`, `dark`, `light`, `alert` or any colour, and `color` for the text. [`guide.md`](guide.md), which the agent reads, explains how to use them well. [`examples/locdev`](examples/locdev) is a complete project.
 
@@ -302,40 +304,40 @@ Every scene takes `seconds`, `voice` (`{"file": "assets/voice.wav", "text": "Wha
 
 ## Commands
 
-| Command | What it does |
-| --- | --- |
-| `makevid install [agent…]`, `uninstall [agent…]` | Connects and disconnects your agents |
-| `makevid agents` | The agents found, and which have makevid |
-| `makevid doctor` | Finds out what is wrong, and says what to do |
-| `makevid update` | Updates makevid and what it added to the agents |
-| `makevid mcp` | The server your agent runs |
-| `makevid setup [adb] [window] [idb]` | Checks the programs and offers to install the missing ones. `--yes` skips the question |
-| `makevid guide [topic]` | How to make a video with only a terminal, for agents without the MCP server |
-| `makevid schema` | The JSON Schema of `video.json` |
-| `makevid new <project> [template]` | Starts a video from a template. Without one, says which there are |
-| `makevid animation <project> <name>` | Moments of `animations/<name>.js`, on one image |
-| `makevid listen <project> [what…]` | Samples to hear: styles, as `lofi` or `drive:0.8`, and effects, as `pop`. Without them, three different ones |
-| `makevid brief <project>` | What was asked for, and whether the video has it |
-| `makevid add <project> [files…]` | Brings your pictures, videos and music, or what is in the `inbox/` of the project |
-| `makevid gallery <project> [family]` | The motion graphics, to choose by looking |
-| `makevid storyboard <project>` | One frame of each scene, before filming |
-| `makevid reference <project> <file>` | Measures a video that you like: pace, colours, music |
-| `makevid at <project> <second>` | What there is at a second, and how to change it |
-| `makevid product [name]` | What is known of a product, from earlier videos |
-| `makevid brand-profile [name]` | The brands that are kept; `--save <project>`, `--use <project>` |
-| `makevid song <project> <words…>` | Real songs that are free to use; `--use <id>` puts one in the video, on its beats |
-| `makevid brand <project> <address>` | Colours, fonts and logo of a website, as JSON with a `theme` ready to use |
-| `makevid check <project> [--json]` | What is wrong, how to fix it, and how long the render takes |
-| `makevid preferences [add "…"\|remove <number>]` | What you want in every video |
-| `makevid inspect <project> [--json]` | Measures the video as it is drawn, with a score: contrast, size, what is cut or has no time to be read |
-| `makevid fix <project>` | Applies the corrections of `check` and `inspect` |
-| `makevid preview <project> [times]` | Moments of the video on one image, such as `1.5,4,7`. `--scene 2`: how that scene moves |
-| `makevid compare <project> <files…>` | Several versions on one image, to choose |
-| `makevid history <project> [undo\|redo]` | The versions of a video, back and forward |
-| `makevid still <project> <second>` | One full-size frame, for a cover |
-| `makevid render <project>` | The MP4. `--draft`: small and fast. `--kit`: also cover, text and `.srt` |
-| `makevid eject <project>` | Copies the animation page, to edit |
-| `makevid config` | The configuration for a desktop app, with full paths |
+| Command                                          | What it does                                                                                                 |
+| ------------------------------------------------ | ------------------------------------------------------------------------------------------------------------ |
+| `makevid install [agent…]`, `uninstall [agent…]` | Connects and disconnects your agents                                                                         |
+| `makevid agents`                                 | The agents found, and which have makevid                                                                     |
+| `makevid doctor`                                 | Finds out what is wrong, and says what to do                                                                 |
+| `makevid update`                                 | Updates makevid and what it added to the agents                                                              |
+| `makevid mcp`                                    | The server your agent runs                                                                                   |
+| `makevid setup [adb] [window] [idb]`             | Checks the programs and offers to install the missing ones. `--yes` skips the question                       |
+| `makevid guide [topic]`                          | How to make a video with only a terminal, for agents without the MCP server                                  |
+| `makevid schema`                                 | The JSON Schema of `video.json`                                                                              |
+| `makevid new <project> [template]`               | Starts a video from a template. Without one, says which there are                                            |
+| `makevid animation <project> <name>`             | Moments of `animations/<name>.js`, on one image                                                              |
+| `makevid listen <project> [what…]`               | Samples to hear: styles, as `lofi` or `drive:0.8`, and effects, as `pop`. Without them, three different ones |
+| `makevid brief <project>`                        | What was asked for, and whether the video has it                                                             |
+| `makevid add <project> [files…]`                 | Brings your pictures, videos and music, or what is in the `inbox/` of the project                            |
+| `makevid gallery <project> [family]`             | The motion graphics, to choose by looking                                                                    |
+| `makevid storyboard <project>`                   | One frame of each scene, before filming                                                                      |
+| `makevid reference <project> <file>`             | Measures a video that you like: pace, colours, music                                                         |
+| `makevid at <project> <second>`                  | What there is at a second, and how to change it                                                              |
+| `makevid product [name]`                         | What is known of a product, from earlier videos                                                              |
+| `makevid brand-profile [name]`                   | The brands that are kept; `--save <project>`, `--use <project>`                                              |
+| `makevid song <project> <words…>`                | Real songs that are free to use; `--use <id>` puts one in the video, on its beats                            |
+| `makevid brand <project> <address>`              | Colours, fonts and logo of a website, as JSON with a `theme` ready to use                                    |
+| `makevid check <project> [--json]`               | What is wrong, how to fix it, and how long the render takes                                                  |
+| `makevid preferences [add "…"\|remove <number>]` | What you want in every video                                                                                 |
+| `makevid inspect <project> [--json]`             | Measures the video as it is drawn, with a score: contrast, size, what is cut or has no time to be read       |
+| `makevid fix <project>`                          | Applies the corrections of `check` and `inspect`                                                             |
+| `makevid preview <project> [times]`              | Moments of the video on one image, such as `1.5,4,7`. `--scene 2`: how that scene moves                      |
+| `makevid compare <project> <files…>`             | Several versions on one image, to choose                                                                     |
+| `makevid history <project> [undo\|redo]`         | The versions of a video, back and forward                                                                    |
+| `makevid still <project> <second>`               | One full-size frame, for a cover                                                                             |
+| `makevid render <project>`                       | The MP4. `--draft`: small and fast. `--kit`: also cover, text and `.srt`                                     |
+| `makevid eject <project>`                        | Copies the animation page, to edit                                                                           |
+| `makevid config`                                 | The configuration for a desktop app, with full paths                                                         |
 
 The first four have options such as `--project`, `--dry-run` and `--json`: [all of them](docs/cli.md).
 
@@ -354,28 +356,28 @@ What the agent gets: `guide` (how to make a good video), `brief` (what you asked
 
 Environment variables, all optional:
 
-| Variable | What it does |
-| --- | --- |
-| `MAKEVID_HOME` | Where the projects are. Default: `~/makevid` |
-| `MAKEVID_CHROMIUM` | Path of the browser to use |
-| `MAKEVID_FFMPEG` | Path of ffmpeg |
-| `MAKEVID_ADB` | Path of `adb` |
-| `MAKEVID_WORKERS` | Pages drawing at the same time. Default: one per processor core, at most 8. Lower it if memory runs out |
+| Variable           | What it does                                                                                            |
+| ------------------ | ------------------------------------------------------------------------------------------------------- |
+| `MAKEVID_HOME`     | Where the projects are. Default: `~/makevid`                                                            |
+| `MAKEVID_CHROMIUM` | Path of the browser to use                                                                              |
+| `MAKEVID_FFMPEG`   | Path of ffmpeg                                                                                          |
+| `MAKEVID_ADB`      | Path of `adb`                                                                                           |
+| `MAKEVID_WORKERS`  | Pages drawing at the same time. Default: one per processor core, at most 8. Lower it if memory runs out |
 
 ## Problems
 
-| What happens | What to do |
-| --- | --- |
-| The agent does not see makevid | Run `makevid doctor` in a terminal and do what it says; then open a new session. [More](docs/troubleshooting.md) |
-| `makevid` or `node` not found, only in a desktop app | The app does not see your terminal's PATH. `makevid install <agent>` writes the full paths; run it again if you change Node.js. For an app that is not in the list, `makevid config` prints them |
-| Chromium or ffmpeg is missing | `makevid setup` |
-| A download is blocked by the network | Install the program yourself: `winget install ffmpeg`, `brew install ffmpeg` or `sudo apt install ffmpeg`. Chrome or Edge replaces Chromium |
-| The site asks to prove you are human, or blocks the browser | Open it with a visible window and a profile, and pass the check yourself. If it still refuses, use a screen recording |
-| The agent answered before the video was ready | Ask "is it ready?". Rendering goes on while the session is open |
-| Text on the screens is too small | "Get closer in scene 3", or "record it in a smaller window" |
-| macOS: black pictures, or clicks do nothing | Allow Accessibility and Screen Recording, and restart the app that runs the agent |
-| Android: letters with accents are not typed | `adb` only types plain letters. Type it on the phone yourself when the agent asks |
-| Memory runs out while rendering | `MAKEVID_WORKERS=2` |
+| What happens                                                | What to do                                                                                                                                                                                       |
+| ----------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| The agent does not see makevid                              | Run `makevid doctor` in a terminal and do what it says; then open a new session. [More](docs/troubleshooting.md)                                                                                 |
+| `makevid` or `node` not found, only in a desktop app        | The app does not see your terminal's PATH. `makevid install <agent>` writes the full paths; run it again if you change Node.js. For an app that is not in the list, `makevid config` prints them |
+| Chromium or ffmpeg is missing                               | `makevid setup`                                                                                                                                                                                  |
+| A download is blocked by the network                        | Install the program yourself: `winget install ffmpeg`, `brew install ffmpeg` or `sudo apt install ffmpeg`. Chrome or Edge replaces Chromium                                                      |
+| The site asks to prove you are human, or blocks the browser | Open it with a visible window and a profile, and pass the check yourself. If it still refuses, use a screen recording                                                                            |
+| The agent answered before the video was ready               | Ask "is it ready?". Rendering goes on while the session is open                                                                                                                                  |
+| Text on the screens is too small                            | "Get closer in scene 3", or "record it in a smaller window"                                                                                                                                      |
+| macOS: black pictures, or clicks do nothing                 | Allow Accessibility and Screen Recording, and restart the app that runs the agent                                                                                                                |
+| Android: letters with accents are not typed                 | `adb` only types plain letters. Type it on the phone yourself when the agent asks                                                                                                                |
+| Memory runs out while rendering                             | `MAKEVID_WORKERS=2`                                                                                                                                                                              |
 
 ## Contributing
 
