@@ -1,0 +1,11 @@
+blank_issues_enabled: true
+contact_links:
+  - name: Security reporting
+    url: https://github.com/bnacci/makevid/blob/main/docs/privacy.md#installation
+    about: Keep vulnerability details private. Follow the project's reporting process.
+  - name: makevid help and documentation
+    url: https://github.com/bnacci/makevid/blob/main/docs/troubleshooting.md
+    about: Check setup instructions and usage examples before opening an issue.
+  - name: Contributing to makevid
+    url: https://github.com/bnacci/makevid/blob/main/CONTRIBUTING.md
+    about: Find local setup steps, project conventions and test commands.

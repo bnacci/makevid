@@ -1,0 +1,66 @@
+name: Render or playback issue
+description: Report a wrong frame, export failure or audio timing problem.
+title: "[Render] "
+labels:
+  - bug
+body:
+  - type: markdown
+    attributes:
+      value: |-
+        [Search existing issues](https://github.com/bnacci/makevid/issues) and read the [Code of Conduct](https://github.com/bnacci/makevid/blob/main/CODE_OF_CONDUCT.md).
+
+        **This form is public.** Remove tokens, browser profiles, private media and agent configuration. Use a sample project. For vulnerabilities, use the [security reporting instructions](https://github.com/bnacci/makevid/blob/main/docs/privacy.md#installation).
+  - type: input
+    id: version
+    attributes:
+      label: makevid version
+      description: Use makevid --version or the commit you tested.
+    validations:
+      required: true
+  - type: input
+    id: platform
+    attributes:
+      label: Environment
+      description: OS, Node.js version, agent and version or CLI command
+    validations:
+      required: true
+  - type: input
+    id: output
+    attributes:
+      label: Output and settings
+      description: Preview or export, dimensions, frame rate and relevant browser or FFmpeg version.
+    validations:
+      required: true
+  - type: input
+    id: moment
+    attributes:
+      label: First affected scene or time
+      description: For example, scene 3 at 00:07.250. If export stops, give the last completed stage.
+    validations:
+      required: true
+  - type: textarea
+    id: script
+    attributes:
+      label: How to reproduce
+      description: Include the command and a minimal video.json excerpt using sample media.
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected result
+      description: What should happen?
+    validations:
+      required: true
+  - type: textarea
+    id: actual
+    attributes:
+      label: Actual result
+      description: What happened instead? Include any exact error message.
+    validations:
+      required: true
+  - type: textarea
+    id: logs
+    attributes:
+      label: Supporting evidence
+      description: Optional redacted logs, screenshots or a public reproduction. Remove tokens, browser profiles, private media and agent configuration. Use a sample project.

@@ -1,0 +1,51 @@
+name: Feature request
+description: Request a new capability in makevid.
+title: "[Feature] "
+labels:
+  - enhancement
+body:
+  - type: markdown
+    attributes:
+      value: |-
+        [Search existing issues](https://github.com/bnacci/makevid/issues) and read the [Code of Conduct](https://github.com/bnacci/makevid/blob/main/CODE_OF_CONDUCT.md).
+
+        **This form is public.** Remove tokens, browser profiles, private media and agent configuration. Use a sample project. For vulnerabilities, use the [security reporting instructions](https://github.com/bnacci/makevid/blob/main/docs/privacy.md#installation).
+  - type: dropdown
+    id: component
+    attributes:
+      label: Component
+      options:
+        - CLI or setup
+        - Agent or MCP integration
+        - Recording or capture
+        - Rendering or export
+        - Audio or captions
+        - Plugin or skill
+        - Website
+        - Other or unsure
+    validations:
+      required: true
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem to solve
+      description: What are you trying to capture, edit or export?
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposed behaviour
+      description: Describe a concrete example and how you would know the feature works.
+    validations:
+      required: true
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Alternatives or workarounds
+      description: What have you tried? Why is it insufficient?
+  - type: textarea
+    id: impact
+    attributes:
+      label: Compatibility and trade-offs
+      description: Consider older video.json files, render speed and agent compatibility.
