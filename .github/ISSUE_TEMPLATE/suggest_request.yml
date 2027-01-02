@@ -1,0 +1,53 @@
+name: Improvement suggestion
+description: Refine an existing behaviour, message or workflow.
+title: "[Suggestion] "
+labels:
+  - enhancement
+body:
+  - type: markdown
+    attributes:
+      value: |-
+        [Search existing issues](https://github.com/bnacci/makevid/issues) and read the [Code of Conduct](https://github.com/bnacci/makevid/blob/main/CODE_OF_CONDUCT.md).
+
+        **This form is public.** Remove tokens, browser profiles, private media and agent configuration. Use a sample project. For vulnerabilities, use the [security reporting instructions](https://github.com/bnacci/makevid/blob/main/docs/privacy.md#installation).
+  - type: dropdown
+    id: component
+    attributes:
+      label: Component
+      options:
+        - CLI or setup
+        - Agent or MCP integration
+        - Recording or capture
+        - Rendering or export
+        - Audio or captions
+        - Plugin or skill
+        - Website
+        - Other or unsure
+    validations:
+      required: true
+  - type: input
+    id: location
+    attributes:
+      label: Where would you make the change?
+      description: For example, changing the timing of a single title in a preview.
+    validations:
+      required: true
+  - type: textarea
+    id: current
+    attributes:
+      label: Current experience
+      description: What already works, and where do you run into friction?
+    validations:
+      required: true
+  - type: textarea
+    id: suggestion
+    attributes:
+      label: Suggested improvement
+      description: Give a before-and-after example and describe who would benefit.
+    validations:
+      required: true
+  - type: textarea
+    id: evidence
+    attributes:
+      label: Example or mockup
+      description: Share a short example or a redacted screenshot.

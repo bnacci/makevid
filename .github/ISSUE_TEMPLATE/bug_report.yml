@@ -1,0 +1,72 @@
+name: Bug report
+description: Report a reproducible failure in makevid.
+title: "[Bug] "
+labels:
+  - bug
+body:
+  - type: markdown
+    attributes:
+      value: |-
+        [Search existing issues](https://github.com/bnacci/makevid/issues) and read the [Code of Conduct](https://github.com/bnacci/makevid/blob/main/CODE_OF_CONDUCT.md).
+
+        **This form is public.** Remove tokens, browser profiles, private media and agent configuration. Use a sample project. For vulnerabilities, use the [security reporting instructions](https://github.com/bnacci/makevid/blob/main/docs/privacy.md#installation).
+  - type: dropdown
+    id: component
+    attributes:
+      label: Component
+      options:
+        - CLI or setup
+        - Agent or MCP integration
+        - Recording or capture
+        - Rendering or export
+        - Audio or captions
+        - Plugin or skill
+        - Website
+        - Other or unsure
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: makevid version
+      description: Use makevid --version or the commit you tested.
+    validations:
+      required: true
+  - type: input
+    id: platform
+    attributes:
+      label: Environment
+      description: OS, Node.js version, agent and version or CLI command
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      description: Give the command or agent steps and a minimal script. For output issues, use the render report.
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected result
+      description: What should happen?
+    validations:
+      required: true
+  - type: textarea
+    id: actual
+    attributes:
+      label: Actual result
+      description: What happened instead? Include any exact error message.
+    validations:
+      required: true
+  - type: textarea
+    id: regression
+    attributes:
+      label: Last working version
+      description: If this used to work, mention the last version or commit that worked.
+  - type: textarea
+    id: logs
+    attributes:
+      label: Supporting evidence
+      description: Optional redacted logs, screenshots or a public reproduction. Remove tokens, browser profiles, private media and agent configuration. Use a sample project.
